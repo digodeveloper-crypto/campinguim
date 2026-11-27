@@ -211,9 +211,10 @@ describe('acesso aos textos: t() do app e da página', () => {
     expect(() => t('lista')).toThrow(/sem chave/);
   });
 
-  it('a tela provisória da B1 continua com os mesmos textos (roteiro de fumaça do Maestro)', () => {
-    expect(textos.telaProvisoria.titulo).toBe('Campinguim');
-    expect(textos.telaProvisoria.subtitulo).toBe('O app está em construção.');
+  it('a abertura (1.1) usa as frases do protótipo (roteiro de fumaça do Maestro)', () => {
+    expect(textos.app.nome).toBe('Campinguim');
+    expect(textos.abertura.frase).toBe('Marque a rota antes de sair: a lista do que levar, parada por parada.');
+    expect(textos.acoes.comecar).toBe('Começar');
   });
 
   it('a regra de grupo do SPEC, seção 7: "N entraram, M saíram"', () => {

@@ -175,7 +175,7 @@ Chaves cujo texto ainda não existe na SPEC, no protótipo nem no PRD. O valor n
 
 ### Pendentes do app
 
-Arquivo `apps/mobile/src/textos/pt-BR.json`. Total: 54 chaves.
+Arquivo `apps/mobile/src/textos/pt-BR.json`. Total: 52 chaves.
 
 | Chave | O que falta |
 | --- | --- |
@@ -191,10 +191,8 @@ Arquivo `apps/mobile/src/textos/pt-BR.json`. Total: 54 chaves.
 | `emBreve.inventario` | Nome da função futura inventário de equipamento (DAT-05) |
 | `emBreve.cardapio` | Nome da função futura cardápio (DAT-05) |
 | `emBreve.mensagem` | Mensagem curta que aparece quando a pessoa toca numa função em breve (SPEC, seção 7) |
-| `estadosGerais.vazio` | Texto padrão de tela vazia com ação clara (SPEC, seção 7, estados que toda tela trata) |
 | `estadosGerais.semInternet` | Uma linha para dizer que a função precisa de internet (SPEC, seção 7) |
 | `estadosGerais.aguardandoEnvio` | Indicador discreto de itens aguardando envio, com a contagem {n} |
-| `estadosGerais.erro` | Mensagem de erro em português simples, com o que a pessoa pode fazer |
 | `notificacoes.permissao.titulo` | Título da tela que explica o motivo antes do pedido de permissão de notificação (RET-03) |
 | `notificacoes.permissao.motivo` | Texto que explica o motivo do pedido de permissão de notificação (RET-03) |
 | `ajustesDoApp.titulo` | Título da área de ajustes |

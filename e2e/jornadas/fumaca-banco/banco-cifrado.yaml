@@ -12,7 +12,7 @@ appId: "{{pacote}}"
     clearState: true
 - extendedWaitUntil:
     visible:
-      id: tela-provisoria
+      id: abertura
     timeout: 30000
 - openLink: "campinguim://?verificar-banco=1"
 - extendedWaitUntil:
@@ -26,6 +26,6 @@ appId: "{{pacote}}"
 - launchApp
 - extendedWaitUntil:
     visible:
-      id: tela-provisoria
+      id: abertura
     timeout: 30000
 - takeScreenshot: reaberto

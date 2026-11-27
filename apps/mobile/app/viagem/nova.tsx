@@ -1,0 +1,37 @@
+import { router } from 'expo-router';
+
+import { useBanco } from '../../src/dados/ProvedorDoBanco';
+import { textos } from '../../src/textos';
+import { FormularioDaViagem } from '../../src/viagens/FormularioDaViagem';
+import { RESPOSTAS_PADRAO, type RespostasDaViagem } from '../../src/viagens/formulario';
+import { gravarNovaViagem } from '../../src/viagens/gravar';
+import { medicaoNoBanco } from '../../src/viagens/medicao';
+
+// Nova viagem (protótipo Rumo, tela 2; E1-01, E1-13, RET-02). Sem conta e sem pedido de permissão:
+// a viagem fica no aparelho e, se tiver data, a 1.6 assume pelo `aoCriarViagemComData`.
+export default function NovaViagem() {
+  const banco = useBanco();
+
+  async function aoEnviar(respostas: RespostasDaViagem) {
+    // O banco abre em uma fração de segundo; se ainda não abriu ou falhou, a tela mostra o erro
+    // com "Tentar de novo".
+    if (banco.estado !== 'pronto') throw new Error(`banco ${banco.estado}`);
+    const ctx = banco.banco.ctx;
+    const r = await gravarNovaViagem(ctx, respostas, { medicao: medicaoNoBanco(ctx) });
+    if (!r.ok) return r.erros;
+    router.replace(`/viagem/${r.viagem.tripId}`);
+    return null;
+  }
+
+  return (
+    <FormularioDaViagem
+      valoresIniciais={RESPOSTAS_PADRAO}
+      titulo={textos.criarViagem.titulo}
+      subtitulo={textos.criarViagem.intro}
+      acao={textos.acoes.gerarLista}
+      aoEnviar={aoEnviar}
+      aoVoltar={router.canGoBack() ? () => router.back() : undefined}
+      testID="nova-viagem"
+    />
+  );
+}
