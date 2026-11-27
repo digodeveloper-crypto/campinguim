@@ -7,3 +7,8 @@ export {
   type Medicao,
   type ResultadoDoRegistro,
 } from './registrador';
+export { criarArmazenamentoDoApp, abrirArmazenamentoDoApp } from './armazenamentoDoApp';
+export { criarMedicaoAdiada, criarMedicaoDoApp, MEDICAO_VAZIA, type OpcoesDaMedicaoDoApp } from './medicaoDoApp';
+export { CANAL_NA_ETAPA_1, CHAVE_DA_PRIMEIRA_ABERTURA, registrarAberturaDoApp, type OrigemDaAbertura } from './abertura';
+// O provedor e o gancho `useMedicao()` (React) ficam em './ProvedorDaMedicao', fora deste índice:
+// este índice roda também nos testes do Node, sem o React Native.

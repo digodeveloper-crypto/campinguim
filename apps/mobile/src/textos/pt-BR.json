@@ -290,9 +290,15 @@
     "oQueMudou": "[PENDENTE] Frase do que mudou por aprendizado da viagem anterior (E1-12)"
   },
   "emBreve": {
-    "inventario": "[PENDENTE] Nome da função futura inventário de equipamento (DAT-05)",
-    "cardapio": "[PENDENTE] Nome da função futura cardápio (DAT-05)",
-    "mensagem": "[PENDENTE] Mensagem curta que aparece quando a pessoa toca numa função em breve (SPEC, seção 7)"
+    "marca": "Funções futuras",
+    "titulo": "Em breve",
+    "explicacao": "Estas funções ainda não existem. Toque na que você usaria.",
+    "rotulo": "em breve",
+    "inventario": "Inventário de equipamento",
+    "cardapio": "Cardápio",
+    "mensagem": "Anotado. A função ainda não existe no app. O seu toque fica registrado como interesse.",
+    "linhaAria": "{nome}: em breve",
+    "aria": "Funções em breve"
   },
   "estadosGerais": {
     "vazio": "Nada anotado ainda. Comece pelo botão abaixo.",

@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 
 import { ProvedorDoBanco } from '../src/dados/ProvedorDoBanco';
+import { ProvedorDaMedicao } from '../src/medicao/ProvedorDaMedicao';
 import { FONTES, TemaProvedor, useTema } from '../src/tema';
 
 function Pilha({ pronta }: { pronta: boolean }) {
@@ -24,9 +25,11 @@ export default function Layout() {
   const [carregadas, erro] = useFonts(FONTES);
   return (
     <ProvedorDoBanco>
-      <TemaProvedor fontesProntas={carregadas}>
-        <Pilha pronta={carregadas || Boolean(erro)} />
-      </TemaProvedor>
+      <ProvedorDaMedicao>
+        <TemaProvedor fontesProntas={carregadas}>
+          <Pilha pronta={carregadas || Boolean(erro)} />
+        </TemaProvedor>
+      </ProvedorDaMedicao>
     </ProvedorDoBanco>
   );
 }

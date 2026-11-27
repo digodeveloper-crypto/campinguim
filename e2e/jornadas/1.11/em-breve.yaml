@@ -1,0 +1,61 @@
+# Jornada da 1.11 (DAT-05, RET-10): a seção "em breve" e a contagem dos toques.
+# 1. App novo (dados limpos), aberto pelo link da seção "em breve": mostra inventário de equipamento e
+#    cardápio, cada um com o rótulo "em breve".
+# 2. Toca em cada função: a mensagem curta aparece (anunciada pelo leitor de tela).
+# 3. Confere que os toques foram contados, pelo link local campinguim://?verificar-medicao=1 (só no
+#    ambiente local, como o verificar-banco da B4): mostra só nomes de evento e números, nenhuma
+#    propriedade. Esperado: 1 atribuição de instalação, 1 abertura do app e 3 toques em "em breve".
+# Rode de novo com o aparelho em tema escuro e com a letra do sistema em 130 % e 200 % (docs/componentes.md,
+# "Como conferir"); as capturas saem com o mesmo nome. O funil completo no emulador é da jornada J1 (1.13).
+# Os marcadores {{...}} são trocados pelo executor (scripts/jornadas.mjs).
+appId: "{{pacote}}"
+---
+- clearState
+- stopApp
+- openLink: "campinguim://em-breve"
+- extendedWaitUntil:
+    visible:
+      id: tela-em-breve
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: em-breve-inventario
+    direction: DOWN
+    timeout: 60000
+    centerElement: false
+- assertVisible:
+    id: em-breve-cardapio
+- assertVisible: "{{textos.emBreve.inventario}}"
+- assertVisible: "{{textos.emBreve.cardapio}}"
+- assertVisible: "{{textos.emBreve.rotulo}}"
+- takeScreenshot: em-breve-inicial
+# Primeiro toque: inventário de equipamento
+- tapOn:
+    id: em-breve-inventario
+- assertVisible: "{{textos.emBreve.mensagem}}"
+- takeScreenshot: em-breve-inventario-tocado
+# Segundo toque: cardápio
+- tapOn:
+    id: em-breve-cardapio
+- assertVisible: "{{textos.emBreve.mensagem}}"
+- takeScreenshot: em-breve-cardapio-tocado
+# Terceiro toque: inventário de novo (cada toque conta)
+- tapOn:
+    id: em-breve-inventario
+- assertVisible: "{{textos.emBreve.mensagem}}"
+# Os toques foram contados no aparelho
+- openLink: "campinguim://?verificar-medicao=1"
+- extendedWaitUntil:
+    visible:
+      id: verificacao-medicao
+    timeout: 30000
+- assertVisible:
+    id: medicao-coming_soon_tapped
+    text: "coming_soon_tapped=3"
+- assertVisible:
+    id: medicao-app_opened
+    text: "app_opened=1"
+- assertVisible:
+    id: medicao-install_attributed
+    text: "install_attributed=1"
+- takeScreenshot: em-breve-toques-contados
