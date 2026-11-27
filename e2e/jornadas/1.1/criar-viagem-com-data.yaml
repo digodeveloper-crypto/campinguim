@@ -29,6 +29,11 @@ appId: "{{pacote}}"
     id: noites-mais
 - tapOn:
     id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: data-de-ida
+    direction: DOWN
+    timeout: 30000
 - tapOn:
     id: data-de-ida
 - inputText: "18/12/2026"
@@ -89,6 +94,11 @@ appId: "{{pacote}}"
     timeout: 30000
 - tapOn:
     id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: data-de-ida
+    direction: DOWN
+    timeout: 30000
 - tapOn:
     id: data-de-ida
 - inputText: "02/01/2027"
