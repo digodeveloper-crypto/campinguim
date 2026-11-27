@@ -86,7 +86,7 @@ function Respostas({ dados }: { dados: ViagemCompleta }) {
 const estilos = StyleSheet.create({
   bloco: { marginTop: 16 },
   rotulo: { marginBottom: 8 },
-  linha: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 12, minHeight: 56, paddingVertical: 8, paddingHorizontal: 12 },
+  linha: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', justifyContent: 'space-between', columnGap: 12, minHeight: 56, paddingVertical: 8, paddingHorizontal: 12 },
   nome: { flexShrink: 1 },
   valor: { flexShrink: 1, textAlign: 'right', marginLeft: 'auto' },
 });

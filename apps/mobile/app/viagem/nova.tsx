@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useCanGoBack } from 'expo-router';
 
 import { useBanco } from '../../src/dados/ProvedorDoBanco';
 import { textos } from '../../src/textos';
@@ -11,6 +11,8 @@ import { medicaoNoBanco } from '../../src/viagens/medicao';
 // a viagem fica no aparelho e, se tiver data, a 1.6 assume pelo `aoCriarViagemComData`.
 export default function NovaViagem() {
   const banco = useBanco();
+  // Do Início há para onde voltar; da primeira nova viagem (depois da abertura), não.
+  const podeVoltar = useCanGoBack();
 
   async function aoEnviar(respostas: RespostasDaViagem) {
     // O banco abre em uma fração de segundo; se ainda não abriu ou falhou, a tela mostra o erro
@@ -30,7 +32,7 @@ export default function NovaViagem() {
       subtitulo={textos.criarViagem.intro}
       acao={textos.acoes.gerarLista}
       aoEnviar={aoEnviar}
-      aoVoltar={router.canGoBack() ? () => router.back() : undefined}
+      aoVoltar={podeVoltar ? () => router.back() : undefined}
       testID="nova-viagem"
     />
   );
