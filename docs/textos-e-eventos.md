@@ -81,9 +81,9 @@ t('estados.falado', { nome, quantidade, estado })
 | `install_attributed` | `channel` (`store`, `invite`, `site`, `social`, `unknown`; decidido em 27/11/2026), `invite_token_hash` (opcional, resumo SHA-256) |
 | `trip_created` | `kind` (`tent_car`, `backpack`, `motorhome`), `nights` (0 a 365), `people` (1 a 999), `has_dates`, `has_destination`, `from_previous` (verdadeiro ou falso) |
 | `list_generated` | `items_added`, `items_removed` (inteiros, 0 a 9999) |
-| `item_state_changed` | `catalog_key`, `to_state` (`todo`, `set_aside`, `in_car`) |
-| `item_removed`, `item_added_manual` | `catalog_key` **ou** `is_custom` (só `true`), nunca os dois |
-| `need_buy_marked`, `affiliate_clicked`, `missing_marked`, `leftover_marked` | `catalog_key` |
+| `item_state_changed` | `catalog_key` **ou** `is_custom` (só `true`), `to_state` (`todo`, `set_aside`, `in_car`) |
+| `item_removed`, `item_added_manual`, `need_buy_marked`, `missing_marked`, `leftover_marked` | `catalog_key` **ou** `is_custom` (só `true`), nunca os dois |
+| `affiliate_clicked` | `catalog_key` |
 | `departure_checked` | `left_behind_count` |
 | `return_checklist_done` | `unchecked_count` |
 | `trip_repeated` | nenhuma |
@@ -99,6 +99,8 @@ t('estados.falado', { nome, quantidade, estado })
 | `return_questions_answered` | `asked`, `answered` (0 a 4; `answered` não passa de `asked`), `anonymous` |
 | `suggestion_sent` | `options_count`, `has_text` |
 | `notification_opened` | `kind` (os nove avisos da SPEC, seção 10: `pack_reminder`, `eve_reminder`, `return_checklist`, `at_home`, `dry_tent`, `group_pending`, `group_change`, `repeat_trip`, `camping_news`) |
+
+**Item escrito à mão (P20, decidido em 27/11/2026).** Item que a pessoa escreve não tem `catalog_key`. Os eventos de item (`item_state_changed`, `item_removed`, `item_added_manual`, `need_buy_marked`, `missing_marked`, `leftover_marked`) aceitam então `is_custom: true` no lugar da chave, e nunca o nome digitado. A validação recusa as duas propriedades juntas, `is_custom: false` e qualquer texto. `affiliate_clicked` segue só com `catalog_key` (afiliado só existe para item do catálogo). A SPEC, seção 12, traz a mesma regra.
 
 `catalog_key` e `fact_key` são identificadores: minúsculas, números e sublinhado, até 64 caracteres, começando por letra (por exemplo, `bateria_portatil`, `energia_voltagem`). Os valores em inglês das listas fechadas que a SPEC só nomeia em português são a tradução direta; veja as pendências.
 

@@ -837,12 +837,12 @@ Cada métrica do PRD sai de um destes eventos. O app guarda os eventos no aparel
 | `install_attributed` | Primeira abertura | `channel`, `invite_token_hash` | DAT-04 |
 | `trip_created` | Viagem criada | `kind`, `nights`, `people`, `has_dates`, `has_destination`, `from_previous` | Ativação, E1-12 |
 | `list_generated` | Lista gerada ou recalculada | `items_added`, `items_removed` | E1-02 |
-| `item_state_changed` | Mudança de `pack_state` | `catalog_key`, `to_state` | Ativação |
+| `item_state_changed` | Mudança de `pack_state` | `catalog_key` ou `is_custom`, `to_state` | Ativação |
 | `item_removed`, `item_added_manual` | Edição da lista | `catalog_key` ou `is_custom` | Melhoria do catálogo |
-| `need_buy_marked` | "Preciso comprar" | `catalog_key` | Afiliados |
+| `need_buy_marked` | "Preciso comprar" | `catalog_key` ou `is_custom` | Afiliados |
 | `affiliate_clicked` | Toque em link de afiliado | `catalog_key` | Receita |
 | `departure_checked` | "Vou sair" confirmado | `left_behind_count` | E1-06 |
-| `missing_marked`, `leftover_marked` | "Faltou" e "sobrou" | `catalog_key` | E1-11 |
+| `missing_marked`, `leftover_marked` | "Faltou" e "sobrou" | `catalog_key` ou `is_custom` | E1-11 |
 | `return_checklist_done` | Checklist da volta concluído | `unchecked_count` | Etapa 1 |
 | `trip_repeated` | Viagem criada a partir de outra | — | Retorno |
 | `coming_soon_tapped` | Toque em função "em breve" | `feature` | DAT-05 |
@@ -861,6 +861,7 @@ Cada métrica do PRD sai de um destes eventos. O app guarda os eventos no aparel
 **Regras**
 
 - Valores em dinheiro viram faixa (`amount_band`), nunca o valor exato.
+- Item escrito à mão não tem `catalog_key`: os eventos de item (`item_state_changed`, `item_removed`, `item_added_manual`, `need_buy_marked`, `missing_marked`, `leftover_marked`) levam `is_custom` (sempre `true`) no lugar da chave, nunca o nome digitado (decidido em 27/11/2026, P20).
 - `invite_token_hash` é um resumo irreversível do código do convite.
 - Usuário ativo é quem tem `trip_created` ou `item_state_changed` nos últimos 12 meses (RET-09).
 - Instalações sem abertura vêm do relatório da loja, não destes eventos.
