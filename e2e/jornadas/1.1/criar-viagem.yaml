@@ -1,0 +1,111 @@
+# Feature 1.1: criar a viagem de referência da SPEC §9 sem data e sem destino (E1-01, RET-02, E1-13).
+# É o trecho "criar a viagem de referência" da jornada J1 (o roteiro final da J1 é da 1.13).
+#   1. Primeira abertura: a abertura, sem pedido de conta nem de permissão (RET-03).
+#   2. "Começar" leva ao formulário; "Gerar lista" sem tipo e sem noites mostra os erros (ícone e texto).
+#   3. Barraca com carro, 2 noites, 2 adultos (padrão), 2 crianças, 1 pet, frio, sem chuva → a viagem
+#      fica gravada e aparece com o nome automático (R2).
+#   4. Fechar e abrir: com uma viagem em andamento, o app abre direto nela (P1, NF-05); "Voltar" leva
+#      ao Início.
+# Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml.
+appId: "{{pacote}}"
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 30000
+- assertVisible:
+    id: abertura-mascote
+- assertVisible: "{{textos.abertura.semCadastro}}"
+# Nenhum diálogo de permissão do sistema
+- assertNotVisible:
+    id: com.android.permissioncontroller:id/permission_allow_button
+- takeScreenshot: 1.1-01-abertura
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- assertVisible: "{{textos.criarViagem.intro}}"
+- assertNotVisible:
+    id: voltar
+- takeScreenshot: 1.1-02-formulario
+# Sem tipo e sem noites: os dois erros
+- tapOn:
+    id: gerar-lista
+- assertVisible:
+    id: formulario-confira
+- assertVisible:
+    id: erro-tipo
+- assertVisible: "{{textos.criarViagem.erroTipo}}"
+- takeScreenshot: 1.1-03-erros
+# A viagem de referência
+- tapOn:
+    id: tipo-tent_car
+- assertNotVisible:
+    id: erro-tipo
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: pets-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: pets-mais
+- scrollUntilVisible:
+    element:
+      id: clima-cold
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: clima-cold
+- scrollUntilVisible:
+    element:
+      id: destino
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: 1.1-04-formulario-preenchido
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- assertVisible: "{{textos.viagem.nomeSemData}}"
+- assertVisible:
+    id: viagem-respostas
+- assertNotVisible:
+    id: com.android.permissioncontroller:id/permission_allow_button
+- takeScreenshot: 1.1-05-viagem-sem-data
+# Fecha e abre: direto na viagem em andamento; "Voltar" leva ao Início
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 30000
+- assertVisible: "{{textos.viagem.nomeSemData}}"
+- takeScreenshot: 1.1-06-reaberto-na-viagem
+- tapOn:
+    id: voltar
+- extendedWaitUntil:
+    visible:
+      id: inicio
+    timeout: 15000
+- assertVisible:
+    id: inicio-destaque
+- takeScreenshot: 1.1-07-inicio
