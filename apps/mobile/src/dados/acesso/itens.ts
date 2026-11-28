@@ -20,14 +20,17 @@ import {
   type TipoDeAprendizado,
   type UnidadeDoDetalhe,
 } from '../valores';
-import { alterar, inserir, type ContextoDeAcesso } from './contexto';
+import { alterar, inserir, marcarApagado, type ContextoDeAcesso } from './contexto';
 
 // Itens da lista da viagem (SPEC, seção 3, `trip_item`, com os campos da B3 em `docs/regras.md`,
 // seção 6). Usada pelas features 1.2 a 1.10: gerar a lista, editar, marcar "separei" e "está no
 // carro", "faltou", checklist da volta, "sobrou".
 //
 // Remover um item da lista é `removed` (E1-04: nunca volta por recálculo, e pode ser
-// restaurado); `deleted_at` fica para o apagamento de verdade, que nenhuma feature da etapa 1 usa.
+// restaurado). O item que sai por recálculo (a resposta mudou e a regra não o põe mais na lista,
+// ex.: a manta ao trocar o clima para calor) é apagado com `deleted_at` (`apagarItens`; feature 1.2,
+// decisão P7 do piloto): não vira "removido pela pessoa" e libera a referência, para o item voltar
+// como linha nova se a resposta voltar.
 // `category` e `unit` são chaves do catálogo (`packages/content`); quem confere a chave é o motor
 // (B3). Aqui só se confere que é texto.
 
@@ -210,3 +213,17 @@ export const removerItem = (ctx: ContextoDeAcesso, itemId: string) =>
 
 export const restaurarItem = (ctx: ContextoDeAcesso, itemId: string) =>
   ctx.db.writeTransaction((tx) => alterar(tx, ctx, 'trip_item', itemId, { removed: 0 }));
+
+/**
+ * Apaga itens que saíram da lista por recálculo (decisão P7): `deleted_at`, numa transação só.
+ * Somem de todas as leituras e a referência (`item_ref`) fica livre. Devolve quantos foram apagados
+ * (item já apagado ou inexistente não conta).
+ */
+export async function apagarItens(ctx: ContextoDeAcesso, itemIds: readonly string[]): Promise<number> {
+  if (itemIds.length === 0) return 0;
+  return ctx.db.writeTransaction(async (tx) => {
+    let n = 0;
+    for (const id of itemIds) if (await marcarApagado(tx, ctx, 'trip_item', id)) n += 1;
+    return n;
+  });
+}

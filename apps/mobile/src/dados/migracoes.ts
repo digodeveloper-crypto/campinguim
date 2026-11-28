@@ -53,6 +53,21 @@ export const MIGRACOES: readonly Migracao[] = [
       'create index evento_local_at on evento_local (at)',
     ],
   },
+  {
+    versao: 3,
+    nome: 'tarefa_da_viagem',
+    comandos: [
+      // Feature 1.2, decisão P10 do piloto (27/11/2026): o "feito" das tarefas do catálogo
+      // (`tarefas.json`: véspera e volta) por viagem. Só deste aparelho, nunca sincroniza (a SPEC,
+      // seção 3, não tem tabela para isso). Uma linha por tarefa feita; desmarcar apaga a linha.
+      `create table tarefa_da_viagem (
+        trip_id text not null,
+        task_key text not null,
+        done_at text not null,
+        primary key (trip_id, task_key)
+      ) strict`,
+    ],
+  },
 ];
 
 export const VERSAO_LOCAL_ATUAL = MIGRACOES.reduce((maior, m) => Math.max(maior, m.versao), 0);
