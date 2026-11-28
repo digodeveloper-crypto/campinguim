@@ -7,7 +7,7 @@ import { obterViagem } from '../dados/acesso/viagens';
 import { novoBancoDeTeste } from '../dados/__testes__/bancoDeTeste';
 import { RESPOSTAS_PADRAO, type RespostasDaViagem } from '../viagens/formulario';
 import { gravarNovaViagem } from '../viagens/gravar';
-import { medicaoNoBanco } from '../viagens/medicao';
+import { criarMedicaoDoApp } from '../medicao';
 import { deLinha, paraNovoItem, semId } from './conversao';
 import { lerViagemParaLista } from './entrada';
 import { contarItensASeparar, garantirLista, gerarEGravar, lerItens, recalcularEGravar } from './gravar';
@@ -161,7 +161,7 @@ describe('gerar e gravar a lista (E1-02, E1-03; SPEC, seção 9)', () => {
 
   it('registra list_generated com o total gerado e nada saído', async () => {
     const v = await viagemCriada();
-    await garantirLista(v.ctx, v.tripId, { medicao: medicaoNoBanco(v.ctx) });
+    await garantirLista(v.ctx, v.tripId, { medicao: await criarMedicaoDoApp(v.ctx) });
     const eventos = (await lerLoteDeEventos(v.ctx, 50)).filter((e) => e.name === 'list_generated');
     expect(eventos.map((e) => JSON.parse(e.props))).toEqual([{ items_added: 69, items_removed: 0 }]);
   });
@@ -179,7 +179,7 @@ describe('gerar e gravar a lista (E1-02, E1-03; SPEC, seção 9)', () => {
 describe('recalcular e gravar (E1-02, E1-03; SPEC, seção 5, "Recálculo")', () => {
   it('L4: clima calor grava 5 entradas e 3 saídas, e a contagem mostrada é essa', async () => {
     const v = await comLista();
-    const r = await salvarRespostas(v.ctx, v.tripId, { ...REFERENCIA, clima: 'hot' }, 'Viagem sem data', { medicao: medicaoNoBanco(v.ctx) });
+    const r = await salvarRespostas(v.ctx, v.tripId, { ...REFERENCIA, clima: 'hot' }, 'Viagem sem data', { medicao: await criarMedicaoDoApp(v.ctx) });
     expect(r).toEqual({ ok: true, mudanca: { entraram: 5, sairam: 3, quantidades: 0 } });
     const itens = await lerItens(v.ctx, v.tripId);
     for (const chave of ['manta', 'gorro', 'agasalho']) expect(porChave(itens, chave), chave).toEqual([]);

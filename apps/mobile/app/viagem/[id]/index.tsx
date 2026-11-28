@@ -16,6 +16,8 @@ import { subtituloDaViagem } from '../../../src/viagens/descricao';
 // Pontos de extensão (cartão 1.2, item 10): a linha do item (`LinhaDoItem`: marcação da 1.4, abrir
 // item da 1.3) e a barra do alto (`BarraDaLista`: progresso e filtros da 1.4); o "Vou sair" da 1.5
 // entra no rodapé. Sem alertas do camping na etapa 1 (a tela 3 do protótipo é da 3.3).
+// As tarefas de véspera (P10) vêm depois das categorias: são seis, e no alto empurravam a lista
+// inteira para fora da primeira tela.
 // "Voltar" leva ao Início (também quando o app abriu direto nesta viagem; decisão P1).
 // Um mascote nesta tela: o da parada atual na rota.
 export default function TelaDaLista() {
@@ -64,19 +66,6 @@ export default function TelaDaLista() {
       <CabecalhoEtapa marca={marcaDaEtapa({ parada: 'carregar' })} titulo={viagem.name ?? textos.viagem.nomeSemData} subtitulo={subtituloDaViagem(viagem)} aoVoltar={voltar} />
       <BarraDaLista dados={dados} />
 
-      {tarefas.length > 0 ? (
-        <View style={estilos.bloco} testID="lista-tarefas">
-          <Texto uso="rotulo" cor="textoSuave" titulo style={estilos.rotulo}>
-            {textos.lista.tarefasDaVespera}
-          </Texto>
-          <View style={estilos.tarefas}>
-            {tarefas.map((tarefa) => (
-              <FaixaTarefa key={tarefa.key} tarefa={tarefa.texto} feito={tarefa.feito} aoMudar={(feito) => void marcar(tarefa.key, feito)} testID={`tarefa-${tarefa.key}`} />
-            ))}
-          </View>
-        </View>
-      ) : null}
-
       <View style={estilos.bloco} testID="lista-categorias">
         {secoes.length === 0 ? <Vazio texto={textos.lista.vazia} testID="lista-vazia" /> : null}
         {secoes.map((secao) => (
@@ -92,6 +81,19 @@ export default function TelaDaLista() {
           </Categoria>
         ))}
       </View>
+
+      {tarefas.length > 0 ? (
+        <View style={estilos.bloco} testID="lista-tarefas">
+          <Texto uso="rotulo" cor="textoSuave" titulo style={estilos.rotulo}>
+            {textos.lista.tarefasDaVespera}
+          </Texto>
+          <View style={estilos.tarefas}>
+            {tarefas.map((tarefa) => (
+              <FaixaTarefa key={tarefa.key} tarefa={tarefa.texto} feito={tarefa.feito} aoMudar={(feito) => void marcar(tarefa.key, feito)} testID={`tarefa-${tarefa.key}`} />
+            ))}
+          </View>
+        </View>
+      ) : null}
     </Tela>
   );
 }

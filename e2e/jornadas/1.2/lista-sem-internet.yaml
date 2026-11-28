@@ -55,8 +55,11 @@ appId: "{{pacote}}"
     id: viagem-respostas
 - assertNotVisible:
     id: com.android.permissioncontroller:id/permission_allow_button
-- assertVisible:
-    id: categoria-abrigo
+- scrollUntilVisible:
+    element:
+      id: categoria-abrigo
+    direction: DOWN
+    timeout: 30000
 - scrollUntilVisible:
     element:
       id: item-agua

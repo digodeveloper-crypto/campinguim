@@ -5,12 +5,12 @@ import { View } from 'react-native';
 import { CampoTexto, MensagemErro, Tela, Texto } from '../../../src/componentes';
 import { useBanco } from '../../../src/dados/ProvedorDoBanco';
 import { guardarMudanca } from '../../../src/lista/modelo';
+import { useMedicao } from '../../../src/medicao/ProvedorDaMedicao';
 import { salvarRespostas } from '../../../src/lista/respostas';
 import { textos } from '../../../src/textos';
 import { FormularioDaViagem } from '../../../src/viagens/FormularioDaViagem';
 import { respostasDaViagem, type RespostasDaViagem } from '../../../src/viagens/formulario';
 import { useViagem, type ViagemCompleta } from '../../../src/viagens/ganchos';
-import { medicaoNoBanco } from '../../../src/viagens/medicao';
 
 // Editar as respostas da viagem (feature 1.2; PRD E1-02; sem protótipo, decisão P3: o formulário da
 // tela 2 com as respostas gravadas). Inclui o nome da viagem (R2). Salvar grava as respostas,
@@ -38,13 +38,14 @@ export default function EditarRespostas() {
 
 function Formulario({ dados, aoVoltar }: { dados: ViagemCompleta; aoVoltar: () => void }) {
   const banco = useBanco();
+  const medicao = useMedicao();
   const { viagem, familia, pessoas } = dados;
   const [nome, setNome] = useState(viagem.name ?? '');
 
   async function aoEnviar(respostas: RespostasDaViagem) {
     if (banco.estado !== 'pronto') throw new Error(`banco ${banco.estado}`);
     const ctx = banco.banco.ctx;
-    const r = await salvarRespostas(ctx, viagem.id, respostas, nome, { medicao: medicaoNoBanco(ctx) });
+    const r = await salvarRespostas(ctx, viagem.id, respostas, nome, { medicao });
     if (!r.ok) return r.erros;
     guardarMudanca(viagem.id, r.mudanca);
     aoVoltar();

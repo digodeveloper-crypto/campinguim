@@ -7,7 +7,8 @@ import { useCallback, useState } from 'react';
 import type { ContextoDeAcesso } from '../dados/acesso/contexto';
 import type { Familia, Pessoa, Viagem } from '../dados/acesso/viagens';
 import { useBanco } from '../dados/ProvedorDoBanco';
-import { medicaoNoBanco } from '../viagens/medicao';
+import type { Medicao } from '../medicao';
+import { useMedicao } from '../medicao/ProvedorDaMedicao';
 import { lerViagemParaLista } from './entrada';
 import { garantirLista, lerItens } from './gravar';
 import { secoesDaLista, tirarMudanca, type MudancaDaLista, type SecaoDaLista } from './modelo';
@@ -23,10 +24,10 @@ export type DadosDaLista = {
 
 export type LeituraDaLista = { estado: 'carregando' } | { estado: 'pronto'; dados: DadosDaLista | null } | { estado: 'erro' };
 
-async function ler(ctx: ContextoDeAcesso, tripId: string): Promise<DadosDaLista | null> {
+async function ler(ctx: ContextoDeAcesso, tripId: string, medicao: Medicao): Promise<DadosDaLista | null> {
   if (!(await lerViagemParaLista(ctx, tripId))) return null;
-  // A medição nunca impede a gravação (B6). Até a 1.11, `medicaoNoBanco` (decisão P24).
-  await garantirLista(ctx, tripId, { medicao: medicaoNoBanco(ctx) });
+  // A medição nunca impede a gravação (B6); `list_generated` sai uma vez, quando a lista é gerada.
+  await garantirLista(ctx, tripId, { medicao });
   const lida = await lerViagemParaLista(ctx, tripId);
   if (!lida) return null;
   const [itens, tarefas] = await Promise.all([lerItens(ctx, tripId), tarefasDaVespera(ctx, tripId)]);
@@ -36,6 +37,7 @@ async function ler(ctx: ContextoDeAcesso, tripId: string): Promise<DadosDaLista 
 /** A lista da viagem para a tela; `mudanca` é a contagem "N entraram, M saíram" a anunciar. */
 export function useListaDaViagem(tripId: string | undefined) {
   const banco = useBanco();
+  const medicao = useMedicao();
   const ctx = banco.estado === 'pronto' ? banco.banco.ctx : null;
   const [leitura, setLeitura] = useState<LeituraDaLista>({ estado: 'carregando' });
   const [mudanca, setMudanca] = useState<MudancaDaLista | null>(null);
@@ -47,7 +49,7 @@ export function useListaDaViagem(tripId: string | undefined) {
       let vivo = true;
       const nova = tirarMudanca(tripId);
       if (nova) setMudanca(nova);
-      ler(ctx, tripId)
+      ler(ctx, tripId, medicao)
         .then((dados) => {
           if (vivo) setLeitura({ estado: 'pronto', dados });
         })
@@ -59,7 +61,7 @@ export function useListaDaViagem(tripId: string | undefined) {
         vivo = false;
       };
       // `vez` relê depois de "Tentar de novo" ou de marcar uma tarefa.
-    }, [ctx, tripId, vez]),
+    }, [ctx, tripId, medicao, vez]),
   );
 
   const recarregar = useCallback(() => {

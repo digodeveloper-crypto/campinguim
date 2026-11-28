@@ -62,8 +62,11 @@ appId: "{{pacote}}"
     id: viagem-respostas
 - assertNotVisible:
     id: com.android.permissioncontroller:id/permission_allow_button
-- assertVisible:
-    id: categoria-abrigo
+- scrollUntilVisible:
+    element:
+      id: categoria-abrigo
+    direction: DOWN
+    timeout: 30000
 - takeScreenshot: 1.2-01-lista-gerada
 - scrollUntilVisible:
     element:
@@ -98,6 +101,15 @@ appId: "{{pacote}}"
     timeout: 30000
 - assertVisible: "Lanterna, 2, .*"
 - takeScreenshot: 1.2-04-socorros
+# Tarefas da véspera (P10), depois das categorias, cada uma com "feito"
+- scrollUntilVisible:
+    element:
+      id: tarefa-previsao
+    direction: DOWN
+    timeout: 60000
+- assertVisible:
+    id: lista-tarefas
+- takeScreenshot: 1.2-05-tarefas-da-vespera
 - scrollUntilVisible:
     element:
       id: editar-respostas
@@ -112,7 +124,7 @@ appId: "{{pacote}}"
     timeout: 15000
 - assertVisible:
     id: nome-da-viagem
-- takeScreenshot: 1.2-05-editar-respostas
+- takeScreenshot: 1.2-05b-editar-respostas
 - scrollUntilVisible:
     element:
       id: clima-hot

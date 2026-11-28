@@ -17,7 +17,7 @@ Referências: `docs/SPEC.md` §3, §5, §6 ("água cheia"), §7 (Lista), §9 (L1
 
 | Rota | Arquivo | O que mostra | Mascote |
 | --- | --- | --- | --- |
-| `/viagem/[id]` | `app/viagem/[id]/index.tsx` | Protótipo tela 4 (parada 2, Carregar): nome e "2 noites · destino"; o resumo das respostas (datas; tipo, pessoas, pets, clima e chuva); as tarefas de véspera com "feito"; as categorias recolhíveis com "x de y no carro" e os itens com nome, quantidade e estado. Rodapé: "Editar respostas" e, depois de mudar uma resposta, a frase "N entraram, M saíram" (região anunciada) | o da rota |
+| `/viagem/[id]` | `app/viagem/[id]/index.tsx` | Protótipo tela 4 (parada 2, Carregar): nome e "2 noites · destino"; o resumo das respostas (datas; tipo, pessoas, pets, clima e chuva); as categorias recolhíveis com "x de y no carro" e os itens com nome, quantidade e estado; depois delas, as tarefas de véspera com "feito". Rodapé: "Editar respostas" e, depois de mudar uma resposta, a frase "N entraram, M saíram" (região anunciada) | o da rota |
 | `/viagem/[id]/editar` | `app/viagem/[id]/editar.tsx` | Sem protótipo (P3): o formulário da tela 2 (o mesmo `FormularioDaViagem` da 1.1) com as respostas gravadas e, no alto, o nome da viagem (R2). "Salvar e refazer a lista" grava, recalcula e volta à lista | o da rota |
 
 Na etapa 1 não há alertas do camping: "Gerar lista" leva direto à lista (a tela 3 do protótipo é da 3.3). A etiqueta "depende do camping" não aparece (P9). Os controles de marcação, os filtros e o progresso total são da 1.4; o "Vou sair" é da 1.5.
@@ -52,7 +52,7 @@ Rodar o recálculo de novo com as mesmas respostas não muda nada (as gravaçõe
 
 **Nome da viagem (R2).** Campo em branco volta ao nome automático das respostas novas. Nome que a pessoa não tocou e que era o automático acompanha as respostas (pôr destino e data numa "Viagem sem data" vira "Cunha, dez/2026"). Nome escrito pela pessoa fica.
 
-**Medição.** `list_generated` na geração (`items_added` = total, `items_removed` = 0) e em cada recálculo (entraram e saíram), com teto de 9999 (B6). Até a 1.11 integrar `useMedicao()`, as telas usam `medicaoNoBanco(ctx)` da 1.1 (P24); a 1.11 troca as duas telas desta feature também.
+**Medição.** `list_generated` na geração (`items_added` = total, `items_removed` = 0) e em cada recálculo (entraram e saíram), com teto de 9999 (B6), pela medição do app (`useMedicao()` da 1.11) nas duas telas.
 
 ## 4. Como a lista aparece
 
@@ -71,7 +71,7 @@ Rodar o recálculo de novo com as mesmas respostas não muda nada (as gravaçõe
 | Quantidade editada à mão (1.3) | só o número e a unidade (`4 galões de 5 L`); o detalhe some (P12) |
 
 - **Água**: sempre com a quantidade cheia (SPEC §6), como o motor gera.
-- **Tarefas de véspera** (`tarefas.json`, P10): no alto da lista, uma `FaixaTarefa` por tarefa, com "feito". O "feito" fica na tabela só local `tarefa_da_viagem` (`trip_id`, `task_key`, `done_at`), criada pela migração local 3; desmarcar apaga a linha; nunca sincroniza. As tarefas da volta (1.8) usam a mesma tabela.
+- **Tarefas de véspera** (`tarefas.json`, P10): depois das categorias, uma `FaixaTarefa` por tarefa, com "feito". O protótipo mostra uma tarefa no alto; as de véspera são seis e, no alto, empurravam a lista inteira para fora da primeira tela (vista no emulador), então ficam no fim. O "feito" fica na tabela só local `tarefa_da_viagem` (`trip_id`, `task_key`, `done_at`), criada pela migração local 3; desmarcar apaga a linha; nunca sincroniza. As tarefas da volta (1.8) usam a mesma tabela.
 
 ## 5. Mudanças fora de `src/lista/` (declaradas ao piloto)
 
@@ -80,7 +80,7 @@ Rodar o recálculo de novo com as mesmas respostas não muda nada (as gravaçõe
 | `src/dados/migracoes.ts` (B4) | Migração local 3, `tarefa_da_viagem` | P10 (autorizada); `TABELAS_SO_LOCAIS` e os testes de migração, esquema e verificação acompanham |
 | `src/dados/acesso/itens.ts` (B4) | `apagarItens(ctx, ids)`, apagamento lógico em uma transação; comentário do arquivo atualizado | P7 (autorizada), com teste em `acesso.test.ts` |
 | `src/viagens/FormularioDaViagem.tsx` (1.1) | Propriedade opcional `topo` (campos a mais abaixo do cabeçalho) | O campo do nome em "editar respostas" (R2) no mesmo formulário; sem `topo`, a tela da 1.1 não muda |
-| `src/viagens/telas.test.ts` (1.1) | `src/lista` em `PASTAS_DE_COMPONENTES` | A trava de um mascote por tela passa a contar os componentes da lista, como `docs/viagens.md` §5 pede |
+| `src/viagens/telas.test.ts` (1.1) | `src/lista` em `PASTAS_DE_COMPONENTES` (ao lado de `src/emBreve`, da 1.11) | A trava de um mascote por tela passa a contar os componentes da lista, como `docs/viagens.md` §5 pede |
 | `apps/web/src/textos/pt-BR.json` | Só o bloco `categorias` | P8 |
 
 ## 6. Para as próximas features
@@ -91,7 +91,6 @@ Rodar o recálculo de novo com as mesmas respostas não muda nada (as gravaçõe
 - **1.6**: `contarItensASeparar(ctx, tripId)` para o lembrete de 3 dias.
 - **1.8**: as tarefas da volta usam `marcarTarefa` (a tabela já aceita as chaves de `tarefas.volta`).
 - **1.9 e 1.10**: `paraNovoItem`, `deLinha` e `gerarEGravar` são o ponto em que o aprendizado entra. O banco local ainda não tem `learning_steps` (`docs/regras.md` §6 o lista); `deLinha` lê a redução como uma só até a 1.9 tratar.
-- **1.11**: troca `medicaoNoBanco(ctx)` por `useMedicao()` em `src/lista/ganchos.ts` e em `app/viagem/[id]/editar.tsx`.
 
 ## 7. Testes e jornadas
 
@@ -100,7 +99,7 @@ Rodar o recálculo de novo com as mesmas respostas não muda nada (as gravaçõe
 | `src/lista/lista.test.ts` | Contra o SQLite do Node: conversão sem perda item a item; pessoal com `qty_per_person`, água com 36 L, tarefa com `qty` nulo, grupo com `family_id` nulo; `item_ref` único; a viagem de referência gravada é a lista esperada da família da Carla (69 itens); L1, L2, L3; formato das quantidades; P6; falha entre as gravações; categorias sem itens somem; `list_generated`; contagem para a 1.6; L4 com 5 entradas, 3 saídas apagadas por `deleted_at` e o evento; voltar ao frio traz a manta e recalcular de novo não muda nada; mais pessoas e noites mudam gás, água, gelo e sacos de lixo; L5, L6, L7 com itens criados direto no banco; L8; resposta inválida não grava; desempenho (referência e 10 pessoas, gerar e recalcular abaixo de 1 s) |
 | `src/lista/modelo.test.ts` | Categorias do app = catálogo = página; frase da mudança; resumo das respostas; tarefas de véspera e "feito" por viagem; nome da viagem ao editar (R2); pessoas gravadas ao editar |
 | `src/dados/__testes__/*` | Migração 3 registrada; `apagarItens` |
-| `e2e/jornadas/1.2/lista-gerada.yaml` | Viagem de referência → lista com as categorias; água `36 L em 8 galões de 5 L`, gás 2, cadeiras 4, lanterna 2, manta 4; "Editar respostas" → calor → "5 entraram, 3 saíram"; lençol entra, manta sai; fechar e abrir mantém a lista |
+| `e2e/jornadas/1.2/lista-gerada.yaml` | Viagem de referência → lista com as categorias; água `36 L em 8 galões de 5 L`, gás 2, cadeiras 4, lanterna 2, manta 4; tarefas da véspera; "Editar respostas" → calor → "5 entraram, 3 saíram"; lençol entra, manta sai; fechar e abrir mantém a lista |
 | `e2e/jornadas/1.2/lista-sem-internet.yaml` | O mesmo trecho com o modo avião ligado do começo ao fim |
 
 Capturas das jornadas, nos temas claro e escuro e na letra 100, 130 e 200 %: `docs/evidencias/1.2/`.
