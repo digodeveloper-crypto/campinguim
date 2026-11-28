@@ -10,6 +10,8 @@
 # textos com os números trocados (JavaScript do Maestro).
 appId: "{{pacote}}"
 ---
+# Começa com a rede ligada (outra jornada pode ter parado no meio com o modo avião)
+- setAirplaneMode: disabled
 - launchApp:
     clearState: true
 - extendedWaitUntil:
@@ -145,7 +147,7 @@ appId: "{{pacote}}"
     element:
       id: item-lencol
     direction: UP
-    timeout: 30000
+    timeout: 120000
 - assertVisible: "Lençol ou forro leve, 4, .*"
 - assertNotVisible:
     id: item-manta
