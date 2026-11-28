@@ -1,6 +1,7 @@
-// Barra do alto da lista (feature 1.2): a frase "N entraram, M saíram" depois de mudar uma resposta
-// (região anunciada, SPEC, seção 7) e o resumo das respostas da viagem, com as datas. Ponto de
+// Barra do alto da lista (feature 1.2): o resumo das respostas da viagem, com as datas. Ponto de
 // extensão da 1.4 (progresso total e filtros entram aqui, abaixo do resumo), para não mexer na tela.
+// A frase "N entraram, M saíram" fica no rodapé (`MudancaDaResposta`): a pessoa volta de "editar
+// respostas" com a lista rolada onde estava, e o rodapé está sempre à vista.
 // Sem mascote: o da tela é o da rota.
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -14,12 +15,11 @@ import { resumoDasRespostas, textoDaMudanca, type MudancaDaLista } from './model
 
 type Props = {
   dados: DadosDaLista;
-  mudanca: MudancaDaLista | null;
   /** O que a 1.4 acrescenta (progresso e filtros). */
   children?: ReactNode;
 };
 
-export function BarraDaLista({ dados, mudanca, children }: Props) {
+export function BarraDaLista({ dados, children }: Props) {
   const { viagem, familia, pessoas } = dados;
   const resumo = resumoDasRespostas({
     tipo: viagem.kind ? NOME_DO_TIPO[viagem.kind as TipoDeViagem] : '',
@@ -34,7 +34,6 @@ export function BarraDaLista({ dados, mudanca, children }: Props) {
   ];
   return (
     <View style={estilos.barra}>
-      <Mensagem texto={mudanca ? textoDaMudanca(mudanca) : null} testID="lista-mudanca" />
       <View style={estilos.bloco}>
         <Texto uso="rotulo" cor="textoSuave" titulo style={estilos.rotulo}>
           {textos.viagem.respostas}
@@ -64,3 +63,8 @@ const estilos = StyleSheet.create({
   rotulo: { marginBottom: 8 },
   linha: { gap: 2, minHeight: 56, justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 12 },
 });
+
+/** A frase da mudança, anunciada (região `polite`); sem mudança, não ocupa espaço. */
+export function MudancaDaResposta({ mudanca }: { mudanca: MudancaDaLista | null }) {
+  return <Mensagem texto={mudanca ? textoDaMudanca(mudanca) : null} testID="lista-mudanca" />;
+}

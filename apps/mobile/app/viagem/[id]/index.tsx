@@ -3,7 +3,7 @@ import { Fragment } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Botao, CabecalhoEtapa, Categoria, Divisoria, FaixaTarefa, Folha, marcaDaEtapa, MensagemErro, Rodape, Rota, Tela, Texto, Vazio } from '../../../src/componentes';
-import { BarraDaLista } from '../../../src/lista/BarraDaLista';
+import { BarraDaLista, MudancaDaResposta } from '../../../src/lista/BarraDaLista';
 import { useListaDaViagem } from '../../../src/lista/ganchos';
 import { LinhaDoItem } from '../../../src/lista/LinhaDoItem';
 import { textos } from '../../../src/textos';
@@ -11,8 +11,8 @@ import { subtituloDaViagem } from '../../../src/viagens/descricao';
 
 // A lista da viagem (protótipo Rumo, tela 4; parada 2, Carregar; PRD E1-02, E1-03; feature 1.2).
 // Na primeira abertura a lista é gerada das respostas e gravada no aparelho, sem pedir conta (E1-01);
-// a viagem passa a `packing` (P6). Mudar uma resposta ("Editar respostas", no rodapé) recalcula e a
-// lista anuncia "N entraram, M saíram".
+// a viagem passa a `packing` (P6). Mudar uma resposta ("Editar respostas", no rodapé) recalcula e o
+// rodapé anuncia "N entraram, M saíram".
 // Pontos de extensão (cartão 1.2, item 10): a linha do item (`LinhaDoItem`: marcação da 1.4, abrir
 // item da 1.3) e a barra do alto (`BarraDaLista`: progresso e filtros da 1.4); o "Vou sair" da 1.5
 // entra no rodapé. Sem alertas do camping na etapa 1 (a tela 3 do protótipo é da 3.3).
@@ -56,12 +56,13 @@ export default function TelaDaLista() {
       rodape={
         <Rodape
           acoes={<Botao tipo="secundario" texto={textos.acoes.editarRespostas} aoTocar={() => router.push(`/viagem/${viagem.id}/editar`)} testID="editar-respostas" />}
+          discreto={<MudancaDaResposta mudanca={mudanca} />}
         />
       }
     >
       <Rota atual="carregar" />
       <CabecalhoEtapa marca={marcaDaEtapa({ parada: 'carregar' })} titulo={viagem.name ?? textos.viagem.nomeSemData} subtitulo={subtituloDaViagem(viagem)} aoVoltar={voltar} />
-      <BarraDaLista dados={dados} mudanca={mudanca} />
+      <BarraDaLista dados={dados} />
 
       {tarefas.length > 0 ? (
         <View style={estilos.bloco} testID="lista-tarefas">
