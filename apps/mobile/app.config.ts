@@ -4,6 +4,7 @@ import path from 'node:path';
 import type { ExpoConfig } from 'expo/config';
 
 import enderecos from '../../config/enderecos.json';
+import tokens from './src/tema/tokens.json';
 
 // Lê a chave PÚBLICA do Supabase local de `.env.local` na raiz do repositório (fora do git; criado
 // por `npm run ambiente:subir`). Nenhuma chave de serviço ou senha entra no app (DEF-09).
@@ -44,8 +45,8 @@ const config: ExpoConfig = {
     // Keystore, que nunca sai do aparelho; uma cópia restaurada em outro aparelho seria ilegível.
     // Os dados de quem tem conta voltam pela sincronização.
     allowBackup: false,
-    // Alarme exato para o lembrete local: mantido pela decisão D2 (26/11/2026). A regra de quando
-    // pedir e o texto entram na feature 1.6.
+    // Alarme exato para o lembrete local: mantido pela decisão D2 (26/11/2026). Pedido na tela que
+    // explica os lembretes, só com viagem com data (feature 1.6, docs/lembretes.md).
     permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
     // Permissões que o modelo do Expo e as bibliotecas trazem e o app não usa (ponto J9 da prova):
     // saem do manifesto final mesclado. Localização nunca (PRV-02); USE_EXACT_ALARM não (política
@@ -59,12 +60,17 @@ const config: ExpoConfig = {
       'android.permission.ACCESS_COARSE_LOCATION',
       'android.permission.ACCESS_BACKGROUND_LOCATION',
       'com.google.android.c2dm.permission.RECEIVE',
+      // Trazidas pelo firebase-messaging do expo-notifications (1.6), só para os avisos por servidor:
+      // o lembrete local não as usa. Voltam com a c2dm, na feature dos avisos remotos.
+      'android.permission.ACCESS_NETWORK_STATE',
+      'android.permission.WAKE_LOCK',
       'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE',
       // Trazidas pelo expo-secure-store (B4) para a opção de exigir digital ou rosto ao ler o
       // cofre. O app não usa essa opção: a chave do banco é lida sem pedir nada à pessoa.
       'android.permission.USE_BIOMETRIC',
       'android.permission.USE_FINGERPRINT',
-      // Selos de ícone de fabricantes (ShortcutBadger)
+      // Selos de ícone de fabricantes (ShortcutBadger; o expo-notifications traz o READ_APP_BADGE)
+      'android.permission.READ_APP_BADGE',
       'com.anddoes.launcher.permission.UPDATE_COUNT',
       'com.htc.launcher.permission.READ_SETTINGS',
       'com.htc.launcher.permission.UPDATE_SHORTCUT',
@@ -95,6 +101,8 @@ const config: ExpoConfig = {
     'expo-router',
     ['./plugins/trafego-local.cjs', { host: local.servidorNoEmulador }],
     './plugins/cmake-caminho-longo.cjs',
+    // Lembretes locais (1.6): ícone de uma cor na barra de avisos, no tom de acento do tema claro.
+    ['expo-notifications', { icon: './assets/icone-uma-cor.png', color: tokens.cores.claro.acento }],
     // A tela não é recriada ao mudar a letra ou a densidade com o app aberto (1.1-FIX, NF-07, NF-08).
     './plugins/mudancas-sem-recriar.cjs',
   ],

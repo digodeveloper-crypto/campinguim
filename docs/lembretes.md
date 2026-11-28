@@ -82,7 +82,21 @@ Medição: `notification_opened` com `kind` (`pack_reminder`, `eve_reminder`) a 
 
 ## 6. Permissões do Android (lista fechada)
 
-Ver o resultado no APK e a conclusão sobre `VIBRATE` (pendência T8) na seção 8.
+Conferido no manifesto final do APK novo (`npm run app:gerar`; `scripts/testes/manifesto.test.ts`). O `expo-notifications` 58.1.9 traz cinco permissões; ficam duas, saem três (`blockedPermissions` em `apps/mobile/app.config.ts`):
+
+| Permissão | Quem traz | Decisão |
+| --- | --- | --- |
+| `POST_NOTIFICATIONS` | expo-notifications | **Fica**: mostrar o lembrete (Android 13+), pedida só na tela de explicação |
+| `RECEIVE_BOOT_COMPLETED` | expo-notifications | **Fica**: os lembretes voltam depois de reiniciar o celular (prova F0-3, caso c) |
+| `ACCESS_NETWORK_STATE` | firebase-messaging | **Sai**: só para avisos por servidor (volta com a `c2dm`, na feature dos avisos remotos) |
+| `WAKE_LOCK` | firebase-messaging | **Sai**: idem |
+| `READ_APP_BADGE` | ShortcutBadger | **Sai**: selo no ícone, o app não usa (trava "selo de fabricante") |
+
+Lista final: `INTERNET`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `SCHEDULE_EXACT_ALARM`, `VIBRATE` e a interna `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. `USE_EXACT_ALARM` e localização continuam fora.
+
+**`VIBRATE` (pendência T8): fica.** O canal "Lembretes de viagem" nasce com a vibração ligada (`enableVibrate`), e o aviso vibra conforme o ajuste do aparelho. A permissão vem do modelo do Expo e não lê dado da pessoa. Conferência no emulador: `docs/evidencias/1.6/` (canal com vibração no `dumpsys notification`).
+
+Ícone do aviso: o ícone de uma cor do app (`assets/icone-uma-cor.png`) no tom `acento` do tema claro (plugin do `expo-notifications` no `app.config.ts`).
 
 ## 7. Limites conhecidos (decididos)
 
