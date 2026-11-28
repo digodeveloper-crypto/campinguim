@@ -1,0 +1,106 @@
+# Lembretes locais e pedido de permissão
+
+Feature **1.6**, 28/11/2026. Cobre **E1-08** (véspera), **RET-03** (permissão no momento certo) e **RET-04** (3 dias antes, só com itens a separar); atende **RET-02** (sem data, sem lembrete), **NF-06** (chega sem internet, a pessoa controla) e **RET-08** na parte "lembretes de viagem". É também o motor que a 1.8 usa para os lembretes da volta e de "secar a barraca".
+
+Referências: `docs/SPEC.md` §10 e §13 (J3); decisões do piloto P1, P3, P19 (corrigida em 28/11/2026) e as respostas Q1 a Q3 de 28/11/2026; decisão D2 do responsável (alarme exato, 26/11/2026); prova F0-3 (`docs/prova-tecnica/evidencias/F0-3/LEIA-ME.md`).
+
+## 1. Os avisos da 0.1.0
+
+Só os dois avisos antes da viagem (P19). Horários em `apps/mobile/src/lembretes/configuracao.ts` (SPEC §10: "os horários são premissas e ficam em config"), na hora local do aparelho:
+
+| Aviso | Quando | Condição | Texto (SPEC §10, arquivo de textos) | `kind` |
+| --- | --- | --- | --- | --- |
+| Faltam itens para separar | 3 dias antes da ida, 19h | Há itens `todo` (`contarItensASeparar` da 1.2) | `notificacoes.faltamItens` / `_um` ("Faltam 3 dias: N itens para separar") | `pack_reminder` |
+| Véspera | Dia anterior à ida, 18h | A viagem tem data | `notificacoes.vespera` | `eve_reminder` |
+
+Título do aviso: o nome da viagem ("Cunha, dez/2026"); sem nome, "Campinguim". Canal do Android: "Lembretes de viagem" (`lembretes-de-viagem`), importância alta.
+
+Regras (testadas em `src/lembretes/lembretes.test.ts`):
+
+- sem data, apagada ou com os lembretes desligados: nenhum aviso;
+- **horário que já passou não agenda, sem aviso** (P19). Ida daqui a 2 dias: só a véspera; criada depois das 18h da véspera: nenhum;
+- o de 3 dias acompanha o número de itens a separar e **some quando chega a zero**;
+- mudar a data reagenda tudo; tirar a data cancela tudo; apagar a viagem cancela tudo;
+- desligar "lembretes de viagem" cancela tudo; ligar agenda de novo.
+
+A pessoa não escolhe a hora na 0.1.0 (resposta Q2 do piloto): o seletor de hora não está no PRD e fica como **pendência para o responsável**.
+
+## 2. O motor (`apps/mobile/src/lembretes/`)
+
+| Arquivo | O que faz |
+| --- | --- |
+| `configuracao.ts` | Horários, canal e quantas tentativas de agendar |
+| `regras.ts` | Puro: `planejarLembretes(situacao, agora)`, `instanteAntesDe`, ids `<trip_id>:<kind>`, dados do aviso |
+| `motor.ts` | `reagendarLembretesDaViagem`, `reavaliarLembretes` (o mesmo, para a 1.3 e a 1.4), `cancelarLembretesDaViagem`, `reagendarTodosOsLembretes`, `ligarLembretes`, `lembretesLigados`, `semFalhar` |
+| `permissao.ts` | O fluxo da tela de permissão, puro sobre a porta do sistema |
+| `sistema.ts` | A porta `SistemaDeAvisos` (agendar, cancelar, listar, permissão, alarme exato, configurações) |
+| `avisosDoSistema.ts` | A porta sobre o `expo-notifications` 58.1.9 (AlarmManager do Android) |
+| `ganchos.ts` | `useLembretesEmDia` e `useAbrirTelaDoAviso` (raiz do app) e a origem da abertura para a medição |
+
+Como o motor deixa o sistema em dia: lê a viagem, conta os itens a separar, calcula o plano e compara com a **lista de agendados do sistema** (os ids são determinísticos, nada é guardado no banco, nenhuma migração nova). Agenda o que falta, troca o que mudou (hora, texto ou título) e cancela o que sobrou. Depois de agendar, lê a lista de novo e **tenta mais uma vez** o que não apareceu (achado da F0-3, observação 10: um primeiro agendamento logo depois de instalar se perdeu sem sinal); se ainda faltar, devolve em `faltando`, sem fingir. As passadas vão numa fila, uma por vez. Erro do sistema de avisos nunca derruba a gravação nem a tela (`semFalhar`).
+
+Quem chama:
+
+| Momento | Onde |
+| --- | --- |
+| Nova viagem com data | `aoCriarViagemComData(tripId, { ctx, sistema })` (gancho da 1.1), passado por `app/viagem/nova.tsx` |
+| Editar respostas (data mudou, entrou ou saiu) | `app/viagem/[id]/editar.tsx`, depois de `salvarRespostas` |
+| Abrir o app, voltar ao primeiro plano, ir para o segundo plano | `useLembretesEmDia` em `app/_layout.tsx`. A lista é gerada na tela da viagem, depois da criação: é esta passada que põe o aviso de 3 dias com o número certo quando a pessoa sai do app |
+| Ajustes, chave "lembretes de viagem" | `app/ajustes/index.tsx` |
+| Mudança de estado de item (1.4) e adicionar, remover ou restaurar item (1.3) | `reavaliarLembretes(deps, tripId)`. A 1.6 liga essas chamadas no rebase sobre a 1.4 e a 1.3 (ordem de integração 1.4 → 1.3 → 1.6). Até lá, a passada do segundo plano acerta o número |
+| Apagar viagem | `cancelarLembretesDaViagem`. Não há tela que apague viagem na 0.1.0; a passada geral também cancela avisos de viagem apagada |
+
+## 3. Permissão (RET-03, D2, P19)
+
+- **Nunca na abertura nem antes de a viagem ter data.** A tela `app/viagem/[id]/permissao.tsx` aparece **uma vez**, logo depois de a primeira viagem com data ser criada (ou ganhar data na edição), e **antes** do pedido do Android. Sem protótipo (P3): `CabecalhoEtapa` com o mascote `pose-alerta` (o único da tela), uma folha com quando cada aviso chega, e "Permitir avisos" / "Agora não".
+- "Permitir avisos" mostra o pedido do sistema. Permitido, e sem o alarme exato no aparelho, a mesma tela pede o **alarme exato** (D2): "Abrir o ajuste do Android" abre "Alarmes e lembretes"; "Seguir sem isso" segue com o aviso aproximado. Recusado (ou "seguir sem isso"), o app **não pede de novo** (`estado_local`, `lembretes_alarme_exato_recusado`).
+- **Negada:** a tela mostra a mensagem de erro (ícone, texto e ação) "Os avisos estão desligados neste celular. Os lembretes da viagem não aparecem." com "Abrir as configurações" (configurações do app no Android) e "Ver a lista". Ao voltar das configurações com a permissão dada, a tela segue o fluxo. O app não quebra e os avisos continuam agendados: se a pessoa ligar depois, eles aparecem.
+- Depois da primeira vez, a tela não volta (`estado_local`, `lembretes_permissao_explicada`), qualquer que tenha sido a resposta. O estado fica nos **Ajustes**.
+- "Agora não" segue para a lista sem o pedido do sistema.
+
+Estado do app em `estado_local` (só do aparelho, nunca sincroniza): `lembretes_de_viagem` ('1' ou '0', padrão ligado), `lembretes_permissao_explicada`, `lembretes_alarme_exato_recusado`.
+
+## 4. Ajustes mínima (P1, D3 do cartão)
+
+`app/ajustes/index.tsx`, aberta pelo botão discreto "Ajustes" no topo do Início (resposta Q3-d do piloto). Sem protótipo e sem mascote. Mostra:
+
+- a chave "Lembretes de viagem" (caixa de marcar de 44 dp, com o estado falado), com o que ela faz; mudar anuncia "Lembretes de viagem ligados." ou "desligados.";
+- permissão negada: a mesma mensagem com "Abrir as configurações";
+- permissão ainda não pedida: "Permitir avisos" (pedido do sistema por iniciativa da pessoa);
+- alarme exato não concedido: a frase do atraso possível e "Abrir o ajuste do Android" (iniciativa da pessoa; não é o app pedindo de novo).
+
+Avisos de grupo e de reativação (RET-08) entram com as features deles; conta, privacidade e sobre (`ajustesDoApp.conta|privacidade|sobre`) seguem pendentes para as etapas 2 e 3.
+
+## 5. Tocar no aviso
+
+Abre a tela da viagem (`/viagem/<id>`), não o Início (SPEC §10):
+
+- app fechado: `app/+native-intent.ts` faz o app já nascer na viagem do aviso (achado da F0-3);
+- app aberto ou em segundo plano, em qualquer tela: `useAbrirTelaDoAviso` empurra a viagem depois que o navegador montou, uma vez por toque.
+
+Medição: `notification_opened` com `kind` (`pack_reminder`, `eve_reminder`) a cada toque; a abertura do app por um aviso conta `app_opened` com `origin: notification` (a 1.6 entrega a origem ao provedor da 1.11).
+
+## 6. Permissões do Android (lista fechada)
+
+Ver o resultado no APK e a conclusão sobre `VIBRATE` (pendência T8) na seção 8.
+
+## 7. Limites conhecidos (decididos)
+
+- **Aparelho desligado na hora do aviso:** o aviso daquele horário se perde, sem aviso de atraso (decisão do responsável para a 0.1.0).
+- **"Forçar parada"** do app nas configurações do Android cancela os avisos agendados (Android 15 ou mais novo; prova F0-3, caso f). Voltam quando o app abre de novo: a primeira passada de cada abertura agenda tudo de novo (`refazer`), porque a lista do expo-notifications ainda mostra os avisos que o Android apagou.
+- **Sem o alarme exato,** o Android entrega o aviso numa janela: na prova, a janela de um aviso a 30 minutos foi de cerca de 22 minutos; para avisos a dias de distância, pode passar de 1 hora. Não medido em aparelho real.
+- **Celular físico (V9):** o roteiro de lembretes será repetido quando o responsável liberar o aparelho; a aprovação no emulador não depende disso.
+- O número de itens no aviso de 3 dias é o do momento do último agendamento (criação, edição, abertura, saída do app ou mudança de item).
+
+## 8. Testes, jornadas e evidências
+
+| Onde | O que |
+| --- | --- |
+| `src/lembretes/lembretes.test.ts` | 30 casos: horários e textos (plural e singular), virada de mês e ano, sem data, apagada, desligados, já passou (incluindo o minuto exato), data inválida, ids; motor contra o SQLite do Node com a lista da 1.2 (agenda e confere na lista do sistema, mantém sem mudança, refaz o agendamento perdido, devolve o que faltou, muda a data, tira a data, apaga a viagem, número de itens até zero, desligar e ligar, avisos de outros donos intocados, "refazer" na abertura, passadas simultâneas, gancho da 1.1, sistema quebrado); fluxo da permissão (etapas, uma vez só, pedido só depois do toque, alarme concedido, recusado sem pedir de novo, negada sem quebrar) |
+| `src/viagens/telas.test.ts` (1.1) | A trava de um mascote por tela vale para a tela de permissão e os Ajustes |
+| `e2e/jornadas/1.6/permissao-concedida.yaml` | Sem data, sem pedido; com data, a explicação antes do pedido do Android; permitir; alarme exato; Ajustes ligar e desligar; a segunda viagem com data sem explicação |
+| `e2e/jornadas/1.6/permissao-negada.yaml` | Negar no pedido do Android; mensagem com o atalho; lista normal; Ajustes com o atalho |
+| `e2e/jornadas/1.6/lembretes.mjs` | Relógio adiantado e modo avião, alarmes conferidos no `dumpsys alarm`, troca da data, aviso de 3 dias com o app fechado e véspera com o app aberto, tocar abre a lista (`scripts/relogio-e-aviao.mjs`, sempre por `scripts/android.mjs`) |
+| `e2e/jornadas/1.1/criar-viagem-com-data.yaml` | Ajustado: a primeira viagem com data passa pela explicação ("Agora não") |
+
+Capturas e registros: `docs/evidencias/1.6/`.

@@ -65,6 +65,7 @@ async function aplicar(
   sistema: SistemaDeAvisos,
   planejados: LembretePlanejado[],
   noEscopo: (tripId: string) => boolean,
+  refazer = false,
 ): Promise<ResultadoDosLembretes> {
   const r: ResultadoDosLembretes = { agendados: [], mantidos: [], cancelados: [], faltando: [] };
   const plano = new Map(planejados.map((l) => [l.id, l]));
@@ -76,7 +77,7 @@ async function aplicar(
   const manter = new Set<string>();
   for (const a of existentes) {
     const p = plano.get(a.id);
-    if (p && igual(a, p)) {
+    if (p && !refazer && igual(a, p)) {
       manter.add(a.id);
       r.mantidos.push(a.id);
     } else {
@@ -117,14 +118,19 @@ export function cancelarLembretesDaViagem(deps: Pick<DependenciasDoMotor, 'siste
   return emFila(() => aplicar(deps.sistema, [], (id) => id === tripId));
 }
 
-/** Todas as viagens do aparelho de uma vez; avisos de viagem que não existe mais são cancelados. */
-export function reagendarTodosOsLembretes(deps: DependenciasDoMotor): Promise<ResultadoDosLembretes> {
+/**
+ * Todas as viagens do aparelho de uma vez; avisos de viagem que não existe mais são cancelados.
+ * `refazer`: agenda de novo mesmo o que parece igual. A raiz usa na primeira passada de cada abertura:
+ * depois de "forçar parada", o Android apaga os alarmes, mas a lista de agendados do expo-notifications
+ * ainda os mostra (prova F0-3, caso f); sem refazer, eles nunca voltariam.
+ */
+export function reagendarTodosOsLembretes(deps: DependenciasDoMotor, { refazer = false }: { refazer?: boolean } = {}): Promise<ResultadoDosLembretes> {
   return emFila(async () => {
     const agora = (deps.agora ?? Date.now)();
     const ligados = await lembretesLigados(deps.ctx);
     const planejados: LembretePlanejado[] = [];
     for (const v of await listarViagens(deps.ctx)) planejados.push(...(await planejarViagem(deps.ctx, v, ligados, agora)));
-    return aplicar(deps.sistema, planejados, () => true);
+    return aplicar(deps.sistema, planejados, () => true, refazer);
   });
 }
 

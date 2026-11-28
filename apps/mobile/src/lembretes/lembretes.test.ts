@@ -310,6 +310,19 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
     expect(s.ids()).toEqual(['outro-aviso']);
   });
 
+  it('"refazer" (abertura do app) agenda de novo o que o sistema ainda lista, mas o Android apagou ("forçar parada", F0-3 caso f)', async () => {
+    const { ctx, tripId } = await viagemComLista();
+    const s = imitacao();
+    const deps = { ctx, sistema: s.sistema, agora: () => ANTES };
+    await reagendarTodosOsLembretes(deps);
+    expect(s.chamadas.agendar).toBe(2);
+    const r = await reagendarTodosOsLembretes(deps, { refazer: true });
+    expect(s.chamadas.agendar).toBe(4);
+    expect(r.agendados).toEqual([`${tripId}:pack_reminder`, `${tripId}:eve_reminder`]);
+    expect(r.cancelados).toEqual([]);
+    expect(s.ids()).toEqual([`${tripId}:pack_reminder`, `${tripId}:eve_reminder`]);
+  });
+
   it('passadas ao mesmo tempo (raiz, tela e Ajustes) não duplicam nem deixam sobra', async () => {
     const { ctx, tripId } = await viagemComLista();
     const s = imitacao();

@@ -22,8 +22,9 @@ export function useLembretesEmDia(): void {
   const ctx = banco.estado === 'pronto' ? banco.banco.ctx : null;
   useEffect(() => {
     if (!ctx) return undefined;
-    const acertar = () => void semFalhar(() => reagendarTodosOsLembretes({ ctx, sistema: sistemaDoAparelho }));
-    acertar();
+    const acertar = (refazer = false) => void semFalhar(() => reagendarTodosOsLembretes({ ctx, sistema: sistemaDoAparelho }, { refazer }));
+    // Ao abrir, agenda tudo de novo: depois de "forçar parada" os alarmes sumiram do Android.
+    acertar(true);
     const assinatura = AppState.addEventListener('change', (estado) => {
       if (estado === 'active' || estado === 'background') acertar();
     });
