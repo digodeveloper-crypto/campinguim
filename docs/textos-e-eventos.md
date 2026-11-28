@@ -81,9 +81,9 @@ t('estados.falado', { nome, quantidade, estado })
 | `install_attributed` | `channel` (`store`, `invite`, `site`, `social`, `unknown`; decidido em 27/11/2026), `invite_token_hash` (opcional, resumo SHA-256) |
 | `trip_created` | `kind` (`tent_car`, `backpack`, `motorhome`), `nights` (0 a 365), `people` (1 a 999), `has_dates`, `has_destination`, `from_previous` (verdadeiro ou falso) |
 | `list_generated` | `items_added`, `items_removed` (inteiros, 0 a 9999) |
-| `item_state_changed` | `catalog_key`, `to_state` (`todo`, `set_aside`, `in_car`) |
-| `item_removed`, `item_added_manual` | `catalog_key` **ou** `is_custom` (só `true`), nunca os dois |
-| `need_buy_marked`, `affiliate_clicked`, `missing_marked`, `leftover_marked` | `catalog_key` |
+| `item_state_changed` | `catalog_key` **ou** `is_custom` (só `true`), `to_state` (`todo`, `set_aside`, `in_car`) |
+| `item_removed`, `item_added_manual`, `need_buy_marked`, `missing_marked`, `leftover_marked` | `catalog_key` **ou** `is_custom` (só `true`), nunca os dois |
+| `affiliate_clicked` | `catalog_key` |
 | `departure_checked` | `left_behind_count` |
 | `return_checklist_done` | `unchecked_count` |
 | `trip_repeated` | nenhuma |
@@ -99,6 +99,8 @@ t('estados.falado', { nome, quantidade, estado })
 | `return_questions_answered` | `asked`, `answered` (0 a 4; `answered` não passa de `asked`), `anonymous` |
 | `suggestion_sent` | `options_count`, `has_text` |
 | `notification_opened` | `kind` (os nove avisos da SPEC, seção 10: `pack_reminder`, `eve_reminder`, `return_checklist`, `at_home`, `dry_tent`, `group_pending`, `group_change`, `repeat_trip`, `camping_news`) |
+
+**Item escrito à mão (P20, decidido em 27/11/2026).** Item que a pessoa escreve não tem `catalog_key`. Os eventos de item (`item_state_changed`, `item_removed`, `item_added_manual`, `need_buy_marked`, `missing_marked`, `leftover_marked`) aceitam então `is_custom: true` no lugar da chave, e nunca o nome digitado. A validação recusa as duas propriedades juntas, `is_custom: false` e qualquer texto. `affiliate_clicked` segue só com `catalog_key` (afiliado só existe para item do catálogo). A SPEC, seção 12, traz a mesma regra.
 
 `catalog_key` e `fact_key` são identificadores: minúsculas, números e sublinhado, até 64 caracteres, começando por letra (por exemplo, `bateria_portatil`, `energia_voltagem`). Os valores em inglês das listas fechadas que a SPEC só nomeia em português são a tradução direta; veja as pendências.
 
@@ -132,7 +134,8 @@ t('estados.falado', { nome, quantidade, estado })
 - `registrar` valida contra o catálogo antes de guardar: **evento inválido nunca chega ao armazenamento**.
 - `registrar` **nunca lança erro**: devolve `{ ok: true, id }`, `{ ok: false, motivo: 'invalido', erros }` ou `{ ok: false, motivo: 'armazenamento' }`. Medir nunca derruba o app.
 - Relógio e gerador de id entram por parâmetro (o teste fixa a hora; a jornada J3 adianta o relógio).
-- **O que não está pronto, de propósito:** a implementação em SQLite liga na tabela local que a **B4** cria, numa tarefa de integração posterior (a porta já tem o formato que ela precisa: guardar, listar os mais antigos, apagar os enviados, contar). O envio em lote ao servidor é da **feature 2.2** e usa `listarPendentes` e `marcarEnviados`. Falta decidir, na integração, o tamanho máximo da fila de eventos no aparelho quando fica muito tempo sem internet.
+- **Ligação ao app (feature 1.11, 27/11/2026):** a implementação em SQLite (`criarArmazenamentoDoApp`, sobre a tabela `evento_local` da B4, com o `install_id` do aparelho), o provedor e o gancho `useMedicao()` estão em `apps/mobile/src/medicao/`; a abertura do app e a origem da instalação, na mesma pasta. Como cada feature registra: `docs/medicao-no-app.md`.
+- **O que não está pronto, de propósito:** o envio em lote ao servidor é da **feature 2.2** e usa `listarPendentes` e `marcarEnviados`. A fila de eventos no aparelho não tem teto na 0.1.0 (pendência 6, seção 7); o teto e o descarte ficam para a 2.2.
 
 ## 5. Decisões técnicas da B6
 
@@ -167,7 +170,7 @@ t('estados.falado', { nome, quantidade, estado })
 3. **Códigos em inglês das listas fechadas que a SPEC só nomeia em português:** `origin` (`icon`, `notification`, `invite_link`), `level` (`attention`, `adjustment`, `information`), `feature` (`gear_inventory`, `menu_planner`) e os nove `kind` de aviso. Seguem o estilo do esquema de dados; confirmar ou trocar (a B5 precisa dos mesmos valores se o servidor validar o lote).
 4. **Limites de sanidade** (`nights` até 365, `people` até 999, contagens até 9999, `asked` e `answered` até 4): não são regra de negócio, só barram valor absurdo. **Ficam como estão: decisão técnica da B6**, registrada como tal na validação da Base de 27/11/2026.
 5. **Textos pendentes** da seção 8. **Decidido pelo responsável em 27/11/2026:** (a) os textos comuns `[PENDENTE]` são escritos por cada feature, que escreve os seus, e o responsável revisa na validação da etapa; (b) os **textos legais** (consentimento, política de privacidade, termos de uso; PRV-04) têm rascunho preparado por um ajudante, marcado como rascunho, e o responsável revisa com quem de direito, até a etapa 3; (c) o rótulo do **botão de login com Google** é "Continuar com o Google" (`entrar.comGoogle`, já aplicado). Registro em `docs/decisoes-da-base.md`.
-6. **Fila de eventos no aparelho:** tamanho máximo e o que fazer quando passa dele (ficou muito tempo sem internet). **Fica como está: decisão técnica da B6** (registrada na validação da Base de 27/11/2026); a integração com a B4 e o envio ficam na feature 2.2.
+6. **Fila de eventos no aparelho:** tamanho máximo e o que fazer quando passa dele (ficou muito tempo sem internet). **Fica como está: decisão técnica da B6** (registrada na validação da Base de 27/11/2026); na 0.1.0 a fila não tem teto (decisão P20 de 27/11/2026, feature 1.11), e o teto e o envio ficam na feature 2.2.
 
 ## 8. Textos pendentes
 
@@ -175,7 +178,7 @@ Chaves cujo texto ainda não existe na SPEC, no protótipo nem no PRD. O valor n
 
 ### Pendentes do app
 
-Arquivo `apps/mobile/src/textos/pt-BR.json`. Total: 52 chaves.
+Arquivo `apps/mobile/src/textos/pt-BR.json`. Total: 49 chaves.
 
 | Chave | O que falta |
 | --- | --- |
@@ -188,9 +191,6 @@ Arquivo `apps/mobile/src/textos/pt-BR.json`. Total: 52 chaves.
 | `novaViagem.repetirAUltima` | Ação de repetir a última viagem (E1-12) |
 | `novaViagem.modelosSalvos` | Título dos modelos salvos (E1-12) |
 | `novaViagem.oQueMudou` | Frase do que mudou por aprendizado da viagem anterior (E1-12) |
-| `emBreve.inventario` | Nome da função futura inventário de equipamento (DAT-05) |
-| `emBreve.cardapio` | Nome da função futura cardápio (DAT-05) |
-| `emBreve.mensagem` | Mensagem curta que aparece quando a pessoa toca numa função em breve (SPEC, seção 7) |
 | `estadosGerais.semInternet` | Uma linha para dizer que a função precisa de internet (SPEC, seção 7) |
 | `estadosGerais.aguardandoEnvio` | Indicador discreto de itens aguardando envio, com a contagem {n} |
 | `notificacoes.permissao.titulo` | Título da tela que explica o motivo antes do pedido de permissão de notificação (RET-03) |

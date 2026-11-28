@@ -27,5 +27,6 @@ A versão é criada pelo orquestrador com aprovação humana (GIT-06). Cada feat
 | ID | Feature | Requisitos |
 | --- | --- | --- |
 | 1.1 | Criar viagem, com e sem data: abertura só na primeira vez, Início, formulário da viagem reutilizável (padrões R1, nome automático R2, data de ida + noites P5, destino em texto livre P4), viagem gravada no aparelho sem conta, `trip_created`, raiz que abre direto na viagem em andamento (P1), travas de um mascote por tela e barra de status no tema (T9) (`docs/viagens.md`) | E1-01, E1-13, RET-02 (RET-03, E1-14 em parte, NF-05) |
+| 1.11 | Funções "em breve" e funil: medição ligada ao app (`useMedicao()`, `install_id`; a 1.1 passa a registrar `trip_created` por ele, P24), abertura do app e origem da instalação (`unknown` na 0.1.0), seção "em breve" na parte de baixo do Início (P1) com inventário e cardápio contando o interesse, `is_custom` nos eventos de item escrito à mão (P20; SPEC, seção 12), `docs/medicao-no-app.md` | DAT-01, DAT-04, DAT-05, NF-13, RET-09, RET-10 |
 
 Documentos de referência: `docs/PRD.md`, `docs/SPEC.md`, `docs/DESIGN.md`, `docs/prova-tecnica/resultado.md`, `docs/decisoes-da-base.md`.

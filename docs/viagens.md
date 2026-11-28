@@ -59,7 +59,7 @@ Regras do formulário (`src/viagens/formulario.ts`, puras e testadas):
 3. registra `trip_created` (`kind`, `nights`, `people`, `has_dates`, `has_destination`, `from_previous` falso); a medição nunca impede a gravação;
 4. **só se a viagem tem data**, chama `aoCriarViagemComData(tripId)` (`src/viagens/aoCriarViagemComData.ts`), vazia na 1.1: a 1.6 a preenche com a tela que explica o motivo e o pedido de permissão (RET-03).
 
-**Medição.** Até a 1.11 integrar o provedor (`useMedicao()`, P20), a tela usa `medicaoNoBanco(ctx)` (`src/viagens/medicao.ts`): o `criarMedicao` da B6 sobre o `criarArmazenamentoNoBanco` da B4, o mesmo par que o provedor vai usar. No rebase com a 1.11, a tela troca para `useMedicao()` e o arquivo sai.
+**Medição.** A tela de nova viagem registra `trip_created` pela medição do app (`useMedicao()`, `docs/medicao-no-app.md`), uma vez por viagem criada. A medição provisória da 1.1 (`medicaoNoBanco`) saiu na integração da 1.11 (P24).
 
 ## 4. Leitura para as telas
 
@@ -95,4 +95,4 @@ Capturas das jornadas, nos temas claro e escuro, letra 100, 130 e 200 % e tela p
 - **1.2**: a lista entra em `app/viagem/[id]/index.tsx` (a 1.1 deixa a rota, o cabeçalho e as respostas); "editar respostas" usa o `FormularioDaViagem` com `respostasDaViagem(...)`; ao gerar a lista, a viagem passa a `packing` (P6).
 - **1.6**: preenche `aoCriarViagemComData(tripId)`.
 - **1.10**: "repetir a última" e modelos entram no Início; `propriedadesDoEvento(viagem, true)` marca `from_previous`.
-- **1.11**: troca `medicaoNoBanco(ctx)` por `useMedicao()`; a seção "em breve" entra no Início, na parte de baixo.
+- **1.11** (integrada): a tela usa `useMedicao()`; a seção "em breve" está no Início, na parte de baixo.

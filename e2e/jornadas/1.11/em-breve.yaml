@@ -1,0 +1,101 @@
+# Jornada da 1.11 (DAT-05, RET-10): a seção "em breve" no Início e a contagem dos toques.
+# 1. App novo (dados limpos): abertura, "Começar", uma viagem mínima (barraca com carro, 2 noites).
+#    A 1.1 grava `trip_created` pela medição do app (P24), uma vez.
+# 2. Fecha e abre o app (abre direto na viagem em andamento, P1); "Voltar" leva ao Início.
+# 3. Na parte de baixo do Início (P1): inventário de equipamento e cardápio, cada um com o rótulo
+#    "em breve". Toca em cada função: a mensagem curta aparece (anunciada pelo leitor de tela).
+# 4. Confere os eventos guardados no aparelho, pelo link local campinguim://?verificar-medicao=1 (só no
+#    ambiente local, como o verificar-banco da B4): mostra só nomes de evento e números, nenhuma
+#    propriedade. Esperado: 1 atribuição de instalação (só na primeira abertura), 2 aberturas do app,
+#    1 viagem criada e 3 toques em "em breve".
+# Rode de novo com o aparelho em tema escuro e com a letra do sistema em 130 % e 200 % (docs/componentes.md,
+# "Como conferir"); as capturas saem com o mesmo nome. O funil completo no emulador é da jornada J1 (1.13).
+# Os marcadores {{...}} são trocados pelo executor (scripts/jornadas.mjs).
+appId: "{{pacote}}"
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 30000
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+# Fecha e abre: direto na viagem em andamento; "Voltar" leva ao Início
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 30000
+- tapOn:
+    id: voltar
+- extendedWaitUntil:
+    visible:
+      id: inicio
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: em-breve-inventario
+    direction: DOWN
+    timeout: 60000
+    centerElement: false
+- assertVisible:
+    id: em-breve-cardapio
+- assertVisible: "{{textos.emBreve.titulo}}"
+- assertVisible: "{{textos.emBreve.inventario}}"
+- assertVisible: "{{textos.emBreve.cardapio}}"
+- assertVisible: "{{textos.emBreve.rotulo}}"
+- takeScreenshot: em-breve-inicial
+# Primeiro toque: inventário de equipamento
+- tapOn:
+    id: em-breve-inventario
+- assertVisible: "{{textos.emBreve.mensagem}}"
+- takeScreenshot: em-breve-inventario-tocado
+# Segundo toque: cardápio
+- tapOn:
+    id: em-breve-cardapio
+- assertVisible: "{{textos.emBreve.mensagem}}"
+- takeScreenshot: em-breve-cardapio-tocado
+# Terceiro toque: inventário de novo (cada toque conta)
+- tapOn:
+    id: em-breve-inventario
+- assertVisible: "{{textos.emBreve.mensagem}}"
+# Os eventos foram guardados no aparelho (a tela de eventos é só do ambiente local)
+- openLink: "campinguim://?verificar-medicao=1"
+- extendedWaitUntil:
+    visible:
+      id: verificacao-medicao
+    timeout: 30000
+- assertVisible:
+    id: medicao-coming_soon_tapped
+    text: "coming_soon_tapped=3"
+- assertVisible:
+    id: medicao-app_opened
+    text: "app_opened=2"
+- assertVisible:
+    id: medicao-install_attributed
+    text: "install_attributed=1"
+- assertVisible:
+    id: medicao-trip_created
+    text: "trip_created=1"
+- takeScreenshot: em-breve-toques-contados

@@ -123,6 +123,32 @@ describe('validação: o que passa', () => {
     }
   });
 
+  it('item escrito à mão (P20): eventos de item levam is_custom no lugar da chave, nunca os dois nem texto', () => {
+    const casos: [string, Record<string, unknown>][] = [
+      ['item_state_changed', { to_state: 'in_car' }],
+      ['need_buy_marked', {}],
+      ['missing_marked', {}],
+      ['leftover_marked', {}],
+    ];
+    for (const [nome, extra] of casos) {
+      expect(validarEvento(montar(nome, { is_custom: true, ...extra })).ok, nome).toBe(true);
+      expect(validarEvento(montar(nome, { catalog_key: 'lanterna', ...extra })).ok, nome).toBe(true);
+      expect(validarEvento(montar(nome, { catalog_key: 'lanterna', is_custom: true, ...extra })).ok, nome).toBe(false);
+      expect(validarEvento(montar(nome, { is_custom: false, ...extra })).ok, nome).toBe(false);
+      expect(validarEvento(montar(nome, { ...extra })).ok, nome).toBe(false);
+      // O nome digitado pela pessoa nunca entra: nem como propriedade extra, nem no lugar da chave.
+      const comNome = validarEvento(montar(nome, { is_custom: true, name: 'Lanterna da Carla', ...extra }));
+      expect(comNome.ok, nome).toBe(false);
+      if (!comNome.ok) expect(JSON.stringify(comNome.erros)).not.toContain('Carla');
+      expect(validarEvento(montar(nome, { catalog_key: 'Lanterna da Carla', ...extra })).ok, nome).toBe(false);
+    }
+    // Só o estado de separação continua obrigatório e fechado.
+    expect(validarEvento(montar('item_state_changed', { is_custom: true, to_state: 'lost' })).ok).toBe(false);
+    expect(validarEvento(montar('item_state_changed', { is_custom: true })).ok).toBe(false);
+    // Eventos que seguem só com a chave do catálogo.
+    expect(validarEvento(montar('affiliate_clicked', { is_custom: true })).ok).toBe(false);
+  });
+
   it('o tipo do evento acompanha o catálogo', () => {
     // Conferido pelo `npm run tipos` (o Vitest não checa tipos): cada diretiva de erro esperado
     // abaixo precisa mesmo dar erro de tipo, senão o verificador reclama.
