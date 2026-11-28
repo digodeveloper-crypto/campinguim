@@ -2,9 +2,19 @@
 // Lê o APK gerado por `npm run app:gerar`. APK ausente, ou mais velho que app.config.ts,
 // package.json ou plugins do app, conta como ausente: o teste é pulado com o motivo no nome, e o
 // `npm run testar` marca a etapa como PULADO (a suíte fica INCOMPLETA, nunca "completa").
+import { createRequire } from 'node:module';
+
 import { describe, expect, it } from 'vitest';
 
-import { estadoDoApk, permissoesDoApk } from '../app.mjs';
+import { estadoDoApk, mudancasDaTelaPrincipal, nomesDasMudancas, permissoesDoApk } from '../app.mjs';
+
+const { juntarMudancas, releituraDaLetra } = createRequire(import.meta.url)('../../apps/mobile/plugins/mudancas-sem-recriar.cjs') as {
+  juntarMudancas: (atual: string | undefined) => string;
+  releituraDaLetra: (fonte: string) => string;
+};
+
+/** O começo da MainActivity do modelo do Expo (o que o plugin precisa achar). */
+const MAIN_ACTIVITY = ['package com.campinguim.prova', '', 'import android.os.Bundle', '', 'import com.facebook.react.ReactActivity', '', 'class MainActivity : ReactActivity() {', '  override fun getMainComponentName(): String = "main"', '}', ''].join('\n');
 
 // Lista fechada: qualquer permissão nova no app faz este teste falhar até ser conferida e
 // acrescentada aqui de propósito, com o motivo.
@@ -43,5 +53,48 @@ describe.skipIf(!apk.ok)(titulo, () => {
 
   it('pede só as permissões da lista conferida', () => {
     expect(permissoes).toEqual(Object.keys(PERMITIDAS).sort());
+  });
+});
+
+// 1.1-FIX (NF-07, NF-08): mudar a letra ou a densidade com o app aberto não recria a tela principal.
+// Recriar derrubava a raiz em "Algo não deu certo" (QA da 1.2, rodada 1, observação 1).
+describe('mudanças que não recriam a tela (1.1-FIX)', () => {
+  it('o plugin junta fontScale e density à lista do modelo, sem repetir nem tirar nada', () => {
+    const modelo = 'keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode|smallestScreenSize|assetsPaths';
+    expect(juntarMudancas(modelo)).toBe(`${modelo}|fontScale|density`);
+    expect(juntarMudancas(`${modelo}|fontScale|density`)).toBe(`${modelo}|fontScale|density`);
+    expect(juntarMudancas(undefined)).toBe('fontScale|density');
+  });
+
+  it('a tela principal pede ao React Native que releia a letra quando a configuração muda', () => {
+    const nova = releituraDaLetra(MAIN_ACTIVITY);
+    expect(nova).toMatch(/override fun onConfigurationChanged\(newConfig: Configuration\)/);
+    // O DeviceInfoModule é interno no React Native: o módulo vai pelo nome.
+    expect(nova).toMatch(/getNativeModule\("DeviceInfo"\)\s*\.let \{ it as\? LifecycleEventListener \}\s*\?\.onHostResume\(\)/);
+    expect(nova).not.toMatch(/DeviceInfoModule/);
+    expect(nova).toMatch(/^import android\.content\.res\.Configuration$/m);
+    expect(nova).toMatch(/^import com\.facebook\.react\.bridge\.LifecycleEventListener$/m);
+    expect(releituraDaLetra(nova)).toBe(nova);
+    expect(() => releituraDaLetra(MAIN_ACTIVITY.replace('class MainActivity', 'class Outra'))).toThrow();
+  });
+
+  it('lê os nomes do número do manifesto (o do APK antes da correção: sem fontScale nem density)', () => {
+    expect(nomesDasMudancas(0x80000fb0)).toEqual([
+      'keyboard',
+      'keyboardHidden',
+      'orientation',
+      'screenLayout',
+      'uiMode',
+      'screenSize',
+      'smallestScreenSize',
+      'assetsPaths',
+    ]);
+    expect(nomesDasMudancas(0xc0001fb0)).toEqual(expect.arrayContaining(['fontScale', 'density', 'uiMode']));
+  });
+});
+
+describe.skipIf(!apk.ok)(apk.ok ? 'tela principal no manifesto final (1.1-FIX)' : `tela principal no manifesto final (1.1-FIX), PULADO: ${apk.motivo}`, () => {
+  it('letra, densidade e tema mudam sem recriar a tela', () => {
+    expect(mudancasDaTelaPrincipal()).toEqual(expect.arrayContaining(['fontScale', 'density', 'uiMode']));
   });
 });

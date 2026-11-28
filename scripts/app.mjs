@@ -70,16 +70,64 @@ export function estadoDoApk(apk = APK) {
   return { ok: true, motivo: '' };
 }
 
-/** Permissões do APK gerado, lidas do manifesto final mesclado (aapt2 do SDK). */
-export function permissoesDoApk(apk = APK) {
+/** Roda o aapt2 do build-tools mais novo do SDK e devolve a saída. */
+function aapt2(args) {
   const buildTools = path.join(SDK, 'build-tools');
   const versoes = fs.existsSync(buildTools) ? fs.readdirSync(buildTools).sort() : [];
   const ultima = versoes.at(-1);
   if (!ultima) throw new Error('não achei o build-tools do Android SDK');
-  const aapt2 = path.join(buildTools, ultima, process.platform === 'win32' ? 'aapt2.exe' : 'aapt2');
-  const r = spawnSync(aapt2, ['dump', 'permissions', apk], { encoding: 'utf8' });
+  const exe = path.join(buildTools, ultima, process.platform === 'win32' ? 'aapt2.exe' : 'aapt2');
+  const r = spawnSync(exe, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (r.status !== 0) throw new Error(`aapt2 falhou: ${r.stderr}`);
-  return [...r.stdout.matchAll(/uses-permission(?:-sdk-23)?: name='([^']+)'/g)].map((m) => m[1] ?? '').sort();
+  return r.stdout;
+}
+
+/** Permissões do APK gerado, lidas do manifesto final mesclado (aapt2 do SDK). */
+export function permissoesDoApk(apk = APK) {
+  return [...aapt2(['dump', 'permissions', apk]).matchAll(/uses-permission(?:-sdk-23)?: name='([^']+)'/g)].map((m) => m[1] ?? '').sort();
+}
+
+/** Bits do `android:configChanges` (R.attr.configChanges do Android), com o nome usado no manifesto. */
+export const BITS_DAS_MUDANCAS = {
+  mcc: 0x1,
+  mnc: 0x2,
+  locale: 0x4,
+  touchscreen: 0x8,
+  keyboard: 0x10,
+  keyboardHidden: 0x20,
+  navigation: 0x40,
+  orientation: 0x80,
+  screenLayout: 0x100,
+  uiMode: 0x200,
+  screenSize: 0x400,
+  smallestScreenSize: 0x800,
+  density: 0x1000,
+  layoutDirection: 0x2000,
+  colorMode: 0x4000,
+  grammaticalGender: 0x8000,
+  fontWeightAdjustment: 0x10000000,
+  fontScale: 0x40000000,
+  assetsPaths: 0x80000000,
+};
+
+/** Nomes das mudanças ligadas num valor numérico de `android:configChanges`. */
+export function nomesDasMudancas(valor) {
+  return Object.entries(BITS_DAS_MUDANCAS)
+    .filter(([, bit]) => (valor & bit) >>> 0 === bit)
+    .map(([nome]) => nome);
+}
+
+/**
+ * Mudanças de configuração que a tela principal (`MainActivity`) trata sem ser recriada, lidas do
+ * manifesto final do APK (o aapt2 mostra o `android:configChanges` como número).
+ */
+export function mudancasDaTelaPrincipal(apk = APK) {
+  const arvore = aapt2(['dump', 'xmltree', '--file', 'AndroidManifest.xml', apk]);
+  const blocos = arvore.split(/\n\s*E: activity /).slice(1);
+  const principal = blocos.find((b) => /android:name\([^)]*\)="[^"]*\.MainActivity"/.test(b.split(/\n\s*E: /)[0] ?? ''));
+  if (!principal) throw new Error('não achei a MainActivity no manifesto do APK');
+  const m = /android:configChanges\([^)]*\)=0x([0-9a-f]+)/i.exec(principal.split(/\n\s*E: /)[0] ?? '');
+  return m?.[1] ? nomesDasMudancas(parseInt(m[1], 16)) : [];
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

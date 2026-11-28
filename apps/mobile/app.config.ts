@@ -95,6 +95,8 @@ const config: ExpoConfig = {
     'expo-router',
     ['./plugins/trafego-local.cjs', { host: local.servidorNoEmulador }],
     './plugins/cmake-caminho-longo.cjs',
+    // A tela não é recriada ao mudar a letra ou a densidade com o app aberto (1.1-FIX, NF-07, NF-08).
+    './plugins/mudancas-sem-recriar.cjs',
   ],
   extra: {
     ambiente: 'local',

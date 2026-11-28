@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
@@ -15,6 +15,7 @@ import { CHAVE_ABERTURA_VISTA } from '../src/viagens/navegacao';
 // só na primeira vez. Sem pedido de conta nem de permissão (E1-01, RET-03).
 // Um mascote nesta tela: o principal, de 176, sobre as curvas de nível.
 export default function Abertura() {
+  const router = useRouter();
   const banco = useBanco();
   const [indo, setIndo] = useState(false);
 

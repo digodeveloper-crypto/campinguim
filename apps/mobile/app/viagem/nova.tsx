@@ -1,4 +1,4 @@
-import { router, useCanGoBack } from 'expo-router';
+import { useCanGoBack, useRouter } from 'expo-router';
 
 import { useBanco } from '../../src/dados/ProvedorDoBanco';
 import { useMedicao } from '../../src/medicao/ProvedorDaMedicao';
@@ -10,6 +10,7 @@ import { gravarNovaViagem } from '../../src/viagens/gravar';
 // Nova viagem (protótipo Rumo, tela 2; E1-01, E1-13, RET-02). Sem conta e sem pedido de permissão:
 // a viagem fica no aparelho e, se tiver data, a 1.6 assume pelo `aoCriarViagemComData`.
 export default function NovaViagem() {
+  const router = useRouter();
   const banco = useBanco();
   const medicao = useMedicao();
   // Do Início há para onde voltar; da primeira nova viagem (depois da abertura), não.

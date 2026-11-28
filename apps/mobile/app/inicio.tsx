@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -14,6 +14,7 @@ import { viagensDoInicio } from '../src/viagens/navegacao';
 // A seção "em breve" (1.11, DAT-05) fecha a parte de baixo (P1). Entram depois, por outra feature:
 // "repetir a última" e modelos (1.10). Sem mascote nesta tela.
 export default function Inicio() {
+  const router = useRouter();
   const leitura = useViagens();
   const abrir = (id: string) => router.push(`/viagem/${id}`);
 
