@@ -54,10 +54,9 @@ const menosDias = (d, n) => {
 };
 const escaparRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-async function principal() {
-  const args = process.argv.slice(2);
-  const i = args.indexOf('--serial');
-  const serial = conferirSerial(i >= 0 ? (args[i + 1] ?? '') : EMULADORES.a.serial);
+/** Roda a jornada e devolve a pasta de saída. */
+export async function rodarLembretes(serialDado = EMULADORES.a.serial) {
+  const serial = conferirSerial(serialDado);
   if (!ligado(serial)) throw new Error(`o emulador ${serial} não está ligado`);
 
   const carimbo = new Date().toISOString().replace(/[:.]/g, '-');
@@ -155,10 +154,13 @@ async function principal() {
     fs.writeFileSync(path.join(saida, 'resultados.json'), JSON.stringify(resultado, null, 2), 'utf8');
     restaurar(serial);
   }
+  return saida;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  principal().catch((e) => {
+  const args = process.argv.slice(2);
+  const i = args.indexOf('--serial');
+  rodarLembretes(i >= 0 ? (args[i + 1] ?? '') : EMULADORES.a.serial).catch((e) => {
     console.error(`[lembretes] erro: ${e instanceof Error ? e.message : String(e)}`);
     process.exit(1);
   });
