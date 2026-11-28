@@ -104,3 +104,31 @@ describe('trava: a barra de status segue o tema (T9)', () => {
     }
   });
 });
+
+// 1.1-FIX: quando o Android recria a tela, o `router` global do expo-router fica desligado até a
+// árvore nova terminar de montar ("The imperative router is unavailable before the first render has
+// finished"), e a raiz caía em "Algo não deu certo". As telas navegam pelo roteador da própria árvore.
+describe('trava: as telas navegam pelo roteador da árvore (1.1-FIX)', () => {
+  const arquivos = [...arquivosTsx(APP), ...arquivosTsx(path.join(MOBILE, 'src'))];
+
+  /** O código importa o `router` global do expo-router? */
+  function usaRouterGlobal(fonte: string): boolean {
+    return [...semComentarios(fonte).matchAll(/import\s*\{([^}]*)\}\s*from\s*'expo-router'/g)].some((m) => /(^|,)\s*router\s*(,|$)/.test(m[1] ?? ''));
+  }
+
+  it.each(arquivos.map((a) => [path.relative(MOBILE, a).replace(/\\/g, '/'), a]))('%s não usa o router global', (_nome, arquivo) => {
+    expect(usaRouterGlobal(fs.readFileSync(arquivo, 'utf8'))).toBe(false);
+  });
+
+  it('a trava pega o router global (prova de que falha quando deve)', () => {
+    expect(usaRouterGlobal("import { router } from 'expo-router';")).toBe(true);
+    expect(usaRouterGlobal("import { router, useLocalSearchParams } from 'expo-router';")).toBe(true);
+    expect(usaRouterGlobal("import { useLocalSearchParams, useRouter } from 'expo-router';")).toBe(false);
+  });
+
+  it('a raiz espera o navegador montar antes de navegar', () => {
+    const raiz = semComentarios(fs.readFileSync(path.join(APP, 'index.tsx'), 'utf8'));
+    expect(raiz).toMatch(/useRootNavigationState\(\)/);
+    expect(raiz).toMatch(/useRouter\(\)/);
+  });
+});

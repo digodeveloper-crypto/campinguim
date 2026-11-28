@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -18,6 +18,7 @@ import { useViagem, type ViagemCompleta } from '../../../src/viagens/ganchos';
 // recalcula a lista e volta a ela, que anuncia "N entraram, M saíram".
 // Um mascote nesta tela: o da parada atual na rota do formulário.
 export default function EditarRespostas() {
+  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const leitura = useViagem(id);
   const voltar = () => (router.canGoBack() ? router.back() : router.replace(`/viagem/${id ?? ''}`));

@@ -23,6 +23,20 @@ export function destinoDaRaiz(viagens: readonly Pick<Viagem, 'id' | 'status'>[],
   return unica ? { tela: 'viagem', id: unica.id } : { tela: 'inicio' };
 }
 
+/** Um passo de navegação da raiz, para o roteador da árvore (`useRouter`). */
+export type PassoDaRaiz = { acao: 'replace' | 'push'; href: string };
+
+/** Como a raiz chega a cada destino. A viagem em andamento abre com o Início por baixo: "Voltar" leva a ele. */
+export function passosDaRaiz(destino: DestinoDaRaiz): PassoDaRaiz[] {
+  if (destino.tela === 'abertura') return [{ acao: 'replace', href: '/abertura' }];
+  if (destino.tela === 'nova') return [{ acao: 'replace', href: '/viagem/nova' }];
+  if (destino.tela === 'inicio') return [{ acao: 'replace', href: '/inicio' }];
+  return [
+    { acao: 'replace', href: '/inicio' },
+    { acao: 'push', href: `/viagem/${destino.id}` },
+  ];
+}
+
 /**
  * As viagens do Início: a em andamento mais recente em destaque; as demais (outras em andamento,
  * depois as encerradas), da mais nova para a mais antiga.

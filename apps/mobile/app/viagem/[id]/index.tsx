@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Fragment } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -21,6 +21,7 @@ import { subtituloDaViagem } from '../../../src/viagens/descricao';
 // "Voltar" leva ao Início (também quando o app abriu direto nesta viagem; decisão P1).
 // Um mascote nesta tela: o da parada atual na rota.
 export default function TelaDaLista() {
+  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { leitura, mudanca, recarregar, marcar } = useListaDaViagem(id);
   const voltar = () => (router.canGoBack() ? router.back() : router.replace('/inicio'));

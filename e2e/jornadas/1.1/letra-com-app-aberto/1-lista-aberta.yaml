@@ -1,0 +1,57 @@
+# 1.1-FIX, parte 1 (roda pelo e2e/jornadas/1.1/letra-com-app-aberto.mjs, nunca sozinha): cria a
+# viagem de referência da SPEC §9 (barraca com carro, 2 noites, 2 adultos, 2 crianças, 1 pet, frio)
+# e para com a lista na tela, com a letra do sistema em 100 %. O executor então muda a letra com o
+# app aberto e roda a parte 2.
+# Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml.
+appId: "{{pacote}}"
+---
+- setAirplaneMode: disabled
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 30000
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: pets-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: pets-mais
+- scrollUntilVisible:
+    element:
+      id: clima-cold
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: clima-cold
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- assertVisible: "{{textos.viagem.nomeSemData}}"
+- takeScreenshot: 1.1-FIX-01-lista-letra-100

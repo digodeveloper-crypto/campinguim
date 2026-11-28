@@ -1,0 +1,17 @@
+# 1.1-FIX, parte 2 (roda pelo e2e/jornadas/1.1/letra-com-app-aberto.mjs, nunca sozinha): depois de
+# o executor mudar a letra (ou a densidade) do sistema com o app aberto, ou de o Android recriar a
+# tela, a lista continua na tela e a raiz não cai em "Algo não deu certo" (NF-07, NF-08).
+# Sem launchApp: o app continua como a parte 1 (ou o executor) o deixou. A captura recebe o nome da
+# condição pela variável CONDICAO.
+# Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml.
+appId: "{{pacote}}"
+---
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 20000
+- assertNotVisible:
+    id: raiz-erro
+- assertNotVisible: "{{textos.estadosGerais.erro}}"
+- assertVisible: "{{textos.viagem.nomeSemData}}"
+- takeScreenshot: 1.1-FIX-${CONDICAO}
