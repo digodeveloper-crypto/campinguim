@@ -192,11 +192,7 @@ Arquivo `apps/mobile/src/textos/pt-BR.json`. Total: 48 chaves. (`lista.vazia` fo
 | `novaViagem.oQueMudou` | Frase do que mudou por aprendizado da viagem anterior (E1-12) |
 | `estadosGerais.semInternet` | Uma linha para dizer que a função precisa de internet (SPEC, seção 7) |
 | `estadosGerais.aguardandoEnvio` | Indicador discreto de itens aguardando envio, com a contagem {n} |
-| `notificacoes.permissao.titulo` | Título da tela que explica o motivo antes do pedido de permissão de notificação (RET-03) |
-| `notificacoes.permissao.motivo` | Texto que explica o motivo do pedido de permissão de notificação (RET-03) |
-| `ajustesDoApp.titulo` | Título da área de ajustes |
 | `ajustesDoApp.conta` | Item de ajustes: conta |
-| `ajustesDoApp.notificacoes` | Item de ajustes: notificações (três chaves: lembretes de viagem, avisos de grupo, avisos de reativação, RET-08) |
 | `ajustesDoApp.privacidade` | Item de ajustes: privacidade |
 | `ajustesDoApp.sobre` | Item de ajustes: sobre |
 | `legal.consentimento` | Texto de consentimento: vem de pessoa habilitada (PRV-04), nunca escrito pelo desenvolvimento |
