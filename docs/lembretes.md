@@ -115,6 +115,8 @@ Lista final: `INTERNET`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `SCHEDU
 | `e2e/jornadas/1.6/permissao-concedida.yaml` | Sem data, sem pedido; com data, a explicação antes do pedido do Android; permitir; alarme exato; Ajustes ligar e desligar; a segunda viagem com data sem explicação |
 | `e2e/jornadas/1.6/permissao-negada.yaml` | Negar no pedido do Android; mensagem com o atalho; lista normal; Ajustes com o atalho |
 | `e2e/jornadas/1.6/lembretes.mjs` | Relógio adiantado e modo avião, alarmes conferidos no `dumpsys alarm`, troca da data, aviso de 3 dias com o app fechado e véspera com o app aberto, tocar abre a lista (`scripts/relogio-e-aviao.mjs`, sempre por `scripts/android.mjs`) |
+| `e2e/jornadas/1.6/capturas.mjs` | As telas da feature em claro e escuro, letra 100, 130 e 200 % (`capturas/*.yaml`) |
+| `e2e/jornadas/1.6/tudo.mjs` | Tudo de uma vez: instala o APK, roteiros 1.1 e 1.6, lembretes, capturas, e copia as evidências para `docs/evidencias/1.6/` |
 | `e2e/jornadas/1.1/criar-viagem-com-data.yaml` | Ajustado: a primeira viagem com data passa pela explicação ("Agora não") |
 
 Capturas e registros: `docs/evidencias/1.6/`.
