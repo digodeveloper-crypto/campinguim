@@ -1,0 +1,331 @@
+# Feature 1.4: os dois passos de marcação, os filtros e o progresso da lista (E1-05; decisão P13).
+# Trecho "marcar 'separei' e 'está no carro'" da jornada J1 (SPEC §13).
+#   1. Cria a viagem de referência da SPEC §9 (trecho da 1.1): a lista tem 69 itens e 6 tarefas de
+#      véspera, então o progresso parte de "0 de 75 no carro".
+#   2. Um item passa por todos os toques da tabela (P13): a separar → separei → está no carro →
+#      separei → a separar → está no carro → a separar → está no carro. O progresso e a régua da
+#      categoria acompanham a cada toque.
+#   3. Outro item vai direto ao carro e um terceiro só é separado. As contagens dos filtros
+#      ("Mostrar {filtro}, {n} itens") e cada filtro mostram o que o nome diz; "separados" inclui o
+#      que já está no carro.
+#   4. "Preciso comprar", na tela do item: liga, aparece na linha, entra no filtro "comprar"; separar o
+#      item tira a marca (PRD §10) e o filtro fica vazio ("Nenhum item neste filtro.").
+#   5. Tarefa de véspera "feito" conta no progresso. Fechar e abrir: tudo continua gravado.
+#   6. Eventos do aparelho (link local, só nomes e números): 10 mudanças de estado e 1 "preciso comprar".
+# Rode de novo com o aparelho em tema escuro, letra em 130 % e 200 % e na tela pequena (as capturas
+# saem com o mesmo nome). Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml.
+appId: "{{pacote}}"
+---
+# Frases do arquivo de textos com os números trocados (o roteiro não copia texto da interface)
+- evalScript: '${output.m = function (modelo, valores) { var r = modelo; for (var k in valores) { r = r.split("{" + k + "}").join(String(valores[k])); } return r; }; output.progresso = function (feitos, total) { var falta = total - feitos; return output.m("{{textos.lista.progressoFalado}}", { progresso: output.m("{{textos.lista.progressoNoCarro}}", { feitos: feitos, total: total }), resto: output.m(falta === 1 ? "{{textos.lista.faltam_um}}" : "{{textos.lista.faltam}}", { n: falta }) }); }; output.filtro = function (nome, n) { return output.m(n === 1 ? "{{textos.lista.filtroAria_um}}" : "{{textos.lista.filtroAria}}", { filtro: nome, n: n }); }; output.categoria = function (nome, feitos, total) { return output.m("{{textos.lista.categoriaAria}}", { categoria: nome, feitos: feitos, total: total }); }}'
+# Começa com a rede ligada (outra jornada pode ter parado no meio com o modo avião)
+- setAirplaneMode: disabled
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 30000
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: pets-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: pets-mais
+- scrollUntilVisible:
+    element:
+      id: clima-cold
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: clima-cold
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+
+# ---- Estado inicial: nada marcado, 69 itens e 6 tarefas ---------------------------------------
+- scrollUntilVisible:
+    element:
+      id: lista-progresso
+    direction: UP
+    timeout: 30000
+- assertVisible: '${output.progresso(0, 75)}'
+- assertVisible: '${output.filtro("{{textos.filtros.todos}}", 69)}'
+- assertVisible: '${output.filtro("{{textos.filtros.aSeparar}}", 69)}'
+- assertVisible: '${output.filtro("{{textos.filtros.separados}}", 0)}'
+- assertVisible: '${output.filtro("{{textos.filtros.noCarro}}", 0)}'
+- assertVisible: '${output.filtro("{{textos.filtros.comprar}}", 0)}'
+- takeScreenshot: 1.4-01-lista-inicial
+
+# ---- Os dois passos num item: todos os toques da tabela ---------------------------------------
+- scrollUntilVisible:
+    element:
+      id: item-gas-separei
+    direction: DOWN
+    timeout: 60000
+- assertVisible: "Cartucho de gás, 2, {{textos.estados.aSeparar}}.*"
+# a separar → separei, fora do carro
+- tapOn:
+    id: item-gas-separei
+- assertVisible: "Cartucho de gás, 2, {{textos.estados.separeiForaDoCarro}}.*"
+- takeScreenshot: 1.4-02-separei-fora-do-carro
+# separei → está no carro
+- tapOn:
+    id: item-gas-carro
+- assertVisible: "Cartucho de gás, 2, {{textos.estados.carro}}.*"
+- assertVisible: '${output.categoria("{{textos.categorias.cozinha}}", 1, 16)}'
+- takeScreenshot: 1.4-03-no-carro
+# novo toque no carro volta a "separei"
+- tapOn:
+    id: item-gas-carro
+- assertVisible: "Cartucho de gás, 2, {{textos.estados.separeiForaDoCarro}}.*"
+- assertVisible: '${output.categoria("{{textos.categorias.cozinha}}", 0, 16)}'
+# novo toque em "separei" volta a "a separar"
+- tapOn:
+    id: item-gas-separei
+- assertVisible: "Cartucho de gás, 2, {{textos.estados.aSeparar}}.*"
+# a separar → está no carro, direto
+- tapOn:
+    id: item-gas-carro
+- assertVisible: "Cartucho de gás, 2, {{textos.estados.carro}}.*"
+# no carro, o toque em "separei" tira a separação inteira
+- tapOn:
+    id: item-gas-separei
+- assertVisible: "Cartucho de gás, 2, {{textos.estados.aSeparar}}.*"
+- tapOn:
+    id: item-gas-carro
+- assertVisible: "Cartucho de gás, 2, {{textos.estados.carro}}.*"
+
+# ---- Mais dois itens: um direto ao carro, outro só separado -----------------------------------
+- scrollUntilVisible:
+    element:
+      id: item-cadeiras-carro
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: item-cadeiras-carro
+- assertVisible: "Cadeiras, 4, {{textos.estados.carro}}.*"
+- assertVisible: '${output.categoria("{{textos.categorias.cozinha}}", 2, 16)}'
+- scrollUntilVisible:
+    element:
+      id: item-lanterna-separei
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: item-lanterna-separei
+- assertVisible: "Lanterna, 2, {{textos.estados.separeiForaDoCarro}}.*"
+- takeScreenshot: 1.4-04-lanterna-separei
+
+# ---- Progresso e contagens dos filtros ----------------------------------------------------------
+- scrollUntilVisible:
+    element:
+      id: lista-progresso
+    direction: UP
+    timeout: 60000
+- assertVisible: '${output.progresso(2, 75)}'
+- assertVisible: '${output.filtro("{{textos.filtros.todos}}", 69)}'
+- assertVisible: '${output.filtro("{{textos.filtros.aSeparar}}", 66)}'
+- assertVisible: '${output.filtro("{{textos.filtros.separados}}", 3)}'
+- assertVisible: '${output.filtro("{{textos.filtros.noCarro}}", 2)}'
+- assertVisible: '${output.filtro("{{textos.filtros.comprar}}", 0)}'
+- takeScreenshot: 1.4-05-progresso-e-filtros
+
+# ---- Cada filtro mostra o que o nome diz --------------------------------------------------------
+- tapOn:
+    id: filtro-noCarro
+- assertVisible:
+    id: item-gas
+- assertVisible:
+    id: item-cadeiras
+- assertNotVisible:
+    id: item-lanterna
+- assertVisible: '${output.categoria("{{textos.categorias.cozinha}}", 2, 16)}'
+- takeScreenshot: 1.4-06-filtro-no-carro
+- tapOn:
+    id: filtro-separados
+- assertVisible:
+    id: item-gas
+- scrollUntilVisible:
+    element:
+      id: item-lanterna
+    direction: DOWN
+    timeout: 30000
+- assertVisible:
+    id: item-lanterna
+- takeScreenshot: 1.4-07-filtro-separados
+- scrollUntilVisible:
+    element:
+      id: filtro-aSeparar
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: filtro-aSeparar
+- assertNotVisible:
+    id: item-gas
+- assertNotVisible:
+    id: item-lanterna
+- assertVisible:
+    id: categoria-abrigo
+- takeScreenshot: 1.4-08-filtro-a-separar
+# filtro sem itens: a mensagem curta
+- scrollUntilVisible:
+    element:
+      id: filtro-comprar
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: filtro-comprar
+- assertVisible: "{{textos.lista.filtroVazio}}"
+- takeScreenshot: 1.4-09-filtro-vazio
+# tocar no filtro ligado volta a "todos"
+- tapOn:
+    id: filtro-comprar
+- assertVisible:
+    id: categoria-abrigo
+
+# ---- "Preciso comprar", na tela do item ------------------------------------------------------
+- scrollUntilVisible:
+    element:
+      id: item-agua
+    direction: DOWN
+    timeout: 60000
+- tapOn: "Água potável, .*{{textos.estados.aSeparar}}.*"
+- extendedWaitUntil:
+    visible:
+      id: item
+    timeout: 15000
+- assertVisible:
+    id: item-comprar
+- assertVisible:
+    id: item-estado
+- takeScreenshot: 1.4-10-item-estado
+- tapOn:
+    id: item-comprar
+- assertVisible: "{{textos.item.marcadoParaComprar}}"
+- takeScreenshot: 1.4-11-item-comprar
+- tapOn:
+    id: voltar
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: item-agua-comprar
+    direction: DOWN
+    timeout: 60000
+- assertVisible: "{{textos.estados.comprar}}"
+- takeScreenshot: 1.4-12-linha-preciso-comprar
+- scrollUntilVisible:
+    element:
+      id: lista-progresso
+    direction: UP
+    timeout: 60000
+- assertVisible: '${output.filtro("{{textos.filtros.comprar}}", 1)}'
+# "preciso comprar" é independente: o item segue a separar (filtro a separar com 66) e o progresso não muda
+- assertVisible: '${output.filtro("{{textos.filtros.aSeparar}}", 66)}'
+- assertVisible: '${output.progresso(2, 75)}'
+- tapOn:
+    id: filtro-comprar
+- assertVisible:
+    id: item-agua
+- assertNotVisible:
+    id: item-gas
+- takeScreenshot: 1.4-13-filtro-comprar
+# separar o item tira a marca (PRD §10): pela tela do item
+- tapOn: "Água potável, .*{{textos.estados.aSeparar}}.*"
+- extendedWaitUntil:
+    visible:
+      id: item
+    timeout: 15000
+- tapOn:
+    id: item-estado-separei
+- assertVisible:
+    id: item-comprar-dica
+- assertVisible: "{{textos.item.comprarSaiAoSeparar}}"
+- assertVisible:
+    id: item-comprar
+    enabled: false
+- takeScreenshot: 1.4-14-item-separado
+- tapOn:
+    id: voltar
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- assertVisible: "{{textos.lista.filtroVazio}}"
+- scrollUntilVisible:
+    element:
+      id: filtro-todos
+    direction: UP
+    timeout: 60000
+- assertVisible: '${output.filtro("{{textos.filtros.comprar}}", 0)}'
+- assertVisible: '${output.filtro("{{textos.filtros.separados}}", 4)}'
+- tapOn:
+    id: filtro-todos
+
+# ---- A tarefa de véspera feita conta no progresso -----------------------------------------------
+- scrollUntilVisible:
+    element:
+      id: tarefa-previsao
+    direction: DOWN
+    timeout: 60000
+- tapOn: "Olhar a previsão do tempo.*: {{textos.estados.feito}}"
+- takeScreenshot: 1.4-15-tarefa-feita
+- scrollUntilVisible:
+    element:
+      id: lista-progresso
+    direction: UP
+    timeout: 60000
+- assertVisible: '${output.progresso(3, 75)}'
+
+# ---- Fecha e abre: tudo continua gravado ----------------------------------------------------------
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 30000
+- assertVisible: '${output.progresso(3, 75)}'
+- assertVisible: '${output.filtro("{{textos.filtros.noCarro}}", 2)}'
+- assertVisible: '${output.filtro("{{textos.filtros.separados}}", 4)}'
+- takeScreenshot: 1.4-16-reaberto
+
+# ---- Eventos guardados no aparelho (só nomes e números) -----------------------------------------
+- openLink: "campinguim://?verificar-medicao=1"
+- extendedWaitUntil:
+    visible:
+      id: verificacao-medicao
+    timeout: 30000
+- assertVisible:
+    id: medicao-item_state_changed
+    text: "item_state_changed=10"
+- assertVisible:
+    id: medicao-need_buy_marked
+    text: "need_buy_marked=1"
+- takeScreenshot: 1.4-17-eventos-contados
