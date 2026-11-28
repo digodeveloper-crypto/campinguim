@@ -1,9 +1,13 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { describe, expect, it, vi } from 'vitest';
 
 import { lerLoteDeEventos } from '../dados/acesso/local';
 import { contarPorFaixa, listarFamilias, listarPessoas, listarViagens, obterViagem } from '../dados/acesso/viagens';
 import { novoBancoDeTeste } from '../dados/__testes__/bancoDeTeste';
-import { medicaoNoBanco } from './medicao';
+import { criarMedicaoDoApp } from '../medicao';
 import { RESPOSTAS_PADRAO, type RespostasDaViagem } from './formulario';
 import { gravarNovaViagem } from './gravar';
 
@@ -67,13 +71,28 @@ describe('gravar a viagem nova (1.1)', () => {
     expect(await listarViagens(ctx)).toEqual([]);
   });
 
-  it('registra trip_created na fila de eventos do aparelho (porta da B6 no banco da B4)', async () => {
+  it('registra trip_created uma única vez por viagem criada, pela medição do app (P24)', async () => {
     const { ctx } = await novoBancoDeTeste();
-    await gravarNovaViagem(ctx, { ...REFERENCIA, dataDeIda: '18/12/2026' }, { medicao: medicaoNoBanco(ctx), aoCriarViagemComData: () => undefined });
+    const medicao = await criarMedicaoDoApp(ctx);
+    await gravarNovaViagem(ctx, { ...REFERENCIA, dataDeIda: '18/12/2026' }, { medicao, aoCriarViagemComData: () => undefined });
     const eventos = await lerLoteDeEventos(ctx, 10);
     expect(eventos).toHaveLength(1);
     expect(eventos[0]).toMatchObject({ name: 'trip_created' });
     expect(JSON.parse(eventos[0]?.props ?? '{}')).toEqual({ kind: 'tent_car', nights: 2, people: 4, has_dates: true, has_destination: false, from_previous: false });
+
+    // Segunda viagem: mais um evento, não dois; e resposta inválida não registra nada.
+    await gravarNovaViagem(ctx, REFERENCIA, { medicao });
+    await gravarNovaViagem(ctx, RESPOSTAS_PADRAO, { medicao });
+    expect((await lerLoteDeEventos(ctx, 10)).map((e) => e.name)).toEqual(['trip_created', 'trip_created']);
+  });
+
+  it('a tela de nova viagem usa useMedicao() e registra por uma chamada só; o provisório da 1.1 saiu (P24)', () => {
+    const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'app', 'viagem', 'nova.tsx');
+    const fonte = fs.readFileSync(app, 'utf8');
+    expect(fonte).toContain('useMedicao()');
+    expect(fonte).not.toMatch(/medicaoNoBanco|viagens\/medicao/);
+    expect(fonte.match(/gravarNovaViagem\(/g)).toHaveLength(1);
+    expect(fs.existsSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'medicao.ts'))).toBe(false);
   });
 
   it('a medição que falha não impede a gravação', async () => {

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Botao, CabecalhoEtapa, Divisoria, Folha, MensagemErro, Rodape, Tela, Texto, Vazio } from '../src/componentes';
+import { SecaoEmBreve } from '../src/emBreve/SecaoEmBreve';
 import { textos } from '../src/textos';
 import { useViagens } from '../src/viagens/ganchos';
 import { LinhaDaViagem } from '../src/viagens/LinhaDaViagem';
@@ -10,8 +11,8 @@ import { viagensDoInicio } from '../src/viagens/navegacao';
 
 // Início (SPEC §7, "Mapa do app"; decisão P1; tela sem protótipo, composta com as peças da B2, P3):
 // a viagem em andamento em destaque, as demais abaixo, e "Nova viagem" no rodapé.
-// Entram depois, por outras features: "repetir a última" e modelos (1.10), "em breve" na parte de
-// baixo (1.11). Sem mascote nesta tela.
+// A seção "em breve" (1.11, DAT-05) fecha a parte de baixo (P1). Entram depois, por outra feature:
+// "repetir a última" e modelos (1.10). Sem mascote nesta tela.
 export default function Inicio() {
   const leitura = useViagens();
   const abrir = (id: string) => router.push(`/viagem/${id}`);
@@ -56,6 +57,7 @@ export default function Inicio() {
     >
       <CabecalhoEtapa marca={textos.app.nome} titulo={textos.inicio.titulo} subtitulo={textos.inicio.subtitulo} />
       <View style={estilos.conteudo}>{conteudo}</View>
+      <SecaoEmBreve />
     </Tela>
   );
 }

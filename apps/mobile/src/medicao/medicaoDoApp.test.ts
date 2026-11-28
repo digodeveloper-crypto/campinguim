@@ -198,6 +198,12 @@ describe('"em breve" (DAT-05)', () => {
     expect(r.ok).toBe(false);
     expect(linhas()).toEqual([]);
   });
+
+  it('a seção entra na parte de baixo do Início da 1.1 (P1), sem raiz nem tela própria', () => {
+    const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'app');
+    expect(fs.readFileSync(path.join(app, 'inicio.tsx'), 'utf8')).toMatch(/<SecaoEmBreve\s*\/>/);
+    expect(fs.existsSync(path.join(app, 'em-breve.tsx'))).toBe(false);
+  });
 });
 
 describe('funil completo da etapa 1 (RET-10)', () => {

@@ -26,7 +26,7 @@ void medicao.registrar('trip_created', { kind: 'tent_car', nights: 2, people: 4,
 | `app_opened` | **1.11** (`abertura.ts`, chamada pelo provedor) | Uma vez a cada vez que o app começa. `origin`: `icon` (padrão), `notification` (a 1.6 entrega a origem), `invite_link` (só com a 2.4) |
 | `install_attributed` | **1.11** (`abertura.ts`) | Uma vez, na primeira abertura. `channel` é sempre `unknown` na 0.1.0 (veja a seção 4) |
 | `coming_soon_tapped` | **1.11** (`SecaoEmBreve`) | A cada toque numa função "em breve" |
-| `trip_created` | 1.1 e 1.10 | Ao criar a viagem; `from_previous` verdadeiro quando vem de repetir a última ou de modelo |
+| `trip_created` | 1.1 e 1.10 | Ao criar a viagem (a 1.1 registra por `useMedicao()` na tela de nova viagem, uma vez por viagem); `from_previous` verdadeiro quando vem de repetir a última ou de modelo |
 | `trip_repeated` | 1.10 | Viagem criada a partir de outra |
 | `list_generated` | 1.2 | Ao gerar e ao recalcular a lista |
 | `item_state_changed` | 1.4 | A cada mudança de `pack_state` |
@@ -57,13 +57,13 @@ void medicao.registrar('item_state_changed', item.catalogKey ? { catalog_key: it
 | `install_attributed.channel` | `unknown` na 0.1.0 (P20). O app não pede o "install referrer" (permissão fora da lista fechada do manifesto) e não há link de convite até a 2.4; `DAT-04` ("quantos usuários vieram de cada canal") só funciona de fato a partir da 2.4 |
 | Fila de eventos no aparelho | **Sem teto**, o da B6 (pendência 6 de `docs/textos-e-eventos.md`; P20). Na 0.1.0 não existe envio, então a fila só cresce; cada evento tem poucas dezenas de bytes. O teto e o descarte ficam para a 2.2, junto com o envio em lote (`listarPendentes` e `marcarEnviados`) |
 | Consentimento | Nenhuma tela de consentimento na 0.1.0 (P20): a medição é só no aparelho, e nada sai dele (DAT-02 e PRV-04 falam de dados que saem do aparelho). Um teste confere que nenhum arquivo da medição nem da seção "em breve" fala com a rede. Quando o envio existir (2.2), a tela de consentimento entra antes dele, com texto legal em rascunho marcado (V6) |
-| Onde fica a seção "em breve" | Na parte de baixo do Início (P1), como componente `SecaoEmBreve` (`apps/mobile/src/emBreve/`) que o Início da 1.1 inclui. A rota `em-breve` (`campinguim://em-breve`) mostra a mesma seção sozinha, para a jornada e para o QA |
+| Onde fica a seção "em breve" | Na parte de baixo do Início (P1), como componente `SecaoEmBreve` (`apps/mobile/src/emBreve/`) que `app/inicio.tsx` inclui. Não há rota nem tela própria; a jornada chega a ela pelo Início |
 | Contagem dos toques | Cada toque conta (não só o primeiro): o interesse é a frequência (PRD, seção 18) |
 | `app_opened` | Uma vez por vez que o app começa, não a cada volta do segundo plano: o funil pergunta se a pessoa abriu, não quantas vezes trouxe o app para a frente |
 
 ## 5. Conferir no aparelho (só no ambiente local)
 
-O link `campinguim://?verificar-medicao=1` mostra, sobre a tela, quantos eventos de cada nome estão guardados (só nomes e números, nenhuma propriedade), como `coming_soon_tapped=3`. Como o `verificar-banco` da B4, só existe quando a configuração é do ambiente `local`; num app de loja o link não faz nada. A jornada `e2e/jornadas/1.11/em-breve.yaml` usa este link.
+O link `campinguim://?verificar-medicao=1` mostra, sobre a tela, quantos eventos de cada nome estão guardados (só nomes e números, nenhuma propriedade), como `coming_soon_tapped=3`. Como o `verificar-banco` da B4, só existe quando a configuração é do ambiente `local`; num app de loja o link não faz nada. A jornada `e2e/jornadas/1.11/em-breve.yaml` usa este link e confere `app_opened=2`, `install_attributed=1`, `trip_created=1` e `coming_soon_tapped=3`.
 
 ## 6. Testes
 
@@ -71,4 +71,5 @@ O link `campinguim://?verificar-medicao=1` mostra, sobre a tela, quantos eventos
 | --- | --- |
 | `apps/mobile/src/medicao/medicaoDoApp.test.ts` (projeto `core` do Vitest) | O evento válido aparece em `evento_local` com `id`, nome, hora e `install_id`; evento inválido não chega ao armazenamento e não derruba o app; `app_opened` a cada abertura com a origem; `install_attributed` só na primeira, com `unknown` e sem `invite_token_hash`; `coming_soon_tapped` para as duas funções; funil completo (RET-10) com `ehUsuarioAtivo`; fila sem internet e sem teto; nenhum arquivo fala com a rede; privacidade (nenhum texto livre, nome, e-mail ou valor exato; item escrito à mão por `is_custom`) |
 | `packages/core/src/eventos/eventos.test.ts` | `is_custom` nos eventos de item (P20) e a comparação do catálogo com a tabela da SPEC |
-| `e2e/jornadas/1.11/em-breve.yaml` (Maestro) | A seção "em breve", os três toques e a contagem no aparelho |
+| `apps/mobile/src/viagens/gravar.test.ts` | `trip_created` pela medição do app, uma vez por viagem criada; a tela de nova viagem usa `useMedicao()` e o provisório saiu (P24) |
+| `e2e/jornadas/1.11/em-breve.yaml` (Maestro) | Criar uma viagem, a seção "em breve" no Início, os três toques e a contagem de eventos no aparelho |
