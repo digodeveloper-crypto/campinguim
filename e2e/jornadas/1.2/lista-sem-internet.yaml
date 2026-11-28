@@ -1,0 +1,99 @@
+# Feature 1.2, sem internet (SPEC §4: "o app nunca espera a rede"; cartão 1.2, item 5): com o modo
+# avião ligado do começo ao fim, a lista é gerada e recalculada no aparelho. A J2 completa é da 1.13.
+appId: "{{pacote}}"
+---
+- setAirplaneMode: enabled
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 120000
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 120000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: pets-mais
+    direction: DOWN
+    timeout: 120000
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: pets-mais
+- scrollUntilVisible:
+    element:
+      id: clima-cold
+    direction: DOWN
+    timeout: 120000
+- tapOn:
+    id: clima-cold
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- assertVisible: "{{textos.viagem.nomeSemData}}"
+- assertVisible:
+    id: viagem-respostas
+- assertNotVisible:
+    id: com.android.permissioncontroller:id/permission_allow_button
+- scrollUntilVisible:
+    element:
+      id: categoria-abrigo
+    direction: DOWN
+    timeout: 120000
+- scrollUntilVisible:
+    element:
+      id: item-agua
+    direction: DOWN
+    timeout: 120000
+- assertVisible: "Água potável, 36 L em 8 galões de 5 L, .*"
+- takeScreenshot: 1.2-09-aviao-lista
+- scrollUntilVisible:
+    element:
+      id: editar-respostas
+    direction: DOWN
+    timeout: 120000
+# Editar respostas: clima para calor (L4: entram 5, saem 3)
+- tapOn:
+    id: editar-respostas
+- extendedWaitUntil:
+    visible:
+      id: editar-respostas-tela
+    timeout: 15000
+- assertVisible:
+    id: nome-da-viagem
+- scrollUntilVisible:
+    element:
+      id: clima-hot
+    direction: DOWN
+    timeout: 120000
+- tapOn:
+    id: clima-hot
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- assertVisible: '${"{{textos.lista.mudancaDaResposta}}".replace("{entraram}", "5").replace("{sairam}", "3")}'
+- takeScreenshot: 1.2-10-aviao-mudanca
+- setAirplaneMode: disabled

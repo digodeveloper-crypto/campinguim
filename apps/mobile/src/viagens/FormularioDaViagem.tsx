@@ -39,6 +39,8 @@ type Props = {
   /** Recebe respostas já conferidas por `validar`; devolve erros por campo se a gravação recusar. */
   aoEnviar: (respostas: RespostasDaViagem) => Promise<ErrosDoFormulario | null>;
   aoVoltar?: (() => void) | undefined;
+  /** Campos a mais logo abaixo do cabeçalho (a 1.2 põe o nome da viagem em "editar respostas"). */
+  topo?: ReactNode;
   testID?: string | undefined;
 };
 
@@ -46,7 +48,7 @@ const c = textos.campos;
 const v = textos.criarViagem;
 const obrigatorio = (campo: string) => t('criarViagem.obrigatorio', { campo });
 
-export function FormularioDaViagem({ valoresIniciais, titulo, subtitulo, acao, aoEnviar, aoVoltar, testID = 'formulario-viagem' }: Props) {
+export function FormularioDaViagem({ valoresIniciais, titulo, subtitulo, acao, aoEnviar, aoVoltar, topo, testID = 'formulario-viagem' }: Props) {
   const [r, setR] = useState<RespostasDaViagem>(valoresIniciais);
   const [erros, setErros] = useState<ErrosDoFormulario>({});
   const [falhou, setFalhou] = useState(false);
@@ -96,6 +98,8 @@ export function FormularioDaViagem({ valoresIniciais, titulo, subtitulo, acao, a
     >
       <Rota atual="preparar" />
       <CabecalhoEtapa marca={marcaDaEtapa({ parada: 'preparar' })} titulo={titulo} subtitulo={subtitulo} aoVoltar={aoVoltar} />
+
+      {topo ? <View style={estilos.bloco}>{topo}</View> : null}
 
       {falhou ? (
         <View style={estilos.bloco}>

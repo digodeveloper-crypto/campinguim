@@ -1,0 +1,168 @@
+# Feature 1.2: a lista gerada a partir das respostas da viagem (E1-02, E1-03; E1-01 "na primeira
+# abertura, a lista aparece sem pedir conta"). Trecho "conferir quantidades" da jornada J1 (SPEC §13).
+#   1. Cria a viagem de referência da SPEC §9 (trecho da 1.1): barraca com carro, 2 noites, 2 adultos,
+#      2 crianças, 1 pet, frio, sem chuva, sem data e sem destino.
+#   2. A lista aparece com as categorias e as quantidades de L1: água "36 L em 8 galões de 5 L", gás 2,
+#      cadeiras 4, lanterna 2 (os nomes e as unidades vêm do catálogo, packages/content).
+#   3. "Editar respostas", clima calor: a lista anuncia "5 entraram, 3 saíram" (L4), no rodapé; a
+#      manta sai e o lençol entra. Fechar e abrir: a lista continua gravada.
+# Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml. A frase da mudança sai do arquivo de
+# textos com os números trocados (JavaScript do Maestro).
+appId: "{{pacote}}"
+---
+# Começa com a rede ligada (outra jornada pode ter parado no meio com o modo avião)
+- setAirplaneMode: disabled
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 30000
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: pets-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: pets-mais
+- scrollUntilVisible:
+    element:
+      id: clima-cold
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: clima-cold
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- assertVisible: "{{textos.viagem.nomeSemData}}"
+- assertVisible:
+    id: viagem-respostas
+- assertNotVisible:
+    id: com.android.permissioncontroller:id/permission_allow_button
+- scrollUntilVisible:
+    element:
+      id: categoria-abrigo
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: 1.2-01-lista-gerada
+- scrollUntilVisible:
+    element:
+      id: item-manta
+    direction: DOWN
+    timeout: 30000
+- assertVisible: "Manta extra, 4, .*"
+- scrollUntilVisible:
+    element:
+      id: item-gas
+    direction: DOWN
+    timeout: 30000
+- assertVisible: "Cartucho de gás, 2, .*"
+- scrollUntilVisible:
+    element:
+      id: item-cadeiras
+    direction: DOWN
+    timeout: 30000
+- assertVisible: "Cadeiras, 4, .*"
+- takeScreenshot: 1.2-02-cozinha
+- scrollUntilVisible:
+    element:
+      id: item-agua
+    direction: DOWN
+    timeout: 30000
+- assertVisible: "Água potável, 36 L em 8 galões de 5 L, .*"
+- takeScreenshot: 1.2-03-agua-e-gelo
+- scrollUntilVisible:
+    element:
+      id: item-lanterna
+    direction: DOWN
+    timeout: 30000
+- assertVisible: "Lanterna, 2, .*"
+- takeScreenshot: 1.2-04-socorros
+# Tarefas da véspera (P10), depois das categorias, cada uma com "feito"
+- scrollUntilVisible:
+    element:
+      id: tarefa-previsao
+    direction: DOWN
+    timeout: 60000
+- assertVisible:
+    id: lista-tarefas
+- takeScreenshot: 1.2-05-tarefas-da-vespera
+- scrollUntilVisible:
+    element:
+      id: editar-respostas
+    direction: DOWN
+    timeout: 30000
+# Editar respostas: clima para calor (L4: entram 5, saem 3)
+- tapOn:
+    id: editar-respostas
+- extendedWaitUntil:
+    visible:
+      id: editar-respostas-tela
+    timeout: 15000
+- assertVisible:
+    id: nome-da-viagem
+- takeScreenshot: 1.2-05b-editar-respostas
+- scrollUntilVisible:
+    element:
+      id: clima-hot
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: clima-hot
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- assertVisible: '${"{{textos.lista.mudancaDaResposta}}".replace("{entraram}", "5").replace("{sairam}", "3")}'
+- takeScreenshot: 1.2-06-mudanca-calor
+# A lista ficou onde estava (mais abaixo): sobe até o Dormir; o lençol entrou e a manta saiu
+- scrollUntilVisible:
+    element:
+      id: item-lencol
+    direction: UP
+    timeout: 120000
+- assertVisible: "Lençol ou forro leve, 4, .*"
+- assertNotVisible:
+    id: item-manta
+- takeScreenshot: 1.2-07-dormir-no-calor
+# Fecha e abre: a lista continua gravada, com o calor
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: item-lencol
+    direction: DOWN
+    timeout: 30000
+- assertVisible: "Lençol ou forro leve, 4, .*"
+- takeScreenshot: 1.2-08-reaberto

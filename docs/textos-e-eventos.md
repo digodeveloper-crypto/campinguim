@@ -178,11 +178,10 @@ Chaves cujo texto ainda não existe na SPEC, no protótipo nem no PRD. O valor n
 
 ### Pendentes do app
 
-Arquivo `apps/mobile/src/textos/pt-BR.json`. Total: 49 chaves.
+Arquivo `apps/mobile/src/textos/pt-BR.json`. Total: 48 chaves. (`lista.vazia` foi escrita pela feature 1.2.)
 
 | Chave | O que falta |
 | --- | --- |
-| `lista.vazia` | Texto da lista sem nenhum item, com a ação clara (SPEC, seção 7, estado vazio) |
 | `item.motivoGerado` | Frase que mostra o motivo de um item gerado estar na lista (E1-04), com o dado que o gerou |
 | `adicionarItem.titulo` | Título da tela de adicionar item (busca no catálogo e texto livre) |
 | `adicionarItem.busca` | Texto do campo de busca no catálogo |

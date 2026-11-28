@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { describe, expect, it } from 'vitest';
 
-import { alterarItem, inserirItens, listarItens, marcarSeparacao, obterItem, referenciaDoItem, removerItem, restaurarItem } from '../acesso/itens';
+import { alterarItem, apagarItens, inserirItens, listarItens, marcarSeparacao, obterItem, referenciaDoItem, removerItem, restaurarItem } from '../acesso/itens';
 import { apagarEventos, contarEventos, gravarEstado, guardarEvento, lerEstado, lerLoteDeEventos, obterIdDaInstalacao } from '../acesso/local';
 import {
   adicionarPessoa,
@@ -218,6 +218,24 @@ describe('itens da lista (features 1.2 a 1.10 usam)', () => {
     expect((await listarItens(ctx, tripId, { incluirRemovidos: true })).map((i) => i.id)).toContain(id);
     expect(await restaurarItem(ctx, id)).toBe(true);
     expect((await listarItens(ctx, tripId)).map((i) => i.id)).toContain(id);
+  });
+
+  it('item que sai por recálculo é apagado com deleted_at (P7): some das leituras e libera a referência', async () => {
+    const { ctx, tripId, ids, sqlite } = await comItens();
+    const [primeiro = '', segundo = ''] = ids;
+    const ref = (await obterItem(ctx, primeiro))?.item_ref ?? '';
+    expect(await apagarItens(ctx, [primeiro, segundo, 'nao-existe'])).toBe(2);
+    expect(await obterItem(ctx, primeiro)).toBeNull();
+    expect((await listarItens(ctx, tripId, { incluirRemovidos: true })).map((i) => i.id)).not.toContain(primeiro);
+    // A linha fica guardada (tabela sincronizada), com a marca de apagada.
+    expect({ ...sqlite.prepare('select deleted_at, removed from trip_item where id = ?').get(primeiro) }).toMatchObject({ removed: 0 });
+    expect((sqlite.prepare('select deleted_at from trip_item where id = ?').get(primeiro) as { deleted_at: string | null }).deleted_at).not.toBeNull();
+    // Apagar de novo não conta nem grava; lista vazia não abre transação.
+    expect(await apagarItens(ctx, [primeiro])).toBe(0);
+    expect(await apagarItens(ctx, [])).toBe(0);
+    // A referência fica livre: o item pode voltar como linha nova.
+    const [volta] = await inserirItens(ctx, tripId, [{ family_id: null, catalog_key: 'martelo', name: 'Martelo de borracha', qty: 1, origin: 'generated', item_ref: ref }]);
+    expect((await obterItem(ctx, volta ?? ''))?.item_ref).toBe(ref);
   });
 
   it('marcações da volta, "faltou" e "sobrou"', async () => {

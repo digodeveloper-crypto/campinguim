@@ -1,92 +1,105 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { Fragment } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { CabecalhoEtapa, Divisoria, Folha, marcaDaEtapa, MensagemErro, Rota, Tela, Texto } from '../../../src/componentes';
-import type { Clima, TipoDeViagem } from '../../../src/dados/valores';
-import { t, textos } from '../../../src/textos';
-import { NOME_DO_CLIMA, NOME_DO_TIPO, subtituloDaViagem, textoDasDatas } from '../../../src/viagens/descricao';
-import { useViagem, type ViagemCompleta } from '../../../src/viagens/ganchos';
+import { Botao, CabecalhoEtapa, Categoria, Divisoria, FaixaTarefa, Folha, marcaDaEtapa, MensagemErro, Rodape, Rota, Tela, Texto, Vazio } from '../../../src/componentes';
+import { BarraDaLista, MudancaDaResposta } from '../../../src/lista/BarraDaLista';
+import { useListaDaViagem } from '../../../src/lista/ganchos';
+import { LinhaDoItem } from '../../../src/lista/LinhaDoItem';
+import { textos } from '../../../src/textos';
+import { subtituloDaViagem } from '../../../src/viagens/descricao';
 
-// A viagem (parada 1, Preparar). Na 1.1 mostra a viagem gravada e as respostas; a lista entra aqui
-// com a 1.2 (gerar a lista), que também edita as respostas pelo mesmo formulário da nova viagem.
+// A lista da viagem (protótipo Rumo, tela 4; parada 2, Carregar; PRD E1-02, E1-03; feature 1.2).
+// Na primeira abertura a lista é gerada das respostas e gravada no aparelho, sem pedir conta (E1-01);
+// a viagem passa a `packing` (P6). Mudar uma resposta ("Editar respostas", no rodapé) recalcula e o
+// rodapé anuncia "N entraram, M saíram".
+// Pontos de extensão (cartão 1.2, item 10): a linha do item (`LinhaDoItem`: marcação da 1.4, abrir
+// item da 1.3) e a barra do alto (`BarraDaLista`: progresso e filtros da 1.4); o "Vou sair" da 1.5
+// entra no rodapé. Sem alertas do camping na etapa 1 (a tela 3 do protótipo é da 3.3).
+// As tarefas de véspera (P10) vêm depois das categorias: são seis, e no alto empurravam a lista
+// inteira para fora da primeira tela.
 // "Voltar" leva ao Início (também quando o app abriu direto nesta viagem; decisão P1).
 // Um mascote nesta tela: o da parada atual na rota.
-export default function TelaDaViagem() {
+export default function TelaDaLista() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const leitura = useViagem(id);
+  const { leitura, mudanca, recarregar, marcar } = useListaDaViagem(id);
   const voltar = () => (router.canGoBack() ? router.back() : router.replace('/inicio'));
 
-  if (leitura.estado === 'carregando') return <Tela testID="viagem-carregando">{null}</Tela>;
+  if (leitura.estado === 'carregando') {
+    return (
+      <Tela testID="viagem-carregando">
+        <Texto cor="textoSuave" style={estilos.bloco}>
+          {textos.lista.carregando}
+        </Texto>
+      </Tela>
+    );
+  }
   if (leitura.estado === 'erro' || !leitura.dados) {
     const naoExiste = leitura.estado === 'pronto';
     return (
       <Tela testID="viagem-erro">
-        <CabecalhoEtapa marca={marcaDaEtapa({ parada: 'preparar' })} titulo={textos.app.nome} aoVoltar={voltar} />
+        <CabecalhoEtapa marca={marcaDaEtapa({ parada: 'carregar' })} titulo={textos.app.nome} aoVoltar={voltar} />
         <View style={estilos.bloco}>
           {naoExiste ? (
             <MensagemErro mensagem={textos.viagem.naoEncontrada} acao={textos.acoes.verViagens} aoAgir={() => router.replace('/inicio')} />
           ) : (
-            <MensagemErro mensagem={textos.estadosGerais.erro} acao={textos.acoes.tentarDeNovo} aoAgir={leitura.recarregar} testID="viagem-erro-mensagem" />
+            <MensagemErro mensagem={textos.estadosGerais.erro} acao={textos.acoes.tentarDeNovo} aoAgir={recarregar} testID="viagem-erro-mensagem" />
           )}
         </View>
       </Tela>
     );
   }
 
-  const { viagem } = leitura.dados;
+  const dados = leitura.dados;
+  const { viagem, secoes, tarefas } = dados;
   return (
-    <Tela testID="viagem">
-      <Rota atual="preparar" />
-      <CabecalhoEtapa marca={marcaDaEtapa({ parada: 'preparar' })} titulo={viagem.name ?? textos.viagem.nomeSemData} subtitulo={subtituloDaViagem(viagem)} aoVoltar={voltar} />
-      <Respostas dados={leitura.dados} />
-    </Tela>
-  );
-}
+    <Tela
+      testID="viagem"
+      rodape={
+        <Rodape
+          acoes={<Botao tipo="secundario" texto={textos.acoes.editarRespostas} aoTocar={() => router.push(`/viagem/${viagem.id}/editar`)} testID="editar-respostas" />}
+          discreto={<MudancaDaResposta mudanca={mudanca} />}
+        />
+      }
+    >
+      <Rota atual="carregar" />
+      <CabecalhoEtapa marca={marcaDaEtapa({ parada: 'carregar' })} titulo={viagem.name ?? textos.viagem.nomeSemData} subtitulo={subtituloDaViagem(viagem)} aoVoltar={voltar} />
+      <BarraDaLista dados={dados} />
 
-/** As respostas gravadas, uma por linha (o que a 1.2 usa para gerar a lista). */
-function Respostas({ dados }: { dados: ViagemCompleta }) {
-  const { viagem, familia, pessoas } = dados;
-  const c = textos.campos;
-  const conta = (faixa: string) => pessoas.filter((p) => p.age_band === faixa).length;
-  const linhas: [string, string, string][] = [
-    ['tipo', c.tipo, viagem.kind ? NOME_DO_TIPO[viagem.kind as TipoDeViagem] : ''],
-    ['datas', textos.viagem.datas, textoDasDatas(viagem)],
-    ['adultos', c.adultos, String(conta('adult'))],
-    ['adolescentes', c.adolescentes, String(conta('teen'))],
-    ['criancas', c.criancas, String(conta('child'))],
-    ['menores-de-5', c.menoresDe5, String(conta('toddler'))],
-    ['pets', c.pets, String(familia?.pets ?? 0)],
-    ['clima', c.clima, viagem.climate ? NOME_DO_CLIMA[viagem.climate as Clima] : ''],
-    ['chuva', c.chuva, viagem.rain === 1 ? textos.opcoes.sim : textos.opcoes.nao],
-  ];
-  return (
-    <View style={estilos.bloco}>
-      <Texto uso="rotulo" cor="textoSuave" titulo style={estilos.rotulo}>
-        {textos.viagem.respostas}
-      </Texto>
-      <Folha testID="viagem-respostas">
-        {linhas.map(([chave, rotulo, valor], i) => (
-          <View key={chave}>
-            {i > 0 ? <Divisoria /> : null}
-            <View style={estilos.linha} accessible accessibilityLabel={t('viagem.respostaAria', { campo: rotulo, valor })} testID={`resposta-${chave}`}>
-              <Texto uso="linhaNome" semLeitura style={estilos.nome}>
-                {rotulo}
-              </Texto>
-              <Texto semLeitura style={estilos.valor}>
-                {valor}
-              </Texto>
-            </View>
-          </View>
+      <View style={estilos.bloco} testID="lista-categorias">
+        {secoes.length === 0 ? <Vazio texto={textos.lista.vazia} testID="lista-vazia" /> : null}
+        {secoes.map((secao) => (
+          <Categoria key={secao.categoria} nome={secao.nome} feitos={secao.noCarro} total={secao.itens.length} testID={`categoria-${secao.categoria}`}>
+            <Folha>
+              {secao.itens.map((item, i) => (
+                <Fragment key={item.id}>
+                  {i > 0 ? <Divisoria /> : null}
+                  <LinhaDoItem item={item} />
+                </Fragment>
+              ))}
+            </Folha>
+          </Categoria>
         ))}
-      </Folha>
-    </View>
+      </View>
+
+      {tarefas.length > 0 ? (
+        <View style={estilos.bloco} testID="lista-tarefas">
+          <Texto uso="rotulo" cor="textoSuave" titulo style={estilos.rotulo}>
+            {textos.lista.tarefasDaVespera}
+          </Texto>
+          <View style={estilos.tarefas}>
+            {tarefas.map((tarefa) => (
+              <FaixaTarefa key={tarefa.key} tarefa={tarefa.texto} feito={tarefa.feito} aoMudar={(feito) => void marcar(tarefa.key, feito)} testID={`tarefa-${tarefa.key}`} />
+            ))}
+          </View>
+        </View>
+      ) : null}
+    </Tela>
   );
 }
 
 const estilos = StyleSheet.create({
   bloco: { marginTop: 16 },
   rotulo: { marginBottom: 8 },
-  linha: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', justifyContent: 'space-between', columnGap: 12, minHeight: 56, paddingVertical: 8, paddingHorizontal: 12 },
-  nome: { flexShrink: 1 },
-  valor: { flexShrink: 1, textAlign: 'right', marginLeft: 'auto' },
+  tarefas: { gap: 8 },
 });
