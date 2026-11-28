@@ -1,0 +1,78 @@
+import { router } from 'expo-router';
+import type { ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { Botao, CabecalhoEtapa, Divisoria, Folha, MensagemErro, Rodape, Tela, Texto, Vazio } from '../src/componentes';
+import { textos } from '../src/textos';
+import { useViagens } from '../src/viagens/ganchos';
+import { LinhaDaViagem } from '../src/viagens/LinhaDaViagem';
+import { viagensDoInicio } from '../src/viagens/navegacao';
+
+// Início (SPEC §7, "Mapa do app"; decisão P1; tela sem protótipo, composta com as peças da B2, P3):
+// a viagem em andamento em destaque, as demais abaixo, e "Nova viagem" no rodapé.
+// Entram depois, por outras features: "repetir a última" e modelos (1.10), "em breve" na parte de
+// baixo (1.11). Sem mascote nesta tela.
+export default function Inicio() {
+  const leitura = useViagens();
+  const abrir = (id: string) => router.push(`/viagem/${id}`);
+
+  let conteudo = null;
+  if (leitura.estado === 'erro') {
+    conteudo = <MensagemErro mensagem={textos.estadosGerais.erro} acao={textos.acoes.tentarDeNovo} aoAgir={leitura.recarregar} testID="inicio-erro" />;
+  } else if (leitura.estado === 'pronto') {
+    const { destaque, demais } = viagensDoInicio(leitura.dados);
+    conteudo =
+      leitura.dados.length === 0 ? (
+        <Vazio texto={textos.estadosGerais.vazio} testID="inicio-vazio" />
+      ) : (
+        <>
+          {destaque ? (
+            <Secao titulo={textos.inicio.emAndamento}>
+              <Folha>
+                <LinhaDaViagem viagem={destaque} destaque aoAbrir={() => abrir(destaque.id)} testID="inicio-destaque" />
+              </Folha>
+            </Secao>
+          ) : null}
+          {demais.length > 0 ? (
+            <Secao titulo={textos.inicio.outras}>
+              <Folha>
+                {demais.map((v, i) => (
+                  <View key={v.id}>
+                    {i > 0 ? <Divisoria /> : null}
+                    <LinhaDaViagem viagem={v} aoAbrir={() => abrir(v.id)} testID={`inicio-viagem-${String(i)}`} />
+                  </View>
+                ))}
+              </Folha>
+            </Secao>
+          ) : null}
+        </>
+      );
+  }
+
+  return (
+    <Tela
+      testID="inicio"
+      rodape={<Rodape acoes={<Botao texto={textos.acoes.novaViagem} icone="mais" aoTocar={() => router.push('/viagem/nova')} testID="nova-viagem-botao" />} />}
+    >
+      <CabecalhoEtapa marca={textos.app.nome} titulo={textos.inicio.titulo} subtitulo={textos.inicio.subtitulo} />
+      <View style={estilos.conteudo}>{conteudo}</View>
+    </Tela>
+  );
+}
+
+function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
+  return (
+    <View style={estilos.secao}>
+      <Texto uso="rotulo" cor="textoSuave" titulo style={estilos.rotulo}>
+        {titulo}
+      </Texto>
+      {children}
+    </View>
+  );
+}
+
+const estilos = StyleSheet.create({
+  conteudo: { marginTop: 8 },
+  secao: { marginTop: 16 },
+  rotulo: { marginBottom: 8 },
+});

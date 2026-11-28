@@ -1,4 +1,5 @@
-# Fumaça da B1: abre o app a frio e confere a tela provisória.
+# Fumaça: abre o app a frio (dados limpos) e confere a primeira tela, a abertura da feature 1.1
+# (até a 1.1, era a tela provisória da B1). Sem pedido de conta nem de permissão (E1-01, RET-03).
 # Os marcadores {{...}} são trocados pelo executor (scripts/jornadas.mjs) antes de rodar:
 # {{pacote}} vem de scripts/android.mjs e {{textos.<caminho>}} do arquivo de textos do app
 # (apps/mobile/src/textos/pt-BR.json). Assim nenhum texto da interface é copiado para cá.
@@ -8,9 +9,11 @@ appId: "{{pacote}}"
     clearState: true
 - extendedWaitUntil:
     visible:
-      id: tela-provisoria
+      id: abertura
     timeout: 30000
-- assertVisible: "{{textos.telaProvisoria.titulo}}"
-- assertVisible: "{{textos.telaProvisoria.subtitulo}}"
-- assertVisible: "{{textos.telaProvisoria.detalhe}}"
-- takeScreenshot: tela-provisoria
+- assertVisible:
+    id: abertura-mascote
+- assertVisible: "{{textos.abertura.frase}}"
+- assertVisible:
+    id: comecar
+- takeScreenshot: abertura

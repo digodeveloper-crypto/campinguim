@@ -7,10 +7,11 @@ import { ProvedorDoBanco } from '../src/dados/ProvedorDoBanco';
 import { FONTES, TemaProvedor, useTema } from '../src/tema';
 
 function Pilha({ pronta }: { pronta: boolean }) {
-  const { cores } = useTema();
+  const { cores, escuro } = useTema();
   return (
     <>
-      <StatusBar style="dark" />
+      {/* Ícones da barra de status legíveis no tema do aparelho (T9), também antes da primeira tela. */}
+      <StatusBar style={escuro ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cores.fundo } }} />
       {/* Até a fonte chegar, só o fundo. A navegação já fica montada para o link de abertura achar a tela. */}
       {pronta ? null : <View style={[StyleSheet.absoluteFill, { backgroundColor: cores.fundo }]} />}

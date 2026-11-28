@@ -3,14 +3,12 @@
   "app": {
     "nome": "Campinguim"
   },
-  "telaProvisoria": {
-    "titulo": "Campinguim",
-    "subtitulo": "O app está em construção.",
-    "detalhe": "Esta é a tela provisória da base. A lista de camping chega na etapa 1."
-  },
   "acoes": {
     "comecar": "Começar",
     "gerarLista": "Gerar lista",
+    "novaViagem": "Nova viagem",
+    "tentarDeNovo": "Tentar de novo",
+    "verViagens": "Ver as viagens",
     "verLista": "Ver a lista",
     "vouSair": "Vou sair",
     "sairAssimMesmo": "Sair assim mesmo",
@@ -104,6 +102,7 @@
     "clima": "Clima",
     "chuva": "Chance de chuva",
     "destino": "Destino (opcional)",
+    "dataDeIda": "Data de ida",
     "cidade": "Cidade",
     "obrigatorio": "obrigatório",
     "quantidade": "Quantidade",
@@ -176,7 +175,38 @@
     "campoValor": "{campo}: {n}",
     "menosUm": "{campo}, menos um",
     "maisUm": "{campo}, mais um",
-    "buscaPrecisaDeInternet": "Buscar camping precisa de internet."
+    "buscaPrecisaDeInternet": "Buscar camping precisa de internet.",
+    "dataDica": "Dia, mês e ano, como 18/12/2026. Sem data, a lista sai do mesmo jeito.",
+    "volta": "Volta em {data}",
+    "destinoDica": "Nome do camping, a cidade ou os dois.",
+    "erroTipo": "Escolha o tipo da viagem.",
+    "erroNoites": "Marque quantas noites: pelo menos 1.",
+    "erroPessoas": "Conte pelo menos uma pessoa.",
+    "erroData": "Escreva a data com dia, mês e ano, como 18/12/2026.",
+    "confira": "Confira os campos marcados acima.",
+    "obrigatorio": "{campo} (obrigatório)"
+  },
+  "viagem": {
+    "nomeComDestinoEData": "{destino}, {mes}",
+    "nomeSemDestino": "Viagem, {mes}",
+    "nomeSemData": "Viagem sem data",
+    "nomeDaFamilia": "Minha família",
+    "noites": "{n} noites",
+    "noites_um": "{n} noite",
+    "subtitulo": "{noites} · {destino}",
+    "respostas": "Respostas da viagem",
+    "respostaAria": "{campo}: {valor}",
+    "datas": "Datas",
+    "semData": "Sem data",
+    "naoEncontrada": "Esta viagem não está mais no aparelho."
+  },
+  "inicio": {
+    "titulo": "Viagens",
+    "subtitulo": "A viagem em andamento fica no alto.",
+    "emAndamento": "Em andamento",
+    "outras": "Outras viagens",
+    "detalhe": "{noites} · {datas}",
+    "abrirAria": "{nome}, {detalhe}. Abrir a viagem"
   },
   "lista": {
     "titulo": "Lista da viagem",
@@ -265,10 +295,10 @@
     "mensagem": "[PENDENTE] Mensagem curta que aparece quando a pessoa toca numa função em breve (SPEC, seção 7)"
   },
   "estadosGerais": {
-    "vazio": "[PENDENTE] Texto padrão de tela vazia com ação clara (SPEC, seção 7, estados que toda tela trata)",
+    "vazio": "Nada anotado ainda. Comece pelo botão abaixo.",
     "semInternet": "[PENDENTE] Uma linha para dizer que a função precisa de internet (SPEC, seção 7)",
     "aguardandoEnvio": "[PENDENTE] Indicador discreto de itens aguardando envio, com a contagem {n}",
-    "erro": "[PENDENTE] Mensagem de erro em português simples, com o que a pessoa pode fazer"
+    "erro": "Algo não deu certo. Tente de novo; se repetir, feche e abra o app."
   },
   "notificacoes": {
     "faltamItens": "Faltam 3 dias: {n} itens para separar",

@@ -1,0 +1,132 @@
+# Feature 1.1, variantes com data (RET-02, P5: data de ida + noites, a volta é calculada) e com e sem
+# destino (E1-13, P4: texto livre). O nome da viagem é automático (R2): "Cunha, dez/2026" e
+# "Viagem, dez/2026". Viagem com data não pede permissão na 1.1 (a tela de permissão é da 1.6).
+# Com duas viagens em andamento, o app abre no Início (P1).
+# Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml.
+appId: "{{pacote}}"
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 30000
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+# Viagem 1: barraca com carro, 2 noites, ida em 18/12/2026, destino Cunha
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: data-de-ida
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: data-de-ida
+- inputText: "18/12/2026"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: destino
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: destino
+- inputText: "Cunha"
+- hideKeyboard
+- takeScreenshot: 1.1-08-com-data-e-destino
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- assertVisible: "Cunha, dez/2026"
+- assertNotVisible:
+    id: com.android.permissioncontroller:id/permission_allow_button
+- scrollUntilVisible:
+    element:
+      id: resposta-datas
+    direction: DOWN
+    timeout: 30000
+- assertVisible: ".*18/12/2026 a 20/12/2026.*"
+- takeScreenshot: 1.1-09-viagem-com-data
+# "Voltar" (o app abriu a viagem a partir do primeiro formulário): vai ao Início
+- scrollUntilVisible:
+    element:
+      id: voltar
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: voltar
+- extendedWaitUntil:
+    visible:
+      id: inicio
+    timeout: 15000
+# Viagem 2: trilha com mochila, 1 noite, com data e sem destino
+- tapOn:
+    id: nova-viagem-botao
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- assertVisible:
+    id: voltar
+- tapOn:
+    id: tipo-backpack
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: data-de-ida
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: data-de-ida
+- inputText: "02/01/2027"
+- hideKeyboard
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- assertVisible: "Viagem, jan/2027"
+- takeScreenshot: 1.1-10-viagem-sem-destino
+- tapOn:
+    id: voltar
+- extendedWaitUntil:
+    visible:
+      id: inicio
+    timeout: 15000
+- assertVisible:
+    id: inicio-destaque
+- assertVisible:
+    id: inicio-viagem-0
+- takeScreenshot: 1.1-11-inicio-duas-viagens
+# Fecha e abre: duas em andamento, o app abre no Início
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: inicio
+    timeout: 30000
+- takeScreenshot: 1.1-12-reaberto-no-inicio
