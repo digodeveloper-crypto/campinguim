@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { CampoTexto, MensagemErro, Tela, Texto } from '../../../src/componentes';
+import { config } from '../../../src/config';
 import { useBanco } from '../../../src/dados/ProvedorDoBanco';
 import { guardarMudanca } from '../../../src/lista/modelo';
 import { useMedicao } from '../../../src/medicao/ProvedorDaMedicao';
@@ -45,8 +46,11 @@ function Formulario({ dados, aoVoltar }: { dados: ViagemCompleta; aoVoltar: () =
   async function aoEnviar(respostas: RespostasDaViagem) {
     if (banco.estado !== 'pronto') throw new Error(`banco ${banco.estado}`);
     const ctx = banco.banco.ctx;
+    const inicio = Date.now();
     const r = await salvarRespostas(ctx, viagem.id, respostas, nome, { medicao });
     if (!r.ok) return r.erros;
+    // Tempo de gravar e recalcular (NF-04, até 1 s), lido no registro do emulador.
+    if (config.ambiente === 'local') console.info(`[campinguim:lista] respostas salvas e lista recalculada em ${String(Date.now() - inicio)} ms`);
     guardarMudanca(viagem.id, r.mudanca);
     aoVoltar();
     return null;

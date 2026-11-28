@@ -102,4 +102,4 @@ Rodar o recálculo de novo com as mesmas respostas não muda nada (as gravaçõe
 | `e2e/jornadas/1.2/lista-gerada.yaml` | Viagem de referência → lista com as categorias; água `36 L em 8 galões de 5 L`, gás 2, cadeiras 4, lanterna 2, manta 4; tarefas da véspera; "Editar respostas" → calor → "5 entraram, 3 saíram"; lençol entra, manta sai; fechar e abrir mantém a lista |
 | `e2e/jornadas/1.2/lista-sem-internet.yaml` | O mesmo trecho com o modo avião ligado do começo ao fim |
 
-Capturas das jornadas, nos temas claro e escuro e na letra 100, 130 e 200 %: `docs/evidencias/1.2/`.
+Capturas das jornadas, nos temas claro e escuro e na letra 100, 130 e 200 %: `docs/evidencias/1.2/`. Tempos medidos no emulador (77 ms para gerar 69 itens, 46 ms para salvar e recalcular): `docs/evidencias/1.2/desempenho.md`; o app registra esses tempos só no ambiente local (`[campinguim:lista]`).

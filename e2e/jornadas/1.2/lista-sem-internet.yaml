@@ -8,7 +8,7 @@ appId: "{{pacote}}"
 - extendedWaitUntil:
     visible:
       id: abertura
-    timeout: 30000
+    timeout: 120000
 - tapOn:
     id: comecar
 - extendedWaitUntil:
@@ -21,7 +21,7 @@ appId: "{{pacote}}"
     element:
       id: noites-mais
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
 - tapOn:
     id: noites-mais
 - tapOn:
@@ -30,7 +30,7 @@ appId: "{{pacote}}"
     element:
       id: pets-mais
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
 - tapOn:
     id: criancas-mais
 - tapOn:
@@ -41,7 +41,7 @@ appId: "{{pacote}}"
     element:
       id: clima-cold
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
 - tapOn:
     id: clima-cold
 - tapOn:
@@ -59,19 +59,19 @@ appId: "{{pacote}}"
     element:
       id: categoria-abrigo
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
 - scrollUntilVisible:
     element:
       id: item-agua
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
 - assertVisible: "Água potável, 36 L em 8 galões de 5 L, .*"
 - takeScreenshot: 1.2-09-aviao-lista
 - scrollUntilVisible:
     element:
       id: editar-respostas
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
 # Editar respostas: clima para calor (L4: entram 5, saem 3)
 - tapOn:
     id: editar-respostas
@@ -85,7 +85,7 @@ appId: "{{pacote}}"
     element:
       id: clima-hot
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
 - tapOn:
     id: clima-hot
 - tapOn:

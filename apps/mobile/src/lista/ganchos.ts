@@ -6,6 +6,7 @@ import { useCallback, useState } from 'react';
 
 import type { ContextoDeAcesso } from '../dados/acesso/contexto';
 import type { Familia, Pessoa, Viagem } from '../dados/acesso/viagens';
+import { config } from '../config';
 import { useBanco } from '../dados/ProvedorDoBanco';
 import type { Medicao } from '../medicao';
 import { useMedicao } from '../medicao/ProvedorDaMedicao';
@@ -27,7 +28,10 @@ export type LeituraDaLista = { estado: 'carregando' } | { estado: 'pronto'; dado
 async function ler(ctx: ContextoDeAcesso, tripId: string, medicao: Medicao): Promise<DadosDaLista | null> {
   if (!(await lerViagemParaLista(ctx, tripId))) return null;
   // A medição nunca impede a gravação (B6); `list_generated` sai uma vez, quando a lista é gerada.
-  await garantirLista(ctx, tripId, { medicao });
+  const inicio = Date.now();
+  const g = await garantirLista(ctx, tripId, { medicao });
+  // Tempo de gerar e gravar (NF-04, até 1 s), lido no registro do emulador; só a contagem e o tempo.
+  if (g.gerada && config.ambiente === 'local') console.info(`[campinguim:lista] lista gerada: ${String(g.itens)} itens em ${String(Date.now() - inicio)} ms`);
   const lida = await lerViagemParaLista(ctx, tripId);
   if (!lida) return null;
   const [itens, tarefas] = await Promise.all([lerItens(ctx, tripId), tarefasDaVespera(ctx, tripId)]);
