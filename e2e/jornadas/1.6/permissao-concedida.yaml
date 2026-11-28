@@ -1,0 +1,198 @@
+# Feature 1.6, permissão concedida (RET-03; SPEC §10; decisão D2 do alarme exato).
+#   - viagem SEM data: nenhuma tela de permissão e nenhum pedido do sistema (RET-02, RET-03);
+#   - a primeira viagem COM data mostra a tela que explica o motivo ANTES do pedido do sistema;
+#   - "Permitir avisos" abre o pedido do Android; permitido, a tela pede o alarme exato (o emulador
+#     novo não o concede); "Seguir sem isso" leva à lista da viagem e não pede de novo;
+#   - nos Ajustes (botão no topo do Início): a chave "lembretes de viagem" e o aviso do alarme exato;
+#     desligar e ligar anuncia o estado;
+#   - a segunda viagem com data não mostra a explicação de novo.
+# O pedido do sistema é tocado pelo id do botão do Android (nenhum texto do sistema copiado).
+# Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml.
+appId: "{{pacote}}"
+---
+- setAirplaneMode: disabled
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 30000
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+# 1. Viagem sem data: direto na lista, sem pedido
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- assertNotVisible:
+    id: permissao-explicar
+- assertNotVisible:
+    id: com.android.permissioncontroller:id/permission_allow_button
+- takeScreenshot: 1.6-01-sem-data-sem-pedido
+- scrollUntilVisible:
+    element:
+      id: voltar
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: voltar
+- extendedWaitUntil:
+    visible:
+      id: inicio
+    timeout: 15000
+# 2. Viagem com data: a explicação vem antes do pedido do Android
+- tapOn:
+    id: nova-viagem-botao
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: data-de-ida
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: data-de-ida
+- inputText: "18/12/2030"
+- hideKeyboard
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: permissao-explicar
+    timeout: 15000
+- assertVisible: "{{textos.notificacoes.permissao.titulo}}"
+- assertVisible: "{{textos.notificacoes.permissao.quandoFaltam}}"
+- assertNotVisible:
+    id: com.android.permissioncontroller:id/permission_allow_button
+- takeScreenshot: 1.6-02-explicacao-antes-do-pedido
+- tapOn:
+    id: permissao-permitir
+- extendedWaitUntil:
+    visible:
+      id: com.android.permissioncontroller:id/permission_allow_button
+    timeout: 15000
+- takeScreenshot: 1.6-03-pedido-do-android
+- tapOn:
+    id: com.android.permissioncontroller:id/permission_allow_button
+# 3. Alarme exato (D2): "Seguir sem isso" vai para a lista
+- extendedWaitUntil:
+    visible:
+      id: permissao-alarme
+    timeout: 15000
+- assertVisible: "{{textos.notificacoes.permissao.alarmeTitulo}}"
+- takeScreenshot: 1.6-04-alarme-exato
+- tapOn:
+    id: permissao-alarme-sem
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- takeScreenshot: 1.6-05-lista-depois-da-permissao
+# 4. Ajustes: chave ligada, aviso do alarme exato; desligar e ligar
+- scrollUntilVisible:
+    element:
+      id: voltar
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: voltar
+- extendedWaitUntil:
+    visible:
+      id: inicio
+    timeout: 15000
+- tapOn:
+    id: inicio-ajustes
+- extendedWaitUntil:
+    visible:
+      id: ajustes
+    timeout: 15000
+- assertVisible:
+    id: ajustes-lembretes
+    checked: true
+- assertVisible:
+    id: ajustes-sem-alarme-exato
+- assertNotVisible:
+    id: ajustes-negada
+- takeScreenshot: 1.6-06-ajustes-ligados
+- tapOn:
+    id: ajustes-lembretes
+- extendedWaitUntil:
+    visible: "{{textos.ajustesDoApp.lembretesDesligados}}"
+    timeout: 10000
+- assertVisible:
+    id: ajustes-lembretes
+    checked: false
+- takeScreenshot: 1.6-07-ajustes-desligados
+- tapOn:
+    id: ajustes-lembretes
+- extendedWaitUntil:
+    visible: "{{textos.ajustesDoApp.lembretesLigados}}"
+    timeout: 10000
+- tapOn:
+    id: voltar
+- extendedWaitUntil:
+    visible:
+      id: inicio
+    timeout: 15000
+# 5. Segunda viagem com data: sem a explicação
+- tapOn:
+    id: nova-viagem-botao
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-backpack
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: data-de-ida
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: data-de-ida
+- inputText: "02/01/2031"
+- hideKeyboard
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- assertNotVisible:
+    id: permissao-explicar
+- takeScreenshot: 1.6-08-segunda-viagem-sem-explicacao

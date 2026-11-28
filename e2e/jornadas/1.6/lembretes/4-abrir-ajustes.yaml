@@ -1,0 +1,28 @@
+# 1.6, lembretes, parte 4 (pelo lembretes.mjs): deixa o app aberto em outra tela (Ajustes), para o
+# toque no aviso da véspera trocar de tela com o app já aberto (achados F0-2 e F0-4).
+appId: "{{pacote}}"
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: voltar
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: voltar
+- extendedWaitUntil:
+    visible:
+      id: inicio
+    timeout: 15000
+- tapOn:
+    id: inicio-ajustes
+- extendedWaitUntil:
+    visible:
+      id: ajustes
+    timeout: 15000
+- takeScreenshot: 1.6-26-app-aberto-nos-ajustes

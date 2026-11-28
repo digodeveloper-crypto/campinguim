@@ -50,6 +50,14 @@ appId: "{{pacote}}"
 - takeScreenshot: 1.1-08-com-data-e-destino
 - tapOn:
     id: gerar-lista
+# 1.6: a primeira viagem com data mostra antes a tela que explica os lembretes (RET-03); "Agora não"
+# segue para a viagem sem o pedido do sistema. As próximas viagens com data não mostram a tela.
+- extendedWaitUntil:
+    visible:
+      id: permissao-explicar
+    timeout: 15000
+- tapOn:
+    id: permissao-agora-nao
 - extendedWaitUntil:
     visible:
       id: viagem
