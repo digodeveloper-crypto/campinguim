@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Alternancia, BotaoMarca, CabecalhoEtapa, Folha, LinhaEstado, marcaDaEtapa, Mensagem, MensagemErro, Rota, Tela, Texto } from '../../../../src/componentes';
@@ -14,6 +14,7 @@ import { t, textos } from '../../../../src/textos';
 // da feature 1.3, que estende esta tela.
 // Um mascote nesta tela: o da parada atual na rota.
 export default function TelaDoItem() {
+  const router = useRouter();
   const { id, itemId } = useLocalSearchParams<{ id: string; itemId: string }>();
   const { leitura, marcacao, recarregar } = useItemDaViagem(id, itemId);
   const voltar = () => (router.canGoBack() ? router.back() : router.replace(`/viagem/${id ?? ''}`));
