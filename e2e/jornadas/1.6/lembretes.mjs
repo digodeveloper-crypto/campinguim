@@ -4,9 +4,10 @@
 // scripts/relogio-e-aviao.mjs):
 //   1. app limpo, alarme exato dado pelo appops; cria a viagem de referência com ida daqui a 4 dias:
 //      a explicação vem antes do pedido do Android; "Permitir" leva à lista;
-//   2. o app vai para o segundo plano: no sistema ficam 2 alarmes, 3 dias antes às 19h e véspera às
-//      18h (hora local do aparelho);
-//   3. muda a data de ida para daqui a 6 dias: os alarmes antigos somem, entram os da data nova;
+//   2. com a lista na tela e o app em primeiro plano (sem passar pelo segundo plano), já estão no
+//      sistema os 2 alarmes: 3 dias antes às 19h e véspera às 18h (hora local do aparelho);
+//   3. muda a data de ida para daqui a 6 dias: de volta à lista, ainda em primeiro plano, os alarmes
+//      antigos sumiram e entraram os da data nova;
 //   4. app fechado, modo avião, relógio adiantado para 3 dias antes, 18:59:30: chega "Faltam 3 dias:
 //      N itens para separar"; tocar abre a lista da viagem (app fechado);
 //   5. app aberto nos Ajustes, relógio na véspera, 17:59:30: chega a véspera; tocar troca para a lista;
@@ -80,18 +81,22 @@ export async function rodarLembretes(serialDado = EMULADORES.a.serial) {
     }
     passo(`roteiro ${nome}`, { s: Math.round(r.ms / 1000) });
   }
-  const conferirAlarmes = (esperados, rotulo) => {
-    const { instantes, dump } = alarmesDoApp(serial);
-    guardar(`alarmes-${rotulo}.txt`, dump);
+  const emPrimeiroPlano = () => /topResumedActivity=.*\s(\S+)\/\S+/.exec(String(adb(serial, ['shell', 'dumpsys', 'activity', 'activities']).stdout))?.[1] === PACOTE;
+  // Os alarmes com o app aberto na lista: a passada da tela leva um instante (espera até 15 s), e o
+  // app precisa seguir em primeiro plano o tempo todo (a passada do segundo plano não conta).
+  const conferirAlarmes = async (esperados, rotulo) => {
     const fmt = (ms) => new Date(ms).toISOString();
-    if (JSON.stringify(instantes) !== JSON.stringify(esperados)) {
-      throw new Error(`alarmes ${rotulo}: esperados ${esperados.map(fmt).join(', ')}; no sistema ${instantes.map(fmt).join(', ') || 'nenhum'}`);
+    let lidos = alarmesDoApp(serial);
+    for (let i = 0; i < 15 && JSON.stringify(lidos.instantes) !== JSON.stringify(esperados); i++) {
+      await dormir(1000);
+      lidos = alarmesDoApp(serial);
     }
-    passo(`alarmes ${rotulo}`, { quantos: instantes.length, instantes: instantes.map(fmt) });
-  };
-  const paraOSegundoPlano = async () => {
-    adb(serial, ['shell', 'input', 'keyevent', 'KEYCODE_HOME']);
-    await dormir(4000);
+    guardar(`alarmes-${rotulo}.txt`, lidos.dump);
+    if (!emPrimeiroPlano()) throw new Error(`alarmes ${rotulo}: o app saiu do primeiro plano`);
+    if (JSON.stringify(lidos.instantes) !== JSON.stringify(esperados)) {
+      throw new Error(`alarmes ${rotulo}: esperados ${esperados.map(fmt).join(', ')}; no sistema ${lidos.instantes.map(fmt).join(', ') || 'nenhum'}`);
+    }
+    passo(`alarmes ${rotulo}, app em primeiro plano`, { quantos: lidos.instantes.length, instantes: lidos.instantes.map(fmt) });
   };
 
   console.log(`[lembretes] em ${serial}; saída em ${path.relative(RAIZ, saida)}`);
@@ -105,17 +110,15 @@ export async function rodarLembretes(serialDado = EMULADORES.a.serial) {
     const ida = dataDoAparelho(serial, 4);
     await roteiro('1-criar-com-data', { DATA_DE_IDA: digitada(ida) });
 
-    // 2. No segundo plano, o app acerta os avisos (a lista já existe): 3 dias antes e véspera.
-    await paraOSegundoPlano();
-    conferirAlarmes([instanteLocal(serial, menosDias(ida, 3), 19), instanteLocal(serial, menosDias(ida, 1), 18)], 'data-inicial');
+    // 2. A lista nasceu na tela: os dois avisos já estão no sistema, sem o app sair do primeiro plano.
+    await conferirAlarmes([instanteLocal(serial, menosDias(ida, 3), 19), instanteLocal(serial, menosDias(ida, 1), 18)], 'data-inicial');
 
     // 3. Mudar a data reagenda tudo; nada da data antiga fica.
     const novaIda = dataDoAparelho(serial, 6);
     await roteiro('2-mudar-data', { NOVA_DATA: digitada(novaIda) });
-    await paraOSegundoPlano();
     const faltam = instanteLocal(serial, menosDias(novaIda, 3), 19);
     const vespera = instanteLocal(serial, menosDias(novaIda, 1), 18);
-    conferirAlarmes([faltam, vespera], 'data-mudada');
+    await conferirAlarmes([faltam, vespera], 'data-mudada');
 
     guardar('dumpsys-package.txt', String(adb(serial, ['shell', 'dumpsys', 'package', PACOTE]).stdout));
     guardar('appops.txt', String(adb(serial, ['shell', 'cmd', 'appops', 'get', '--uid', PACOTE, 'SCHEDULE_EXACT_ALARM']).stdout));

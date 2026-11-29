@@ -5,8 +5,10 @@ import { listarItens, marcarSeparacao } from '../dados/acesso/itens';
 import { alterarViagem, apagarViagem } from '../dados/acesso/viagens';
 import { novoBancoDeTeste } from '../dados/__testes__/bancoDeTeste';
 import { contarItensASeparar, garantirLista, lerItens } from '../lista/gravar';
+import { lerDadosDaLista } from '../lista/leitura';
 import { criarMarcacao } from '../lista/marcacao/ganchos';
 import { secoesDaLista, type SecaoDaLista } from '../lista/modelo';
+import { salvarRespostas } from '../lista/respostas';
 import { criarMedicaoDoApp } from '../medicao';
 import { textos } from '../textos';
 import { RESPOSTAS_PADRAO } from '../viagens/formulario';
@@ -345,9 +347,51 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
       aoCriarViagemComData: (id) => aoCriarViagemComData(id, { ctx, sistema: s.sistema }),
     });
     if (!r.ok) throw new Error('não gravou');
-    // A lista ainda não existe na criação: só a véspera (o de 3 dias entra na passada seguinte).
+    // A lista ainda não existe na criação: só a véspera (o de 3 dias entra quando a lista nasce).
     expect(s.ids()).toEqual([`${r.viagem.tripId}:eve_reminder`]);
     await expect(aoCriarViagemComData(r.viagem.tripId)).resolves.toBeUndefined();
+  });
+
+  it('a lista que nasce com o app aberto já sai com o aviso de 3 dias, sem esperar o segundo plano (RET-04)', async () => {
+    const { ctx } = await novoBancoDeTeste();
+    const s = imitacao();
+    const deps = { ctx, sistema: s.sistema };
+    const r = await gravarNovaViagem(ctx, { ...RESPOSTAS_PADRAO, tipo: 'tent_car', noites: 2, criancas: 2, dataDeIda: '18/12/2099' }, {
+      aoCriarViagemComData: (id) => aoCriarViagemComData(id, deps),
+    });
+    if (!r.ok) throw new Error('não gravou');
+    const tripId = r.viagem.tripId;
+    expect(s.ids()).toEqual([`${tripId}:eve_reminder`]);
+
+    // A tela da lista abre e gera a lista: é ela que pede a reavaliação (nenhuma passada da raiz).
+    const passadas: Promise<unknown>[] = [];
+    const medicao = await criarMedicaoDoApp(ctx);
+    const aoGerar = () => void passadas.push(reavaliarLembretes(deps, tripId));
+    const dados = await lerDadosDaLista(ctx, tripId, { medicao, aoGerar });
+    await Promise.all(passadas);
+    const total = await contarItensASeparar(ctx, tripId);
+    expect(dados?.secoes.flatMap((sec) => sec.itens).length).toBe(total);
+    expect(s.ids()).toEqual([`${tripId}:pack_reminder`, `${tripId}:eve_reminder`]);
+    expect(s.lista()[0]?.corpo).toBe(`Faltam 3 dias: ${String(total)} itens para separar`);
+
+    // Voltar à tela não gera de novo nem pede outra passada.
+    await lerDadosDaLista(ctx, tripId, { medicao, aoGerar });
+    expect(passadas.length).toBe(1);
+  });
+
+  it('editar respostas antes de a lista abrir: salvar gera a lista e o reagendamento da tela já põe o de 3 dias', async () => {
+    const { ctx } = await novoBancoDeTeste();
+    const s = imitacao();
+    const deps = { ctx, sistema: s.sistema };
+    const respostas = { ...RESPOSTAS_PADRAO, tipo: 'tent_car' as const, noites: 2, dataDeIda: '18/12/2099' };
+    const r = await gravarNovaViagem(ctx, respostas, { aoCriarViagemComData: (id) => aoCriarViagemComData(id, deps) });
+    if (!r.ok) throw new Error('não gravou');
+    const tripId = r.viagem.tripId;
+    // A ordem de `app/viagem/[id]/editar.tsx`: grava (e gera a lista) e só depois reagenda.
+    const salvo = await salvarRespostas(ctx, tripId, { ...respostas, criancas: 1 }, '');
+    expect(salvo.ok).toBe(true);
+    await reagendarLembretesDaViagem(deps, tripId);
+    expect(s.ids()).toEqual([`${tripId}:pack_reminder`, `${tripId}:eve_reminder`]);
   });
 
   it('falha do sistema de avisos não derruba quem chama', async () => {
