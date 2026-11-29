@@ -103,3 +103,7 @@ Rodar o recálculo de novo com as mesmas respostas não muda nada (as gravaçõe
 | `e2e/jornadas/1.2/lista-sem-internet.yaml` | O mesmo trecho com o modo avião ligado do começo ao fim |
 
 Capturas das jornadas, nos temas claro e escuro e na letra 100, 130 e 200 %: `docs/evidencias/1.2/`. Tempos medidos no emulador (77 ms para gerar 69 itens, 46 ms para salvar e recalcular): `docs/evidencias/1.2/desempenho.md`; o app registra esses tempos só no ambiente local (`[campinguim:lista]`).
+
+## 8. Item gerado que volta depois de a regra deixar de valer (1.3)
+
+Um item gerado que a pessoa removeu e restaurou continua sendo de origem `generated`. Se, enquanto ele estava removido, a pessoa mudou uma resposta e a regra do catálogo deixou de incluí-lo, ele reaparece na lista ao ser restaurado, sem motivo para estar ali, e **sai no próximo recálculo** (aparece em "N saíram"). É a regra do core: o recálculo só mexe em itens gerados e o que não entra mais sai. Para manter o item de vez, a pessoa o adiciona de novo pela tela "Adicionar item", que o grava como manual.

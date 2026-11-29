@@ -339,6 +339,35 @@ describe('Editar a lista (E1-04)', () => {
   });
 });
 
+describe('Item do catálogo adicionado à mão (E1-04; decisão P12)', () => {
+  // Sem frio, a manta não está na lista; a pessoa a acrescenta pela busca do catálogo.
+  const calor = { ...VIAGEM_DE_REFERENCIA, clima: 'hot' as const };
+  const lista = gerarLista(calor, catalogo);
+  const manta = { ref: 'manual-manta', nome: 'Manta', categoria: 'dormir', familiaId: FAM, qty: 4, catalogKey: 'manta' };
+
+  it('guarda a chave do catálogo no item manual; sem chave, ela continua nula', () => {
+    expect(porChave(lista, 'manta')).toBeUndefined();
+    const com = adicionarItemManual(lista, manta);
+    expect(com.at(-1)).toMatchObject({ catalogKey: 'manta', origem: 'manual', ref: 'manual-manta', qtyEditada: false, removido: false });
+    const sem = adicionarItemManual(lista, { ref: 'manual-rede', nome: 'rede de descanso', categoria: 'lazer_documentos', familiaId: FAM, qty: 1 });
+    expect(sem.at(-1)?.catalogKey).toBeNull();
+    expect(adicionarItemManual(lista, { ...manta, catalogKey: null }).at(-1)?.catalogKey).toBeNull();
+  });
+
+  it('o recálculo reconhece a chave ocupada: o gerado igual não entra em duplicado, e o manual fica como está', () => {
+    const com = adicionarItemManual(lista, manta);
+    // Voltando ao frio, o motor gera a manta, mas a que a pessoa escolheu ocupa o lugar.
+    const r = recalcularLista(com, { ...VIAGEM_DE_REFERENCIA, clima: 'cold' }, catalogo);
+    expect(r.entraram.map((i) => i.catalogKey)).not.toContain('manta');
+    expect(r.lista.filter((i) => i.catalogKey === 'manta')).toEqual([com.at(-1)]);
+    expect(r.sairam).not.toContainEqual(expect.objectContaining({ ref: 'manual-manta' }));
+  });
+
+  it('recusa chave vazia', () => {
+    expect(() => adicionarItemManual(lista, { ...manta, catalogKey: '  ' })).toThrow(/chave/);
+  });
+});
+
 describe('Entrada da viagem', () => {
   it('recusa entrada inválida', () => {
     expect(() => gerarLista({ ...VIAGEM_DE_REFERENCIA, noites: -1 }, catalogo)).toThrow(ErroDeEntrada);

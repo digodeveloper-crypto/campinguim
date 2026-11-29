@@ -293,18 +293,28 @@ export interface NovoItemManual {
   readonly qty: number;
   readonly unidade?: string | null;
   readonly nota?: string | null;
+  /**
+   * Chave do catálogo, quando o item foi escolhido na busca do catálogo (decisão P12): o recálculo
+   * reconhece a chave ocupada e o aprendizado a acha. Sem ela (texto livre), o item é só da pessoa.
+   */
+  readonly catalogKey?: string | null;
 }
 
-/** Adiciona um item à mão (E1-04). Item manual nunca é apagado nem alterado por recálculo (L6). */
+/**
+ * Adiciona um item à mão (E1-04). Item manual nunca é apagado nem alterado por recálculo (L6).
+ * Escolhido no catálogo, guarda a chave (`catalogKey`); para o gerado igual não entrar em duplicado,
+ * a `familiaId` é a do alvo do item (nula nos itens de escopo grupo), como na referência do gerado.
+ */
 export function adicionarItemManual(lista: readonly ItemDaLista[], novo: NovoItemManual): ItemDaLista[] {
   if (lista.some((i) => i.ref === novo.ref)) throw new ErroDeLista(`referência repetida: ${novo.ref}`);
   if (novo.nome.trim() === '') throw new ErroDeLista('o nome não pode ficar vazio');
   if (!Number.isSafeInteger(novo.qty) || novo.qty < 0) throw new ErroDeLista('a quantidade precisa ser um número inteiro, zero ou mais');
+  if (novo.catalogKey !== undefined && novo.catalogKey !== null && novo.catalogKey.trim() === '') throw new ErroDeLista('a chave do catálogo não pode ficar vazia');
   return [
     ...lista,
     {
       ref: novo.ref,
-      catalogKey: null,
+      catalogKey: novo.catalogKey ?? null,
       nome: novo.nome,
       categoria: novo.categoria,
       familiaId: novo.familiaId,

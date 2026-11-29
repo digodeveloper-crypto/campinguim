@@ -178,15 +178,10 @@ Chaves cujo texto ainda não existe na SPEC, no protótipo nem no PRD. O valor n
 
 ### Pendentes do app
 
-Arquivo `apps/mobile/src/textos/pt-BR.json`. Total: 48 chaves. (`lista.vazia` foi escrita pela feature 1.2.)
+Arquivo `apps/mobile/src/textos/pt-BR.json`. Total: 43 chaves. (`lista.vazia` foi escrita pela feature 1.2; `item.motivoGerado` e as chaves de `adicionarItem` foram escritas pela feature 1.3.)
 
 | Chave | O que falta |
 | --- | --- |
-| `item.motivoGerado` | Frase que mostra o motivo de um item gerado estar na lista (E1-04), com o dado que o gerou |
-| `adicionarItem.titulo` | Título da tela de adicionar item (busca no catálogo e texto livre) |
-| `adicionarItem.busca` | Texto do campo de busca no catálogo |
-| `adicionarItem.textoLivre` | Ação de criar um item com o texto digitado |
-| `adicionarItem.sugestoes` | Título das sugestões de itens do catálogo que não estão na lista |
 | `novaViagem.repetirAUltima` | Ação de repetir a última viagem (E1-12) |
 | `novaViagem.modelosSalvos` | Título dos modelos salvos (E1-12) |
 | `novaViagem.oQueMudou` | Frase do que mudou por aprendizado da viagem anterior (E1-12) |

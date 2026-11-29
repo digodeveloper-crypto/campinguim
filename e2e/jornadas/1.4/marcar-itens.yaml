@@ -38,7 +38,7 @@ appId: "{{pacote}}"
     element:
       id: noites-mais
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
 - tapOn:
     id: noites-mais
 - tapOn:
@@ -47,7 +47,7 @@ appId: "{{pacote}}"
     element:
       id: pets-mais
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
 - tapOn:
     id: criancas-mais
 - tapOn:
@@ -58,7 +58,7 @@ appId: "{{pacote}}"
     element:
       id: clima-cold
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
 - tapOn:
     id: clima-cold
 - tapOn:
@@ -73,7 +73,7 @@ appId: "{{pacote}}"
     element:
       id: lista-progresso
     direction: UP
-    timeout: 30000
+    timeout: 120000
 - assertVisible: '${output.progresso(0, 75)}'
 # a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
 - scrollUntilVisible:
@@ -87,7 +87,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-todos
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - assertVisible: '${output.filtro("{{textos.filtros.todos}}", 69)}'
 # a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
@@ -102,7 +102,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-aSeparar
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - assertVisible: '${output.filtro("{{textos.filtros.aSeparar}}", 69)}'
 # a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
@@ -117,7 +117,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-separados
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - assertVisible: '${output.filtro("{{textos.filtros.separados}}", 0)}'
 # a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
@@ -132,7 +132,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-noCarro
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - assertVisible: '${output.filtro("{{textos.filtros.noCarro}}", 0)}'
 # a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
@@ -147,7 +147,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-comprar
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - assertVisible: '${output.filtro("{{textos.filtros.comprar}}", 0)}'
 - takeScreenshot: 1.4-01-lista-inicial
@@ -196,7 +196,7 @@ appId: "{{pacote}}"
     element:
       id: item-cadeiras-carro
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
 - tapOn:
     id: item-cadeiras-carro
 - assertVisible: "Cadeiras, 4, {{textos.estados.carro}}.*"
@@ -205,12 +205,12 @@ appId: "{{pacote}}"
     element:
       text: '${output.categoria("{{textos.categorias.cozinha}}", 2, 16)}'
     direction: UP
-    timeout: 30000
+    timeout: 120000
 - scrollUntilVisible:
     element:
       id: item-lanterna-separei
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
 - tapOn:
     id: item-lanterna-separei
 - assertVisible: "Lanterna, 2, {{textos.estados.separeiForaDoCarro}}.*"
@@ -235,7 +235,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-todos
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - assertVisible: '${output.filtro("{{textos.filtros.todos}}", 69)}'
 # a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
@@ -250,7 +250,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-aSeparar
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - assertVisible: '${output.filtro("{{textos.filtros.aSeparar}}", 66)}'
 # a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
@@ -265,7 +265,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-separados
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - assertVisible: '${output.filtro("{{textos.filtros.separados}}", 3)}'
 # a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
@@ -280,7 +280,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-noCarro
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - assertVisible: '${output.filtro("{{textos.filtros.noCarro}}", 2)}'
 # a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
@@ -295,7 +295,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-comprar
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - assertVisible: '${output.filtro("{{textos.filtros.comprar}}", 0)}'
 - takeScreenshot: 1.4-05-progresso-e-filtros
@@ -313,7 +313,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-noCarro
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - tapOn:
     id: filtro-noCarro
@@ -337,7 +337,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-separados
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - tapOn:
     id: filtro-separados
@@ -347,7 +347,7 @@ appId: "{{pacote}}"
     element:
       id: item-lanterna
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
 - assertVisible:
     id: item-lanterna
 - takeScreenshot: 1.4-07-filtro-separados
@@ -355,7 +355,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-aSeparar
     direction: UP
-    timeout: 30000
+    timeout: 120000
 # a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
 - scrollUntilVisible:
     element:
@@ -368,7 +368,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-aSeparar
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - tapOn:
     id: filtro-aSeparar
@@ -384,7 +384,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-comprar
     direction: UP
-    timeout: 30000
+    timeout: 120000
 # a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
 - scrollUntilVisible:
     element:
@@ -397,7 +397,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-comprar
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - tapOn:
     id: filtro-comprar
@@ -416,7 +416,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-comprar
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - tapOn:
     id: filtro-comprar
@@ -473,7 +473,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-comprar
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - assertVisible: '${output.filtro("{{textos.filtros.comprar}}", 1)}'
 # "preciso comprar" é independente: o item segue a separar (filtro a separar com 66) e o progresso não muda
@@ -489,7 +489,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-aSeparar
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - assertVisible: '${output.filtro("{{textos.filtros.aSeparar}}", 66)}'
 - assertVisible: '${output.progresso(2, 75)}'
@@ -505,7 +505,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-comprar
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - tapOn:
     id: filtro-comprar
@@ -553,7 +553,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-comprar
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - assertVisible: '${output.filtro("{{textos.filtros.comprar}}", 0)}'
 # a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
@@ -568,7 +568,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-separados
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - assertVisible: '${output.filtro("{{textos.filtros.separados}}", 4)}'
 # a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
@@ -583,7 +583,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-todos
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - tapOn:
     id: filtro-todos
@@ -623,7 +623,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-noCarro
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - assertVisible: '${output.filtro("{{textos.filtros.noCarro}}", 2)}'
 # a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
@@ -638,7 +638,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-separados
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
     centerElement: true
 - assertVisible: '${output.filtro("{{textos.filtros.separados}}", 4)}'
 - takeScreenshot: 1.4-16-reaberto

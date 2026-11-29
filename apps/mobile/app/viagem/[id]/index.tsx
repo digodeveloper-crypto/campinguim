@@ -2,8 +2,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Fragment, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Botao, CabecalhoEtapa, Categoria, Divisoria, FaixaTarefa, Folha, marcaDaEtapa, MensagemErro, Rodape, Rota, Tela, Texto, Vazio } from '../../../src/componentes';
+import { CabecalhoEtapa, Categoria, Divisoria, FaixaTarefa, Folha, marcaDaEtapa, Mensagem, MensagemErro, Rodape, Rota, Tela, Texto, Vazio } from '../../../src/componentes';
+import { AcoesDoRodape } from '../../../src/lista/AcoesDoRodape';
 import { BarraDaLista, MudancaDaResposta } from '../../../src/lista/BarraDaLista';
+import { useAvisoDaEdicao } from '../../../src/lista/edicao/ganchos';
+import { SecaoRemovidos } from '../../../src/lista/edicao/SecaoRemovidos';
 import { useListaDaViagem } from '../../../src/lista/ganchos';
 import { LinhaDoItem } from '../../../src/lista/LinhaDoItem';
 import { contarPorFiltro, secoesNoFiltro, type Filtro } from '../../../src/lista/marcacao/filtros';
@@ -16,18 +19,21 @@ import { subtituloDaViagem } from '../../../src/viagens/descricao';
 // Na primeira abertura a lista é gerada das respostas e gravada no aparelho, sem pedir conta (E1-01);
 // a viagem passa a `packing` (P6). Mudar uma resposta ("Editar respostas", no rodapé) recalcula e o
 // rodapé anuncia "N entraram, M saíram".
-// Pontos de extensão (cartão 1.2, item 10): a linha do item (`LinhaDoItem`: marcação da 1.4, abrir
-// item da 1.3) e a barra do alto (`BarraDaLista`: progresso e filtros da 1.4); o "Vou sair" da 1.5
-// entra no rodapé. Sem alertas do camping na etapa 1 (a tela 3 do protótipo é da 3.3).
+// Pontos de extensão (cartão 1.2, item 10): a linha do item (`LinhaDoItem`: marcação da 1.4; tocar no
+// nome abre a tela do item, 1.3) e a barra do alto (`BarraDaLista`: progresso e filtros da 1.4); o
+// "Vou sair" da 1.5 entra no rodapé. Sem alertas do camping na etapa 1 (a tela 3 do protótipo é da 3.3).
 // As tarefas de véspera (P10) vêm depois das categorias: são seis, e no alto empurravam a lista
 // inteira para fora da primeira tela.
+// Editar a lista (1.3): "Adicionar item" no rodapé, o item que abre a própria tela e, no fim, a seção
+// "Removidos" com "Restaurar".
 // "Voltar" leva ao Início (também quando o app abriu direto nesta viagem; decisão P1).
 // Um mascote nesta tela: o da parada atual na rota.
 export default function TelaDaLista() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { leitura, mudanca, recarregar, marcar, marcacao } = useListaDaViagem(id);
+  const { leitura, mudanca, recarregar, reler, marcar, marcacao } = useListaDaViagem(id);
   const [filtro, setFiltro] = useState<Filtro>('todos');
+  const [avisoDaEdicao] = useAvisoDaEdicao(id);
   const voltar = () => (router.canGoBack() ? router.back() : router.replace('/inicio'));
 
   if (leitura.estado === 'carregando') {
@@ -56,7 +62,7 @@ export default function TelaDaLista() {
   }
 
   const dados = leitura.dados;
-  const { viagem, secoes, tarefas } = dados;
+  const { viagem, secoes, removidos, tarefas } = dados;
   const itens = itensDasSecoes(secoes);
   const secoesVisiveis = secoesNoFiltro(secoes, filtro);
   return (
@@ -64,8 +70,15 @@ export default function TelaDaLista() {
       testID="viagem"
       rodape={
         <Rodape
-          acoes={<Botao tipo="secundario" texto={textos.acoes.editarRespostas} aoTocar={() => router.push(`/viagem/${viagem.id}/editar`)} testID="editar-respostas" />}
-          discreto={<MudancaDaResposta mudanca={mudanca} />}
+          acoes={
+            <AcoesDoRodape aoAdicionar={() => router.push(`/viagem/${viagem.id}/adicionar`)} aoEditarRespostas={() => router.push(`/viagem/${viagem.id}/editar`)} />
+          }
+          discreto={
+            <>
+              <MudancaDaResposta mudanca={mudanca} />
+              <Mensagem texto={avisoDaEdicao} testID="lista-aviso" />
+            </>
+          }
         />
       }
     >
@@ -105,6 +118,8 @@ export default function TelaDaLista() {
           </View>
         </View>
       ) : null}
+
+      <SecaoRemovidos tripId={viagem.id} itens={removidos} aoRestaurar={reler} />
     </Tela>
   );
 }

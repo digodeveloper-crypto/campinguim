@@ -4,6 +4,7 @@
 import type { ContextoDeAcesso } from '../dados/acesso/contexto';
 import type { Familia, Pessoa, Viagem } from '../dados/acesso/viagens';
 import type { Medicao } from '../medicao';
+import type { ItemGravado } from './conversao';
 import { lerViagemParaLista } from './entrada';
 import { garantirLista, lerItens } from './gravar';
 import { secoesDaLista, type SecaoDaLista } from './modelo';
@@ -14,6 +15,8 @@ export type DadosDaLista = {
   familia: Familia | null;
   pessoas: Pessoa[];
   secoes: SecaoDaLista[];
+  /** Itens que a pessoa removeu (a seção "Removidos" da 1.3 os restaura). */
+  removidos: ItemGravado[];
   tarefas: TarefaDaLista[];
 };
 
@@ -41,5 +44,5 @@ export async function lerDadosDaLista(ctx: ContextoDeAcesso, tripId: string, { m
   const lida = await lerViagemParaLista(ctx, tripId);
   if (!lida) return null;
   const [itens, tarefas] = await Promise.all([lerItens(ctx, tripId), tarefasDaVespera(ctx, tripId)]);
-  return { viagem: lida.viagem, familia: lida.familias[0] ?? null, pessoas: lida.pessoas, secoes: secoesDaLista(itens), tarefas };
+  return { viagem: lida.viagem, familia: lida.familias[0] ?? null, pessoas: lida.pessoas, secoes: secoesDaLista(itens), removidos: itens.filter((i) => i.removido), tarefas };
 }
