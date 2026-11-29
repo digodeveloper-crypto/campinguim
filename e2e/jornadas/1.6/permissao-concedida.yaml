@@ -1,5 +1,6 @@
 # Feature 1.6, permissão concedida (RET-03; SPEC §10; decisão D2 do alarme exato).
-#   - viagem SEM data: nenhuma tela de permissão e nenhum pedido do sistema (RET-02, RET-03);
+#   - viagem SEM data: nenhuma tela de permissão e nenhum pedido do sistema (RET-02, RET-03); nos
+#     Ajustes, só o texto neutro, sem "Permitir avisos" (P28);
 #   - a primeira viagem COM data mostra a tela que explica o motivo ANTES do pedido do sistema;
 #   - "Permitir avisos" abre o pedido do Android; permitido, a tela pede o alarme exato (o emulador
 #     novo não o concede); "Seguir sem isso" leva à lista da viagem e não pede de novo;
@@ -53,6 +54,27 @@ appId: "{{pacote}}"
       id: voltar
     direction: UP
     timeout: 30000
+- tapOn:
+    id: voltar
+- extendedWaitUntil:
+    visible:
+      id: inicio
+    timeout: 15000
+# 1b. Ajustes sem viagem com data: o texto neutro, sem "Permitir avisos" (P28, RET-03)
+- tapOn:
+    id: inicio-ajustes
+- extendedWaitUntil:
+    visible:
+      id: ajustes
+    timeout: 15000
+- assertVisible:
+    id: ajustes-quando-houver-data
+- assertVisible: "{{textos.ajustesDoApp.avisosQuandoHouverData}}"
+- assertNotVisible:
+    id: ajustes-permitir
+- assertNotVisible:
+    id: com.android.permissioncontroller:id/permission_allow_button
+- takeScreenshot: 1.6-01b-ajustes-sem-viagem-com-data
 - tapOn:
     id: voltar
 - extendedWaitUntil:

@@ -1,0 +1,65 @@
+# 1.6, capturas (pelo e2e/jornadas/1.6/capturas.mjs, nunca sozinha): os Ajustes com só uma viagem
+# SEM data, na condição ${CONDICAO}: o texto neutro no lugar de "Permitir avisos" (P28, RET-03).
+appId: "{{pacote}}"
+---
+- launchApp:
+    clearState: true
+    # Sem isto o Maestro concede todas as permissões ao abrir o app (padrão dele): o aviso começa
+    # como num aparelho novo, ainda não pedido.
+    permissions:
+      notifications: unset
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 30000
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: gerar-lista
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: voltar
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: voltar
+- extendedWaitUntil:
+    visible:
+      id: inicio
+    timeout: 15000
+- tapOn:
+    id: inicio-ajustes
+- extendedWaitUntil:
+    visible:
+      id: ajustes
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: ajustes-quando-houver-data
+    direction: DOWN
+    timeout: 20000
+- assertNotVisible:
+    id: ajustes-permitir
+- takeScreenshot: ${CONDICAO}-7-ajustes-sem-viagem-com-data

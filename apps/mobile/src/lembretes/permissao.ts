@@ -8,6 +8,7 @@
 // O estado do app fica em `estado_local` (nunca sincroniza).
 import type { ContextoDeAcesso } from '../dados/acesso/contexto';
 import { gravarEstado, lerEstado } from '../dados/acesso/local';
+import { listarViagens } from '../dados/acesso/viagens';
 import type { PermissaoDeAviso, SistemaDeAvisos } from './sistema';
 
 /** A tela de explicação já foi mostrada (o resultado não importa: ela não volta). */
@@ -83,4 +84,24 @@ export async function responderAlarmeExato(deps: DependenciasDaPermissao, abrir:
 /** Fim da tela (qualquer caminho, inclusive "agora não"): ela não aparece de novo. */
 export async function concluirExplicacao(ctx: ContextoDeAcesso): Promise<void> {
   await gravarEstado(ctx, CHAVE_PERMISSAO_EXPLICADA, ctx.agora());
+}
+
+/** O que os Ajustes mostram sobre a permissão do aviso, além da chave "lembretes de viagem". */
+export type BlocoDaPermissaoNosAjustes = 'nenhum' | 'negada' | 'nao-pedida' | 'quando-houver-data' | 'sem-alarme-exato';
+
+/**
+ * Nos Ajustes (decisão P28 do piloto, RET-03 "nenhum pedido de permissão antes de a pessoa ter uma
+ * viagem com data"): o botão "Permitir avisos" só aparece com uma viagem com data; antes disso, só o
+ * texto neutro. Lembretes desligados: nada sobre a permissão.
+ */
+export function blocoDaPermissaoNosAjustes(e: { ligados: boolean; permissao: PermissaoDeAviso; alarmeExato: boolean; temViagemComData: boolean }): BlocoDaPermissaoNosAjustes {
+  if (!e.ligados) return 'nenhum';
+  if (e.permissao === 'negada') return 'negada';
+  if (e.permissao === 'nao-pedida') return e.temViagemComData ? 'nao-pedida' : 'quando-houver-data';
+  return e.alarmeExato ? 'nenhum' : 'sem-alarme-exato';
+}
+
+/** Existe viagem com data no aparelho (não apagada)? */
+export async function temViagemComData(ctx: ContextoDeAcesso): Promise<boolean> {
+  return (await listarViagens(ctx)).some((v) => v.start_date !== null && v.start_date !== '');
 }

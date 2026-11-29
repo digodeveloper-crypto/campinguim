@@ -1,8 +1,8 @@
 // 1.6: capturas das telas da feature (explicação, alarme exato, negada, Início com "Ajustes" e
-// Ajustes) em tema claro e escuro e com a letra do sistema em 100, 130 e 200 % (regras comuns dos
-// cartões: "letra 100, 130 e 200 % sem corte"). O Maestro não muda tema nem letra: este executor muda
-// pelo adb (sempre por scripts/android.mjs) e roda os roteiros de `capturas/`. No fim, sempre, tema
-// claro e letra 1.0.
+// Ajustes, também sem viagem com data) em tema claro e escuro e com a letra do sistema em 100, 130 e
+// 200 % (regras comuns dos cartões: "letra 100, 130 e 200 % sem corte"). O Maestro não muda tema nem
+// letra: este executor muda pelo adb (sempre por scripts/android.mjs) e roda os roteiros de
+// `capturas/`. No fim, sempre, tema claro e letra 1.0.
 //
 // Uso: node e2e/jornadas/1.6/capturas.mjs [--serial emulator-5554]
 // Saída: test-results/jornadas/<data-hora>/1.6-capturas/<condição>/ (fora do git).
@@ -45,7 +45,7 @@ export async function rodarCapturas(serialDado = EMULADORES.a.serial) {
       adb(serial, ['shell', 'cmd', 'uimode', 'night', c.noite]);
       adb(serial, ['shell', 'settings', 'put', 'system', 'font_scale', c.letra]);
       await dormir(3000);
-      for (const roteiro of ['telas-concedida', 'telas-negada']) {
+      for (const roteiro of ['telas-concedida', 'telas-negada', 'telas-sem-data']) {
         permissoesDeAparelhoNovo(serial);
         const r = await rodarRoteiro(serial, path.join(AQUI, `${roteiro}.yaml`), { saida: path.join(saida, c.nome, roteiro), variaveis: { CONDICAO: `1.6-${c.nome}` } });
         console.log(`  ${r.ok ? 'passou' : 'FALHOU'}  ${c.nome}/${roteiro}  (${(r.ms / 1000).toFixed(1)} s)`);

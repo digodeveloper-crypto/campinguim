@@ -382,6 +382,7 @@
     "lembretesLigados": "Lembretes de viagem ligados.",
     "lembretesDesligados": "Lembretes de viagem desligados.",
     "avisosNaoPedidos": "O app ainda não pode mandar avisos neste celular.",
+    "avisosQuandoHouverData": "O app pede para mandar avisos quando você criar uma viagem com data.",
     "permitirAvisos": "Permitir avisos",
     "semAlarmeExato": "Sem o ajuste de alarmes e lembretes do Android, o aviso pode chegar até 1 hora depois.",
     "abrirAlarmeExato": "Abrir o ajuste do Android",

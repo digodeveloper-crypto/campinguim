@@ -27,6 +27,7 @@ import {
   semFalhar,
 } from './motor';
 import {
+  blocoDaPermissaoNosAjustes,
   CHAVE_ALARME_RECUSADO,
   CHAVE_PERMISSAO_EXPLICADA,
   concluirExplicacao,
@@ -37,6 +38,7 @@ import {
   permitirAvisos,
   precisaExplicarPermissao,
   responderAlarmeExato,
+  temViagemComData,
 } from './permissao';
 import { dadosDoAviso, idDoLembrete, instanteAntesDe, lerDadosDoAviso, planejarLembretes, viagemDoId, type LembretePlanejado } from './regras';
 import { permissaoPelaResposta, type AvisoAgendado, type PermissaoDeAviso, type SistemaDeAvisos } from './sistema';
@@ -572,5 +574,26 @@ describe('permissão: explicação antes do pedido (RET-03), negada e alarme exa
     const { ctx: ctx2 } = await viagemComLista();
     await pedirPermissaoDoAviso({ ctx: ctx2, sistema });
     expect(await lerPermissaoDoAviso({ ctx: ctx2, sistema })).toBe('negada');
+  });
+  it('Ajustes sem viagem com data: nada de "Permitir avisos", só o texto neutro (P28, RET-03)', async () => {
+    const base = { ligados: true, alarmeExato: true };
+    const bloco = (permissao: PermissaoDeAviso, comData: boolean, extra: Partial<typeof base> = {}) =>
+      blocoDaPermissaoNosAjustes({ ...base, ...extra, permissao, temViagemComData: comData });
+    expect(bloco('nao-pedida', false)).toBe('quando-houver-data');
+    expect(bloco('nao-pedida', true)).toBe('nao-pedida');
+    expect(bloco('negada', false)).toBe('negada');
+    expect(bloco('negada', true)).toBe('negada');
+    expect(bloco('concedida', false)).toBe('nenhum');
+    expect(bloco('concedida', true, { alarmeExato: false })).toBe('sem-alarme-exato');
+    expect(bloco('nao-pedida', true, { ligados: false })).toBe('nenhum');
+    expect(textos.ajustesDoApp.avisosQuandoHouverData).toBe('O app pede para mandar avisos quando você criar uma viagem com data.');
+
+    // Viagem sem data não conta; com data conta; apagada deixa de contar.
+    const semData = await viagemComLista(null);
+    expect(await temViagemComData(semData.ctx)).toBe(false);
+    const comData = await viagemComLista();
+    expect(await temViagemComData(comData.ctx)).toBe(true);
+    await apagarViagem(comData.ctx, comData.tripId);
+    expect(await temViagemComData(comData.ctx)).toBe(false);
   });
 });

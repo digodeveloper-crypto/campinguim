@@ -6,16 +6,16 @@ import { Botao, CabecalhoEtapa, CaixaMarcar, Folha, Mensagem, MensagemErro, Tela
 import { useBanco } from '../../src/dados/ProvedorDoBanco';
 import { sistemaDoAparelho } from '../../src/lembretes/avisosDoSistema';
 import { lembretesLigados, ligarLembretes, semFalhar } from '../../src/lembretes/motor';
-import { lerPermissaoDoAviso, pedirPermissaoDoAviso } from '../../src/lembretes/permissao';
+import { blocoDaPermissaoNosAjustes, lerPermissaoDoAviso, pedirPermissaoDoAviso, temViagemComData } from '../../src/lembretes/permissao';
 import type { PermissaoDeAviso } from '../../src/lembretes/sistema';
 import { textos } from '../../src/textos';
 
 const t = textos.ajustesDoApp;
 
-type Estado = { ligados: boolean; permissao: PermissaoDeAviso; alarmeExato: boolean };
+type Estado = { ligados: boolean; permissao: PermissaoDeAviso; alarmeExato: boolean; temViagemComData: boolean };
 
 // Ajustes mínima (feature 1.6; SPEC §7 "Mapa do app" e §10; PRD E1-08 "pode ser desligada", NF-06,
-// RET-08; decisões P1 e P3). Sem protótipo: composta com as peças da B2, sem mascote. Na 0.1.0, só a
+// RET-08; decisões P1, P3 e P28: sem viagem com data, nada de "Permitir avisos", RET-03). Sem protótipo: composta com as peças da B2, sem mascote. Na 0.1.0, só a
 // chave "lembretes de viagem" e o estado dos avisos no aparelho. Os avisos de grupo e de reativação
 // (RET-08) entram com as features deles; conta, privacidade e sobre, nas etapas 2 e 3.
 export default function Ajustes() {
@@ -28,12 +28,13 @@ export default function Ajustes() {
 
   const ler = useCallback(async () => {
     if (!ctx) return;
-    const [ligados, permissao, alarmeExato] = await Promise.all([
+    const [ligados, permissao, alarmeExato, comData] = await Promise.all([
       lembretesLigados(ctx),
       semFalhar(() => lerPermissaoDoAviso({ ctx, sistema: sistemaDoAparelho })),
       semFalhar(() => sistemaDoAparelho.lerAlarmeExato()),
+      temViagemComData(ctx),
     ]);
-    setEstado({ ligados, permissao: permissao ?? 'concedida', alarmeExato: alarmeExato ?? true });
+    setEstado({ ligados, permissao: permissao ?? 'concedida', alarmeExato: alarmeExato ?? true, temViagemComData: comData });
   }, [ctx]);
 
   // Lê de novo ao voltar das configurações do sistema.
@@ -63,6 +64,7 @@ export default function Ajustes() {
     await ler();
   }
 
+  const bloco = estado ? blocoDaPermissaoNosAjustes(estado) : 'nenhum';
   const voltar = () => (roteador.canGoBack() ? roteador.back() : roteador.replace('/inicio'));
 
   return (
@@ -84,7 +86,7 @@ export default function Ajustes() {
             <Texto cor="textoSuave">{t.lembretesDetalhe}</Texto>
           </Folha>
           <Mensagem texto={anuncio} testID="ajustes-anuncio" />
-          {estado.ligados && estado.permissao === 'negada' ? (
+          {bloco === 'negada' ? (
             <MensagemErro
               mensagem={textos.notificacoes.permissao.negada}
               acao={textos.notificacoes.permissao.abrirConfiguracoes}
@@ -92,13 +94,18 @@ export default function Ajustes() {
               testID="ajustes-negada"
             />
           ) : null}
-          {estado.ligados && estado.permissao === 'nao-pedida' ? (
+          {bloco === 'nao-pedida' ? (
             <Folha style={estilos.folha} testID="ajustes-nao-pedida">
               <Texto>{t.avisosNaoPedidos}</Texto>
               <Botao tipo="secundario" texto={t.permitirAvisos} aoTocar={() => void permitir()} testID="ajustes-permitir" />
             </Folha>
           ) : null}
-          {estado.ligados && estado.permissao === 'concedida' && !estado.alarmeExato ? (
+          {bloco === 'quando-houver-data' ? (
+            <Folha style={estilos.folha} testID="ajustes-quando-houver-data">
+              <Texto>{t.avisosQuandoHouverData}</Texto>
+            </Folha>
+          ) : null}
+          {bloco === 'sem-alarme-exato' ? (
             <Folha style={estilos.folha} testID="ajustes-sem-alarme-exato">
               <Texto>{t.semAlarmeExato}</Texto>
               <Botao tipo="secundario" texto={t.abrirAlarmeExato} aoTocar={() => void alarmeExato()} testID="ajustes-alarme-exato" />
