@@ -69,6 +69,8 @@ export async function rodarLembretes(serialDado = EMULADORES.a.serial) {
     console.log(`  ok  ${nome}${Object.keys(dados).length ? ` ${JSON.stringify(dados)}` : ''}`);
   };
   const guardar = (arquivo, texto) => fs.writeFileSync(path.join(saida, arquivo), texto, 'utf8');
+  // O bloco do aviso sem os bytes do pedido do expo (um por linha): fica o que importa para ler.
+  const semBytes = (bloco) => bloco.split('\n').filter((l) => !/^\s+\[\d+\] -?\d+\s*$/.test(l)).join('\n');
   const foto = (nome) => fs.writeFileSync(path.join(saida, `${nome}.png`), capturarTela(serial));
   async function roteiro(nome, variaveis = {}) {
     const r = await rodarRoteiro(serial, path.join(AQUI, `${nome}.yaml`), { saida: path.join(saida, nome), variaveis });
@@ -125,7 +127,7 @@ export async function rodarLembretes(serialDado = EMULADORES.a.serial) {
     if (!modoAviaoLigado(serial)) throw new Error('o modo avião não ligou');
     definirRelogio(serial, faltam - 30_000);
     const blocoFaltam = await esperarAviso(serial, PREFIXO_FALTAM);
-    guardar('aviso-faltam.txt', blocoFaltam);
+    guardar('aviso-faltam.txt', semBytes(blocoFaltam));
     passo('chegou "Faltam 3 dias" em modo avião', { modoAviao: modoAviaoLigado(serial) });
     abrirBarraDeAvisos(serial);
     await dormir(2500);
@@ -136,7 +138,7 @@ export async function rodarLembretes(serialDado = EMULADORES.a.serial) {
     await roteiro('4-abrir-ajustes');
     definirRelogio(serial, vespera - 30_000);
     const blocoVespera = await esperarAviso(serial, VESPERA.slice(0, 30));
-    guardar('aviso-vespera.txt', blocoVespera);
+    guardar('aviso-vespera.txt', semBytes(blocoVespera));
     passo('chegou a véspera em modo avião', { modoAviao: modoAviaoLigado(serial) });
     abrirBarraDeAvisos(serial);
     await dormir(2500);
@@ -146,7 +148,7 @@ export async function rodarLembretes(serialDado = EMULADORES.a.serial) {
     // 6. Canal do aviso (vibração: pendência T8).
     const canal = String(adb(serial, ['shell', 'dumpsys', 'notification', '--noredact']).stdout)
       .split('\n')
-      .filter((l) => l.includes('lembretes-de-viagem') || /mVibrationEnabled|vibration=/.test(l))
+      .filter((l) => l.includes('lembretes-de-viagem'))
       .join('\n');
     guardar('canal.txt', canal);
     fecharBarraDeAvisos(serial);

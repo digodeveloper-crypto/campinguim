@@ -68,8 +68,8 @@ async function principal() {
   if (pasta) copiar(path.join(RAIZ, pasta, '1.6'), path.join(EVIDENCIAS, 'permissao'), ['.png']);
 
   const lembretes = await rodarLembretes(serial);
-  copiar(lembretes, path.join(EVIDENCIAS, 'lembretes'), ['.png', '.json']);
-  for (const arquivo of ['alarmes-data-inicial.txt', 'alarmes-data-mudada.txt', 'aviso-faltam.txt', 'aviso-vespera.txt', 'canal.txt', 'appops.txt']) {
+  copiar(lembretes, path.join(EVIDENCIAS, 'lembretes'), ['.png']);
+  for (const arquivo of ['resultados.json', 'alarmes-data-inicial.txt', 'alarmes-data-mudada.txt', 'aviso-faltam.txt', 'aviso-vespera.txt', 'canal.txt', 'appops.txt']) {
     const de = path.join(lembretes, arquivo);
     if (fs.existsSync(de)) fs.copyFileSync(de, path.join(EVIDENCIAS, 'lembretes', arquivo));
   }

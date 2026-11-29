@@ -57,10 +57,11 @@ Quem chama:
 - **Nunca na abertura nem antes de a viagem ter data.** A tela `app/viagem/[id]/permissao.tsx` aparece **uma vez**, logo depois de a primeira viagem com data ser criada (ou ganhar data na edição), e **antes** do pedido do Android. Sem protótipo (P3): `CabecalhoEtapa` com o mascote `pose-alerta` (o único da tela), uma folha com quando cada aviso chega, e "Permitir avisos" / "Agora não".
 - "Permitir avisos" mostra o pedido do sistema. Permitido, e sem o alarme exato no aparelho, a mesma tela pede o **alarme exato** (D2): "Abrir o ajuste do Android" abre "Alarmes e lembretes"; "Seguir sem isso" segue com o aviso aproximado. Recusado (ou "seguir sem isso"), o app **não pede de novo** (`estado_local`, `lembretes_alarme_exato_recusado`).
 - **Negada:** a tela mostra a mensagem de erro (ícone, texto e ação) "Os avisos estão desligados neste celular. Os lembretes da viagem não aparecem." com "Abrir as configurações" (configurações do app no Android) e "Ver a lista". Ao voltar das configurações com a permissão dada, a tela segue o fluxo. O app não quebra e os avisos continuam agendados: se a pessoa ligar depois, eles aparecem.
+- **"Não pedida" e "negada" no Android 13 ou mais novo.** O `expo-notifications` 58.1.9 devolve `denied` também para a permissão que nunca foi pedida (o status sai de "os avisos estão ligados?", falso até a pessoa permitir). Visto no emulador (Android 16) em 29/11/2026: sem a correção, a primeira viagem com data abria a tela já no estado negado. Agora vale `canAskAgain` (o sistema ainda mostra o pedido: "não pedida") junto da memória de que o app já pediu (`estado_local`, `lembretes_permissao_pedida`): sem a permissão depois de um pedido, é recusa, na tela e nos Ajustes (`permissaoPelaResposta` em `sistema.ts`; `lerPermissaoDoAviso` e `pedirPermissaoDoAviso` em `permissao.ts`).
 - Depois da primeira vez, a tela não volta (`estado_local`, `lembretes_permissao_explicada`), qualquer que tenha sido a resposta. O estado fica nos **Ajustes**.
 - "Agora não" segue para a lista sem o pedido do sistema.
 
-Estado do app em `estado_local` (só do aparelho, nunca sincroniza): `lembretes_de_viagem` ('1' ou '0', padrão ligado), `lembretes_permissao_explicada`, `lembretes_alarme_exato_recusado`.
+Estado do app em `estado_local` (só do aparelho, nunca sincroniza): `lembretes_de_viagem` ('1' ou '0', padrão ligado), `lembretes_permissao_explicada`, `lembretes_permissao_pedida`, `lembretes_alarme_exato_recusado`.
 
 ## 4. Ajustes mínima (P1, D3 do cartão)
 
@@ -96,7 +97,7 @@ Conferido no manifesto final do APK novo (`npm run app:gerar`; `scripts/testes/m
 
 Lista final: `INTERNET`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `SCHEDULE_EXACT_ALARM`, `VIBRATE` e a interna `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. `USE_EXACT_ALARM` e localização continuam fora.
 
-**`VIBRATE` (pendência T8): fica.** O canal "Lembretes de viagem" nasce com a vibração ligada (`enableVibrate`), e o aviso vibra conforme o ajuste do aparelho. A permissão vem do modelo do Expo e não lê dado da pessoa. Conferência no emulador: `docs/evidencias/1.6/` (canal com vibração no `dumpsys notification`).
+**`VIBRATE` (pendência T8): fica, confirmado no emulador em 29/11/2026.** O canal "Lembretes de viagem" nasce com a vibração ligada e o aviso entregue vibra: no `dumpsys notification`, o canal tem `mVibrationEnabled=true` (`docs/evidencias/1.6/lembretes/canal.txt`) e os dois avisos que chegaram em modo avião têm vibração efetiva (`mVibration= Composed{...duration=350...}` em `aviso-faltam.txt` e `aviso-vespera.txt`). A permissão vem do modelo do Expo e não lê dado da pessoa.
 
 Ícone do aviso: o ícone de uma cor do app (`assets/icone-uma-cor.png`) no tom `acento` do tema claro (plugin do `expo-notifications` no `app.config.ts`).
 
@@ -112,7 +113,7 @@ Lista final: `INTERNET`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `SCHEDU
 
 | Onde | O que |
 | --- | --- |
-| `src/lembretes/lembretes.test.ts` | 32 casos: horários e textos (plural e singular), virada de mês e ano, sem data, apagada, desligados, já passou (incluindo o minuto exato), data inválida, ids; motor contra o SQLite do Node com a lista da 1.2 (agenda e confere na lista do sistema, mantém sem mudança, refaz o agendamento perdido, devolve o que faltou, muda a data, tira a data, apaga a viagem, número de itens até zero, desligar e ligar, avisos de outros donos intocados, "refazer" na abertura, passadas simultâneas, gancho da 1.1, sistema quebrado); ligação com a marcação da 1.4 (o toque reavalia depois de gravar, o número cai e o aviso some no último item, "preciso comprar" não reavalia, toques seguidos agrupados); fluxo da permissão (etapas, uma vez só, pedido só depois do toque, alarme concedido, recusado sem pedir de novo, negada sem quebrar) |
+| `src/lembretes/lembretes.test.ts` | 34 casos: horários e textos (plural e singular), virada de mês e ano, sem data, apagada, desligados, já passou (incluindo o minuto exato), data inválida, ids; motor contra o SQLite do Node com a lista da 1.2 (agenda e confere na lista do sistema, mantém sem mudança, refaz o agendamento perdido, devolve o que faltou, muda a data, tira a data, apaga a viagem, número de itens até zero, desligar e ligar, avisos de outros donos intocados, "refazer" na abertura, passadas simultâneas, gancho da 1.1, sistema quebrado); ligação com a marcação da 1.4 (o toque reavalia depois de gravar, o número cai e o aviso some no último item, "preciso comprar" não reavalia, toques seguidos agrupados); fluxo da permissão (etapas, uma vez só, pedido só depois do toque, alarme concedido, recusado sem pedir de novo, negada sem quebrar; "denied" do Android 13+ antes do pedido é "não pedida"; recusou uma vez e o sistema ainda perguntaria: negada) |
 | `src/viagens/telas.test.ts` (1.1) | A trava de um mascote por tela vale para a tela de permissão e os Ajustes |
 | `e2e/jornadas/1.6/permissao-concedida.yaml` | Sem data, sem pedido; com data, a explicação antes do pedido do Android; permitir; alarme exato; Ajustes ligar e desligar; a segunda viagem com data sem explicação |
 | `e2e/jornadas/1.6/permissao-negada.yaml` | Negar no pedido do Android; mensagem com o atalho; lista normal; Ajustes com o atalho |
@@ -121,4 +122,8 @@ Lista final: `INTERNET`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `SCHEDU
 | `e2e/jornadas/1.6/tudo.mjs` | Tudo de uma vez: instala o APK, roteiros 1.1 e 1.6, lembretes, capturas, e copia as evidências para `docs/evidencias/1.6/` |
 | `e2e/jornadas/1.1/criar-viagem-com-data.yaml` | Ajustado: a primeira viagem com data passa pela explicação ("Agora não") |
 
-Capturas e registros: `docs/evidencias/1.6/`.
+**Permissões no começo de cada roteiro.** O Maestro concede todas as permissões ao abrir o app (padrão do `launchApp`), e limpar os dados não desfaz permissão já dada. Por isso os roteiros que dependem do pedido abrem o app com `permissions: { notifications: unset }` (e `deny` onde a recusa precisa continuar), e o executor (`scripts/jornadas.mjs`, `capturas.mjs`, `lembretes.mjs`) chama `permissoesDeAparelhoNovo` (`scripts/android.mjs`) antes de cada roteiro: aviso não pedido e alarme exato no padrão do sistema.
+
+**Execução no emulador (campinguim-a, Android 16), 29/11/2026, depois do rebase sobre a 1.4:** `node e2e/jornadas/1.6/tudo.mjs --serial emulator-5554` passou inteiro: roteiros 1.1 e 1.6 (5 de 5, incluindo o `1.11/em-breve` que o filtro "1.1" pega), lembretes (9 passos: alarmes nas horas certas com a data inicial e com a data mudada; "Faltam 3 dias: 62 itens para separar" chegando em modo avião com o app fechado; véspera chegando em modo avião com o app aberto nos Ajustes; o toque abre a lista nos dois casos) e capturas em claro 100, 130 e 200 % e escuro 100 %. Escuro 130 e 200 % rodaram em seguida, só essas duas condições (8 roteiros, todos passaram).
+
+Capturas e registros: `docs/evidencias/1.6/` (`permissao/`, `lembretes/`, `telas/`; 67 capturas e os registros de alarmes, avisos, canal, alarme exato e permissões do APK).

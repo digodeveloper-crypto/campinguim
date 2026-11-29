@@ -20,6 +20,8 @@ export const CONDICOES = [
   { nome: 'escuro-100', noite: 'yes', letra: '1.0' },
   { nome: 'claro-130', noite: 'no', letra: '1.3' },
   { nome: 'claro-200', noite: 'no', letra: '2.0' },
+  { nome: 'escuro-130', noite: 'yes', letra: '1.3' },
+  { nome: 'escuro-200', noite: 'yes', letra: '2.0' },
 ];
 
 function dormir(ms) {

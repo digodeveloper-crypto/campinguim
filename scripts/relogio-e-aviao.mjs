@@ -67,7 +67,7 @@ export function alarmesDoApp(serial) {
   const linhas = dump.split('\n');
   const instantes = [];
   linhas.forEach((linha, i) => {
-    const m = /Alarm\{\S+ type \d+ origWhen (\d+) .*\b(\S+)\}/.exec(linha);
+    const m = /Alarm\{\S+ type \d+ origWhen (\d+) .* (\S+)\}/.exec(linha);
     if (!m || m[2] !== PACOTE) return;
     if (!(linhas[i + 1] ?? '').includes('expo.modules.notifications')) return;
     instantes.push(Number(m[1]));

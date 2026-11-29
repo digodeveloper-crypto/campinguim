@@ -1,0 +1,14 @@
+requested permissions:
+  android.permission.POST_NOTIFICATIONS
+  android.permission.RECEIVE_BOOT_COMPLETED
+  android.permission.INTERNET
+  com.campinguim.prova.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+  android.permission.SCHEDULE_EXACT_ALARM
+  android.permission.VIBRATE
+install permissions:
+  android.permission.RECEIVE_BOOT_COMPLETED: granted=true
+  android.permission.INTERNET: granted=true
+  com.campinguim.prova.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: granted=true
+  android.permission.VIBRATE: granted=true
+runtime permissions:
+  android.permission.POST_NOTIFICATIONS: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
