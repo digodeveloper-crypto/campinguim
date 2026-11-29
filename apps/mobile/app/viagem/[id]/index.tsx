@@ -1,11 +1,14 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Botao, CabecalhoEtapa, Categoria, Divisoria, FaixaTarefa, Folha, marcaDaEtapa, MensagemErro, Rodape, Rota, Tela, Texto, Vazio } from '../../../src/componentes';
 import { BarraDaLista, MudancaDaResposta } from '../../../src/lista/BarraDaLista';
 import { useListaDaViagem } from '../../../src/lista/ganchos';
 import { LinhaDoItem } from '../../../src/lista/LinhaDoItem';
+import { contarPorFiltro, secoesNoFiltro, type Filtro } from '../../../src/lista/marcacao/filtros';
+import { PainelDaMarcacao } from '../../../src/lista/marcacao/PainelDaMarcacao';
+import { itensDasSecoes, progressoDaLista } from '../../../src/lista/marcacao/progresso';
 import { textos } from '../../../src/textos';
 import { subtituloDaViagem } from '../../../src/viagens/descricao';
 
@@ -23,7 +26,8 @@ import { subtituloDaViagem } from '../../../src/viagens/descricao';
 export default function TelaDaLista() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { leitura, mudanca, recarregar, marcar } = useListaDaViagem(id);
+  const { leitura, mudanca, recarregar, marcar, marcacao } = useListaDaViagem(id);
+  const [filtro, setFiltro] = useState<Filtro>('todos');
   const voltar = () => (router.canGoBack() ? router.back() : router.replace('/inicio'));
 
   if (leitura.estado === 'carregando') {
@@ -53,6 +57,8 @@ export default function TelaDaLista() {
 
   const dados = leitura.dados;
   const { viagem, secoes, tarefas } = dados;
+  const itens = itensDasSecoes(secoes);
+  const secoesVisiveis = secoesNoFiltro(secoes, filtro);
   return (
     <Tela
       testID="viagem"
@@ -65,17 +71,21 @@ export default function TelaDaLista() {
     >
       <Rota atual="carregar" />
       <CabecalhoEtapa marca={marcaDaEtapa({ parada: 'carregar' })} titulo={viagem.name ?? textos.viagem.nomeSemData} subtitulo={subtituloDaViagem(viagem)} aoVoltar={voltar} />
-      <BarraDaLista dados={dados} />
+      <BarraDaLista dados={dados}>
+        <PainelDaMarcacao progresso={progressoDaLista(itens, tarefas)} contagens={contarPorFiltro(itens)} filtro={filtro} aoFiltrar={setFiltro} />
+      </BarraDaLista>
 
       <View style={estilos.bloco} testID="lista-categorias">
         {secoes.length === 0 ? <Vazio texto={textos.lista.vazia} testID="lista-vazia" /> : null}
-        {secoes.map((secao) => (
-          <Categoria key={secao.categoria} nome={secao.nome} feitos={secao.noCarro} total={secao.itens.length} testID={`categoria-${secao.categoria}`}>
+        {secoes.length > 0 && secoesVisiveis.length === 0 ? <Vazio texto={textos.lista.filtroVazio} testID="filtro-vazio" /> : null}
+        {secoesVisiveis.map((secao) => (
+          // Com um filtro ligado as categorias abrem (protótipo Rumo, tela 4): a chave refaz a categoria.
+          <Categoria key={`${secao.categoria}-${filtro}`} nome={secao.nome} feitos={secao.noCarro} total={secao.total} testID={`categoria-${secao.categoria}`}>
             <Folha>
               {secao.itens.map((item, i) => (
                 <Fragment key={item.id}>
                   {i > 0 ? <Divisoria /> : null}
-                  <LinhaDoItem item={item} />
+                  <LinhaDoItem item={item} aoMudar={(novo) => marcacao.mudarEstado(item.id, novo)} aoAbrir={() => router.push(`/viagem/${viagem.id}/item/${item.id}`)} />
                 </Fragment>
               ))}
             </Folha>

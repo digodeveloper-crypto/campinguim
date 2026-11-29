@@ -1,0 +1,184 @@
+# Feature 1.4, sem internet (SPEC §4: "o app nunca espera a rede para responder a um toque"; cartão
+# 1.4, item 5): com o modo avião ligado do começo ao fim, a pessoa marca os dois passos, usa um
+# filtro e marca "preciso comprar", fecha e abre o app, e tudo continua gravado. A J2 completa é da 1.13.
+# Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml.
+appId: "{{pacote}}"
+---
+- evalScript: '${output.m = function (modelo, valores) { var r = modelo; for (var k in valores) { r = r.split("{" + k + "}").join(String(valores[k])); } return r; }; output.progresso = function (feitos, total) { var falta = total - feitos; return output.m("{{textos.lista.progressoFalado}}", { progresso: output.m("{{textos.lista.progressoNoCarro}}", { feitos: feitos, total: total }), resto: output.m(falta === 1 ? "{{textos.lista.faltam_um}}" : "{{textos.lista.faltam}}", { n: falta }) }); }; output.filtro = function (nome, n) { return output.m(n === 1 ? "{{textos.lista.filtroAria_um}}" : "{{textos.lista.filtroAria}}", { filtro: nome, n: n }); }}'
+- setAirplaneMode: enabled
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 120000
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 120000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: pets-mais
+    direction: DOWN
+    timeout: 120000
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: pets-mais
+- scrollUntilVisible:
+    element:
+      id: clima-cold
+    direction: DOWN
+    timeout: 120000
+- tapOn:
+    id: clima-cold
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: lista-progresso
+    direction: UP
+    timeout: 120000
+- assertVisible: '${output.progresso(0, 75)}'
+# Os dois passos, sem rede
+- scrollUntilVisible:
+    element:
+      id: item-gas-separei
+    direction: DOWN
+    timeout: 120000
+- tapOn:
+    id: item-gas-separei
+- assertVisible: "Cartucho de gás, 2, {{textos.estados.separeiForaDoCarro}}.*"
+- tapOn:
+    id: item-gas-carro
+- assertVisible: "Cartucho de gás, 2, {{textos.estados.carro}}.*"
+- takeScreenshot: 1.4-18-aviao-no-carro
+- scrollUntilVisible:
+    element:
+      id: lista-progresso
+    direction: UP
+    timeout: 120000
+- assertVisible: '${output.progresso(1, 75)}'
+# a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
+- scrollUntilVisible:
+    element:
+      id: filtro-noCarro
+    direction: UP
+    timeout: 6000
+    centerElement: true
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: filtro-noCarro
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- assertVisible: '${output.filtro("{{textos.filtros.noCarro}}", 1)}'
+# Filtro, sem rede
+# a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
+- scrollUntilVisible:
+    element:
+      id: filtro-noCarro
+    direction: UP
+    timeout: 6000
+    centerElement: true
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: filtro-noCarro
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: filtro-noCarro
+- assertVisible:
+    id: item-gas
+- assertNotVisible:
+    id: item-lanterna
+- takeScreenshot: 1.4-19-aviao-filtro
+# a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
+- scrollUntilVisible:
+    element:
+      id: filtro-noCarro
+    direction: UP
+    timeout: 6000
+    centerElement: true
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: filtro-noCarro
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: filtro-noCarro
+# "Preciso comprar", sem rede
+- scrollUntilVisible:
+    element:
+      id: item-agua
+    direction: DOWN
+    timeout: 120000
+- tapOn: "Água potável, .*{{textos.estados.aSeparar}}.*"
+- extendedWaitUntil:
+    visible:
+      id: item
+    timeout: 15000
+- tapOn:
+    id: item-comprar
+- assertVisible: "{{textos.item.marcadoParaComprar}}"
+- tapOn:
+    id: voltar
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: item-agua-comprar
+    direction: DOWN
+    timeout: 120000
+- takeScreenshot: 1.4-20-aviao-preciso-comprar
+# Fecha e abre, ainda sem rede: tudo gravado
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 30000
+- assertVisible: '${output.progresso(1, 75)}'
+# a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
+- scrollUntilVisible:
+    element:
+      id: filtro-comprar
+    direction: UP
+    timeout: 6000
+    centerElement: true
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: filtro-comprar
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- assertVisible: '${output.filtro("{{textos.filtros.comprar}}", 1)}'
+- takeScreenshot: 1.4-21-aviao-reaberto
+- setAirplaneMode: disabled

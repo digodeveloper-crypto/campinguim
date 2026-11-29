@@ -87,7 +87,8 @@
     "aSeparar": "a separar",
     "separados": "separados",
     "noCarro": "no carro",
-    "comprar": "comprar"
+    "comprar": "comprar",
+    "todos": "todos"
   },
   "campos": {
     "tipo": "Tipo",
@@ -217,6 +218,9 @@
     "mostrar": "Mostrar",
     "filtro": "{filtro} · {n}",
     "filtroVazio": "Nenhum item neste filtro.",
+    "filtroAria": "Mostrar {filtro}, {n} itens",
+    "filtroAria_um": "Mostrar {filtro}, {n} item",
+    "progressoFalado": "Progresso da lista: {progresso}. {resto}",
     "categoriaAria": "{categoria}: {feitos} de {total} no carro",
     "tarefa": "Tarefa",
     "tarefaFeitaAria": "{tarefa}: feito",
@@ -264,6 +268,9 @@
     "estado": "Estado",
     "removido": "Removido da lista.",
     "marcadoParaComprar": "Marcado para comprar.",
+    "comprarAria": "{nome}: preciso comprar",
+    "comprarSaiAoSeparar": "A marca de comprar sai quando o item é separado.",
+    "naoEncontrado": "Este item não está mais na lista.",
     "motivoGerado": "[PENDENTE] Frase que mostra o motivo de um item gerado estar na lista (E1-04), com o dado que o gerou"
   },
   "adicionarItem": {

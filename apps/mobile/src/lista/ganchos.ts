@@ -2,7 +2,7 @@
 // garante que a lista existe (viagem em `planning`: gera e passa a `packing`, decisão P6), lê os
 // itens, as tarefas de véspera e a mudança que a tela "editar respostas" deixou. Tudo no aparelho.
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import type { ContextoDeAcesso } from '../dados/acesso/contexto';
 import type { Familia, Pessoa, Viagem } from '../dados/acesso/viagens';
@@ -12,6 +12,7 @@ import type { Medicao } from '../medicao';
 import { useMedicao } from '../medicao/ProvedorDaMedicao';
 import { lerViagemParaLista } from './entrada';
 import { garantirLista, lerItens } from './gravar';
+import { criarMarcacao } from './marcacao/ganchos';
 import { secoesDaLista, tirarMudanca, type MudancaDaLista, type SecaoDaLista } from './modelo';
 import { marcarTarefa, tarefasDaVespera, type TarefaDaLista } from './tarefas';
 
@@ -87,6 +88,24 @@ export function useListaDaViagem(tripId: string | undefined) {
     [ctx, tripId],
   );
 
-  if (banco.estado === 'erro') return { leitura: { estado: 'erro' } as LeituraDaLista, mudanca, recarregar, marcar };
-  return { leitura, mudanca, recarregar, marcar };
+  // A marcação (1.4): o toque troca o estado na memória na hora e grava no aparelho em seguida.
+  const dadosAgora = useRef<DadosDaLista | null>(null);
+  dadosAgora.current = leitura.estado === 'pronto' ? leitura.dados : null;
+  const marcacao = useMemo(
+    () =>
+      criarMarcacao({
+        ctx,
+        medicao,
+        dados: () => dadosAgora.current,
+        trocar: (dados) => {
+          dadosAgora.current = dados;
+          setLeitura({ estado: 'pronto', dados });
+        },
+        recarregar,
+      }),
+    [ctx, medicao, recarregar],
+  );
+
+  if (banco.estado === 'erro') return { leitura: { estado: 'erro' } as LeituraDaLista, mudanca, recarregar, marcar, marcacao };
+  return { leitura, mudanca, recarregar, marcar, marcacao };
 }
