@@ -78,8 +78,36 @@ appId: "{{pacote}}"
     direction: UP
     timeout: 120000
 - assertVisible: '${output.progresso(1, 75)}'
+# a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
+- scrollUntilVisible:
+    element:
+      id: filtro-noCarro
+    direction: UP
+    timeout: 6000
+    centerElement: true
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: filtro-noCarro
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
 - assertVisible: '${output.filtro("{{textos.filtros.noCarro}}", 1)}'
 # Filtro, sem rede
+# a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
+- scrollUntilVisible:
+    element:
+      id: filtro-noCarro
+    direction: UP
+    timeout: 6000
+    centerElement: true
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: filtro-noCarro
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
 - tapOn:
     id: filtro-noCarro
 - assertVisible:
@@ -87,6 +115,20 @@ appId: "{{pacote}}"
 - assertNotVisible:
     id: item-lanterna
 - takeScreenshot: 1.4-19-aviao-filtro
+# a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
+- scrollUntilVisible:
+    element:
+      id: filtro-noCarro
+    direction: UP
+    timeout: 6000
+    centerElement: true
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: filtro-noCarro
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
 - tapOn:
     id: filtro-noCarro
 # "Preciso comprar", sem rede
@@ -123,6 +165,20 @@ appId: "{{pacote}}"
       id: viagem
     timeout: 30000
 - assertVisible: '${output.progresso(1, 75)}'
+# a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
+- scrollUntilVisible:
+    element:
+      id: filtro-comprar
+    direction: UP
+    timeout: 6000
+    centerElement: true
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: filtro-comprar
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
 - assertVisible: '${output.filtro("{{textos.filtros.comprar}}", 1)}'
 - takeScreenshot: 1.4-21-aviao-reaberto
 - setAirplaneMode: disabled
