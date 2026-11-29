@@ -1,8 +1,8 @@
-    RTC_WAKEUP #39: Alarm{6c4689a type 0 origWhen 1796248800000 whenElapsed 279417816 com.campinguim.prova}
+    RTC_WAKEUP #36: Alarm{9b4c369 type 0 origWhen 1796248800000 whenElapsed 279418285 com.campinguim.prova}
       tag=*walarm*:expo.modules.notifications.NOTIFICATION_EVENT
-      operation=PendingIntent{a9ba5cb: PendingIntentRecord{6cba1a8 com.campinguim.prova broadcastIntent}}
+      operation=PendingIntent{1b761ee: PendingIntentRecord{6ff668f com.campinguim.prova broadcastIntent}}
       idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=2, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
-    RTC_WAKEUP #40: Alarm{fe534c1 type 0 origWhen 1796418000000 whenElapsed 448617816 com.campinguim.prova}
+    RTC_WAKEUP #37: Alarm{d986d1c type 0 origWhen 1796418000000 whenElapsed 448618285 com.campinguim.prova}
       tag=*walarm*:expo.modules.notifications.NOTIFICATION_EVENT
-      operation=PendingIntent{8f07466: PendingIntentRecord{ebcd3a7 com.campinguim.prova broadcastIntent}}
+      operation=PendingIntent{acd2d25: PendingIntentRecord{cbbaefa com.campinguim.prova broadcastIntent}}
       idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=2, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]

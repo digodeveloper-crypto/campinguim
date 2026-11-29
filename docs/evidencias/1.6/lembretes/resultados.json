@@ -3,10 +3,10 @@
   "passos": [
     {
       "nome": "roteiro 1-criar-com-data",
-      "s": 47
+      "s": 51
     },
     {
-      "nome": "alarmes data-inicial",
+      "nome": "alarmes data-inicial, app em primeiro plano",
       "quantos": 2,
       "instantes": [
         "2026-11-30T22:00:00.000Z",
@@ -15,10 +15,10 @@
     },
     {
       "nome": "roteiro 2-mudar-data",
-      "s": 33
+      "s": 38
     },
     {
-      "nome": "alarmes data-mudada",
+      "nome": "alarmes data-mudada, app em primeiro plano",
       "quantos": 2,
       "instantes": [
         "2026-12-02T22:00:00.000Z",
@@ -35,7 +35,7 @@
     },
     {
       "nome": "roteiro 4-abrir-ajustes",
-      "s": 17
+      "s": 18
     },
     {
       "nome": "chegou a véspera em modo avião",
@@ -43,7 +43,7 @@
     },
     {
       "nome": "roteiro 3-tocar-no-aviso",
-      "s": 16
+      "s": 17
     }
   ]
 }
