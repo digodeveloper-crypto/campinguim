@@ -4,11 +4,15 @@ import { lerEstado } from '../dados/acesso/local';
 import { listarItens, marcarSeparacao } from '../dados/acesso/itens';
 import { alterarViagem, apagarViagem } from '../dados/acesso/viagens';
 import { novoBancoDeTeste } from '../dados/__testes__/bancoDeTeste';
-import { contarItensASeparar, garantirLista } from '../lista/gravar';
+import { contarItensASeparar, garantirLista, lerItens } from '../lista/gravar';
+import { criarMarcacao } from '../lista/marcacao/ganchos';
+import { secoesDaLista, type SecaoDaLista } from '../lista/modelo';
+import { criarMedicaoDoApp } from '../medicao';
 import { textos } from '../textos';
 import { RESPOSTAS_PADRAO } from '../viagens/formulario';
 import { gravarNovaViagem } from '../viagens/gravar';
 import { aoCriarViagemComData } from '../viagens/aoCriarViagemComData';
+import { agruparPassadas } from './agrupar';
 import { HORARIOS } from './configuracao';
 import {
   cancelarLembretesDaViagem,
@@ -349,6 +353,79 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
     const quebrado: SistemaDeAvisos = { ...imitacao().sistema, listarAgendados: () => Promise.reject(new Error('sem serviço')) };
     await expect(semFalhar(() => reagendarLembretesDaViagem({ ctx, sistema: quebrado, agora: () => ANTES }, tripId))).resolves.toBeNull();
     await expect(aoCriarViagemComData(tripId, { ctx, sistema: quebrado })).resolves.toBeUndefined();
+  });
+});
+
+describe('ligação com a marcação da 1.4: o aviso de 3 dias acompanha os itens a separar (RET-04)', () => {
+  type Dados = { secoes: SecaoDaLista[] };
+
+  it('agruparPassadas: pedidos durante uma passada viram uma passada só, logo depois; erro não para a fila', async () => {
+    let passadas = 0;
+    let soltar: () => void = () => undefined;
+    const pedir = agruparPassadas(async () => {
+      passadas++;
+      if (passadas === 1) await new Promise<void>((r) => (soltar = r));
+      if (passadas === 2) throw new Error('falhou');
+    });
+    const primeira = pedir();
+    for (let i = 0; i < 10; i++) void pedir();
+    soltar();
+    await primeira;
+    expect(passadas).toBe(2);
+    await pedir();
+    expect(passadas).toBe(3);
+  });
+
+  it('marcar na lista reavalia depois de gravar: o número cai e o aviso some no último item (sem esperar o segundo plano)', async () => {
+    const { ctx, tripId } = await viagemComLista();
+    const s = imitacao();
+    const deps = { ctx, sistema: s.sistema, agora: () => ANTES };
+    await reagendarLembretesDaViagem(deps, tripId);
+    let passadas = 0;
+    const reavaliar = agruparPassadas(() => {
+      passadas++;
+      return reavaliarLembretes(deps, tripId);
+    });
+    let dados: Dados | null = { secoes: secoesDaLista(await lerItens(ctx, tripId)) };
+    const marcacao = criarMarcacao<Dados>({
+      ctx,
+      medicao: await criarMedicaoDoApp(ctx),
+      dados: () => dados,
+      trocar: (novos) => {
+        dados = novos;
+      },
+      recarregar: () => undefined,
+      depoisDeMudarEstado: () => void reavaliar(),
+    });
+    const ids = (dados as Dados).secoes.flatMap((sec) => sec.itens.map((i) => i.id));
+    const total = await contarItensASeparar(ctx, tripId);
+    expect(ids.length).toBe(total);
+    const [primeiro, ...resto] = ids;
+    if (!primeiro) throw new Error('lista vazia');
+    // Espera, sem chamar a reavaliação daqui, que a marcação a peça depois de gravar.
+    const esperar = async (condicao: () => boolean) => {
+      for (let i = 0; i < 200 && !condicao(); i++) await new Promise((r) => setTimeout(r, 10));
+    };
+    const corpoDe3Dias = () => s.lista().find((a) => a.id === `${tripId}:pack_reminder`)?.corpo;
+
+    marcacao.tocar(primeiro, 'separei');
+    const esperado = `Faltam 3 dias: ${String(total - 1)} itens para separar`;
+    await esperar(() => corpoDe3Dias() === esperado);
+    expect(corpoDe3Dias()).toBe(esperado);
+    expect(passadas).toBe(1);
+
+    // "Preciso comprar" não muda o que falta separar: nenhuma passada a mais.
+    const antes = passadas;
+    marcacao.alternarCompra(resto[0] ?? primeiro);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(passadas).toBe(antes);
+
+    // Toques seguidos até o último item: bem menos passadas que toques, e o aviso some.
+    for (const id of resto) marcacao.tocar(id, 'carro');
+    await esperar(() => corpoDe3Dias() === undefined);
+    expect(await contarItensASeparar(ctx, tripId)).toBe(0);
+    expect(s.ids()).toEqual([`${tripId}:eve_reminder`]);
+    expect(passadas - antes).toBeLessThan(resto.length);
   });
 });
 

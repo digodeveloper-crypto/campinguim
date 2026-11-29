@@ -72,7 +72,7 @@ Novas chaves no arquivo de textos do app: `filtros.todos`; `lista.filtroAria` (e
 
 - **1.3**: estende `app/viagem/[id]/item/[itemId].tsx` (hoje só o bloco de estado) e liga "adicionar item" e "Removidos" na tela da lista. `useItemDaViagem` (em `marcacao/useItem.ts`) lê o item e entrega a marcação; a 1.3 pode manter ou trocar por um gancho próprio, desde que o bloco de estado siga usando `criarMarcacao`.
 - **1.5**: "separados fora do carro" = `contarPorFiltro(...)` com `separados` menos `noCarro` (os `set_aside`); "não separados" = `aSeparar`. Só ler `estados.ts`, `filtros.ts` e `progresso.ts`.
-- **1.6**: a reavaliação dos lembretes (que a 1.6 fornece) pode ser chamada em `criarMarcacao` depois de cada gravação que muda `pack_state`; o lembrete de 3 dias só vale "se houver itens a separar" (`contarItensASeparar`, da 1.2). Nesta feature não há ligação.
+- **1.6**: a reavaliação dos lembretes (que a 1.6 fornece) pode ser chamada em `criarMarcacao` depois de cada gravação que muda `pack_state`; o lembrete de 3 dias só vale "se houver itens a separar" (`contarItensASeparar`, da 1.2). A 1.6 ligou no rebase sobre a 1.4: `criarMarcacao` aceita `depoisDeMudarEstado`, chamado depois de gravar cada toque nos dois passos (`docs/lembretes.md` §2).
 - **1.7, 1.8**: usam a mesma regra e as mesmas contagens.
 
 ## 9. Testes e jornadas

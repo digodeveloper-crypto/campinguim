@@ -8,6 +8,7 @@ import type { ContextoDeAcesso } from '../dados/acesso/contexto';
 import type { Familia, Pessoa, Viagem } from '../dados/acesso/viagens';
 import { config } from '../config';
 import { useBanco } from '../dados/ProvedorDoBanco';
+import { useReavaliarLembretes } from '../lembretes/ganchos';
 import type { Medicao } from '../medicao';
 import { useMedicao } from '../medicao/ProvedorDaMedicao';
 import { lerViagemParaLista } from './entrada';
@@ -91,6 +92,8 @@ export function useListaDaViagem(tripId: string | undefined) {
   // A marcação (1.4): o toque troca o estado na memória na hora e grava no aparelho em seguida.
   const dadosAgora = useRef<DadosDaLista | null>(null);
   dadosAgora.current = leitura.estado === 'pronto' ? leitura.dados : null;
+  // Depois de cada mudança de estado, o aviso de 3 dias acompanha os itens a separar (1.6, RET-04).
+  const reavaliarLembretes = useReavaliarLembretes(tripId);
   const marcacao = useMemo(
     () =>
       criarMarcacao({
@@ -102,8 +105,9 @@ export function useListaDaViagem(tripId: string | undefined) {
           setLeitura({ estado: 'pronto', dados });
         },
         recarregar,
+        depoisDeMudarEstado: reavaliarLembretes,
       }),
-    [ctx, medicao, recarregar],
+    [ctx, medicao, recarregar, reavaliarLembretes],
   );
 
   if (banco.estado === 'erro') return { leitura: { estado: 'erro' } as LeituraDaLista, mudanca, recarregar, marcar, marcacao };

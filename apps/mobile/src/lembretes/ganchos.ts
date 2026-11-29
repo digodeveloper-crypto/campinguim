@@ -3,18 +3,21 @@
 //   - `useLembretesEmDia`: ao abrir, ao voltar ao primeiro plano e ao ir para o segundo plano, deixa
 //     os avisos do sistema iguais às viagens (a lista é gerada na tela da viagem, depois da criação;
 //     os itens mudam na lista). Sem internet, como o resto.
+//   - `useReavaliarLembretes`: para a marcação da lista e da tela do item (1.4): depois de gravar uma
+//     mudança de estado, o aviso de 3 dias passa a mostrar o número atual de itens a separar (RET-04).
 //   - `useAbrirTelaDoAviso`: tocar no aviso abre a tela da viagem, não o início (SPEC §10), com o app
 //     aberto, em segundo plano ou fechado; registra `notification_opened` com o tipo do aviso.
 import * as Notifications from 'expo-notifications';
 import { usePathname, useRootNavigationState, useRouter } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { AppState } from 'react-native';
 
 import { useBanco } from '../dados/ProvedorDoBanco';
 import type { OrigemDaAbertura } from '../medicao/abertura';
 import { useMedicao } from '../medicao/ProvedorDaMedicao';
+import { agruparPassadas } from './agrupar';
 import { sistemaDoAparelho } from './avisosDoSistema';
-import { reagendarTodosOsLembretes, semFalhar } from './motor';
+import { reagendarTodosOsLembretes, reavaliarLembretes, semFalhar } from './motor';
 import { lerDadosDoAviso } from './regras';
 
 export function useLembretesEmDia(): void {
@@ -30,6 +33,17 @@ export function useLembretesEmDia(): void {
     });
     return () => assinatura.remove();
   }, [ctx]);
+}
+
+/** A reavaliação dos avisos de uma viagem, com os toques seguidos agrupados numa passada só. */
+export function useReavaliarLembretes(tripId: string | undefined): () => void {
+  const banco = useBanco();
+  const ctx = banco.estado === 'pronto' ? banco.banco.ctx : null;
+  return useMemo(() => {
+    if (!ctx || !tripId) return () => undefined;
+    const pedir = agruparPassadas(() => semFalhar(() => reavaliarLembretes({ ctx, sistema: sistemaDoAparelho }, tripId)));
+    return () => void pedir();
+  }, [ctx, tripId]);
 }
 
 /** A chave de uma resposta (o mesmo toque não abre a tela duas vezes). */

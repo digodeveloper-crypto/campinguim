@@ -35,7 +35,8 @@ A pessoa não escolhe a hora na 0.1.0 (resposta Q2 do piloto): o seletor de hora
 | `permissao.ts` | O fluxo da tela de permissão, puro sobre a porta do sistema |
 | `sistema.ts` | A porta `SistemaDeAvisos` (agendar, cancelar, listar, permissão, alarme exato, configurações) |
 | `avisosDoSistema.ts` | A porta sobre o `expo-notifications` 58.1.9 (AlarmManager do Android) |
-| `ganchos.ts` | `useLembretesEmDia` e `useAbrirTelaDoAviso` (raiz do app) e a origem da abertura para a medição |
+| `ganchos.ts` | `useLembretesEmDia` e `useAbrirTelaDoAviso` (raiz do app), `useReavaliarLembretes` (marcação da 1.4) e a origem da abertura para a medição |
+| `agrupar.ts` | `agruparPassadas`: toques seguidos na lista viram uma passada só pelo sistema de avisos |
 
 Como o motor deixa o sistema em dia: lê a viagem, conta os itens a separar, calcula o plano e compara com a **lista de agendados do sistema** (os ids são determinísticos, nada é guardado no banco, nenhuma migração nova). Agenda o que falta, troca o que mudou (hora, texto ou título) e cancela o que sobrou. Depois de agendar, lê a lista de novo e **tenta mais uma vez** o que não apareceu (achado da F0-3, observação 10: um primeiro agendamento logo depois de instalar se perdeu sem sinal); se ainda faltar, devolve em `faltando`, sem fingir. As passadas vão numa fila, uma por vez. Erro do sistema de avisos nunca derruba a gravação nem a tela (`semFalhar`).
 
@@ -47,7 +48,8 @@ Quem chama:
 | Editar respostas (data mudou, entrou ou saiu) | `app/viagem/[id]/editar.tsx`, depois de `salvarRespostas` |
 | Abrir o app, voltar ao primeiro plano, ir para o segundo plano | `useLembretesEmDia` em `app/_layout.tsx`. A lista é gerada na tela da viagem, depois da criação: é esta passada que põe o aviso de 3 dias com o número certo quando a pessoa sai do app |
 | Ajustes, chave "lembretes de viagem" | `app/ajustes/index.tsx` |
-| Mudança de estado de item (1.4) e adicionar, remover ou restaurar item (1.3) | `reavaliarLembretes(deps, tripId)`. A 1.6 liga essas chamadas no rebase sobre a 1.4 e a 1.3 (ordem de integração 1.4 → 1.3 → 1.6). Até lá, a passada do segundo plano acerta o número |
+| Mudança de estado de item (1.4), na lista e na tela do item | `criarMarcacao` (`src/lista/marcacao/ganchos.ts`) chama `depoisDeMudarEstado` depois de gravar cada toque nos dois passos; a lista (`src/lista/ganchos.ts`) e a tela do item (`src/lista/marcacao/useItem.ts`) passam `useReavaliarLembretes(tripId)`. Toques seguidos se agrupam (`agruparPassadas`); "preciso comprar" não reavalia (não muda o que falta separar). Ligado no rebase sobre a 1.4 (29/11/2026) |
+| Adicionar, remover ou restaurar item (1.3) | `reavaliarLembretes(deps, tripId)`: a 1.3 liga quando entrar (ordem de integração 1.4 → 1.6 → 1.3). Até lá, a passada do segundo plano acerta o número |
 | Apagar viagem | `cancelarLembretesDaViagem`. Não há tela que apague viagem na 0.1.0; a passada geral também cancela avisos de viagem apagada |
 
 ## 3. Permissão (RET-03, D2, P19)
@@ -110,7 +112,7 @@ Lista final: `INTERNET`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `SCHEDU
 
 | Onde | O que |
 | --- | --- |
-| `src/lembretes/lembretes.test.ts` | 30 casos: horários e textos (plural e singular), virada de mês e ano, sem data, apagada, desligados, já passou (incluindo o minuto exato), data inválida, ids; motor contra o SQLite do Node com a lista da 1.2 (agenda e confere na lista do sistema, mantém sem mudança, refaz o agendamento perdido, devolve o que faltou, muda a data, tira a data, apaga a viagem, número de itens até zero, desligar e ligar, avisos de outros donos intocados, "refazer" na abertura, passadas simultâneas, gancho da 1.1, sistema quebrado); fluxo da permissão (etapas, uma vez só, pedido só depois do toque, alarme concedido, recusado sem pedir de novo, negada sem quebrar) |
+| `src/lembretes/lembretes.test.ts` | 32 casos: horários e textos (plural e singular), virada de mês e ano, sem data, apagada, desligados, já passou (incluindo o minuto exato), data inválida, ids; motor contra o SQLite do Node com a lista da 1.2 (agenda e confere na lista do sistema, mantém sem mudança, refaz o agendamento perdido, devolve o que faltou, muda a data, tira a data, apaga a viagem, número de itens até zero, desligar e ligar, avisos de outros donos intocados, "refazer" na abertura, passadas simultâneas, gancho da 1.1, sistema quebrado); ligação com a marcação da 1.4 (o toque reavalia depois de gravar, o número cai e o aviso some no último item, "preciso comprar" não reavalia, toques seguidos agrupados); fluxo da permissão (etapas, uma vez só, pedido só depois do toque, alarme concedido, recusado sem pedir de novo, negada sem quebrar) |
 | `src/viagens/telas.test.ts` (1.1) | A trava de um mascote por tela vale para a tela de permissão e os Ajustes |
 | `e2e/jornadas/1.6/permissao-concedida.yaml` | Sem data, sem pedido; com data, a explicação antes do pedido do Android; permitir; alarme exato; Ajustes ligar e desligar; a segunda viagem com data sem explicação |
 | `e2e/jornadas/1.6/permissao-negada.yaml` | Negar no pedido do Android; mensagem com o atalho; lista normal; Ajustes com o atalho |

@@ -21,6 +21,8 @@ type Entrada<D extends ComSecoes> = {
   trocar: (dados: D) => void;
   /** Relê tudo do aparelho (depois de uma gravação que falhou). */
   recarregar: () => void;
+  /** Depois de gravar uma mudança de estado: a 1.6 reavalia o aviso de 3 dias (itens a separar). */
+  depoisDeMudarEstado?: () => void;
 };
 
 export type Marcacao = {
@@ -33,14 +35,20 @@ export type Marcacao = {
 };
 
 /** A fila de gravações: cada toque espera o anterior, sem prender a tela. */
-export function criarMarcacao<D extends ComSecoes>({ ctx, medicao, dados, trocar, recarregar }: Entrada<D>): Marcacao {
+export function criarMarcacao<D extends ComSecoes>({ ctx, medicao, dados, trocar, recarregar, depoisDeMudarEstado }: Entrada<D>): Marcacao {
   let fila: Promise<void> = Promise.resolve();
-  const gravar = (trabalho: (ctx: ContextoDeAcesso) => Promise<unknown>) => {
+  const gravar = (trabalho: (ctx: ContextoDeAcesso) => Promise<unknown>, depois?: () => void) => {
     if (!ctx) return;
     fila = fila
       .then(() => trabalho(ctx))
       .then(
-        () => undefined,
+        () => {
+          try {
+            depois?.();
+          } catch {
+            // O que vem depois da gravação (lembretes) nunca para a fila dos toques.
+          }
+        },
         (erro: unknown) => {
           console.error(`[campinguim:lista] erro ao marcar: ${erro instanceof Error ? erro.message : String(erro)}`);
           recarregar();
@@ -53,7 +61,7 @@ export function criarMarcacao<D extends ComSecoes>({ ctx, medicao, dados, trocar
     const item = atual ? acharItem(atual.secoes, itemId) : null;
     if (!atual || !item) return;
     trocar({ ...atual, secoes: comMarcaNova(atual.secoes, itemId, aplicarToque(marcaDoItem(item), toque)) });
-    gravar((c) => tocarNoItem(c, itemId, toque, medicao));
+    gravar((c) => tocarNoItem(c, itemId, toque, medicao), depoisDeMudarEstado);
   };
 
   return {
