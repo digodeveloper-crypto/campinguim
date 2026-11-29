@@ -1,0 +1,13 @@
+# 1.6, lembretes, parte 3 (pelo lembretes.mjs): com a barra de avisos aberta pelo executor, toca no
+# lembrete "${AVISO}" e confere que abre a lista da viagem, não o Início (SPEC §10).
+appId: "{{pacote}}"
+---
+- tapOn:
+    text: "${AVISO}.*"
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 30000
+- assertNotVisible:
+    id: inicio
+- takeScreenshot: ${CAPTURA}

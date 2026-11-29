@@ -98,7 +98,7 @@ Do relatório `docs/qa/BASE-conferencia-final.md`, seção 5.2 (T0 a T13) e de `
 | T5 | FRD-02 usa a hora de chegada no servidor, não a hora da mudança no aparelho; a data de criação da viagem vem do relógio do aparelho | Feature 3.7 |
 | T6 | Build Android em Linux (esteira) só provado na primeira etiqueta; as actions estão por etiqueta, não por hash | Primeira etiqueta de versão e lançamento 1.0.0 |
 | T7 | Nome do pacote em dois lugares (`app.config.ts` e `scripts/android.mjs`), sem teste que compare os dois | Quando vier o nome definitivo do pacote (D1, V7), perto do 1.0.0 |
-| T8 | `VIBRATE` na lista fechada de permissões até a 1.6 confirmar | Feature 1.6 |
+| T8 | `VIBRATE` na lista fechada de permissões até a 1.6 confirmar | **Fechada na 1.6 (29/11/2026): fica.** O aviso vibra no canal "Lembretes de viagem", conferido no emulador (`docs/lembretes.md` §6) |
 | T9 | Tela provisória: só tema claro, `borderRadius 16`; link aberto com o app já aberto não troca de tela; "um mascote por tela" sem trava em código | Primeira tela de produto (feature 1.1) para tema, raio e a trava do mascote; o link com o app aberto, na feature 2.4 |
 | T10 | Docker e emulador por vez entre ajudantes; volumes anônimos do Docker se acumulam a cada `zerar` | Regra de trabalho do orquestrador (já vale) e manutenção da esteira |
 | T11 | A trava de segredos vale também nos commits dos reels, pelo `core.hooksPath` compartilhado | Avisar a missão dos reels (orquestrador) |

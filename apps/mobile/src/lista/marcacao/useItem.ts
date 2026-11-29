@@ -5,6 +5,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { useBanco } from '../../dados/ProvedorDoBanco';
+import { useReavaliarLembretes } from '../../lembretes/ganchos';
 import { useMedicao } from '../../medicao/ProvedorDaMedicao';
 import type { ItemGravado } from '../conversao';
 import { lerItens } from '../gravar';
@@ -47,6 +48,7 @@ export function useItemDaViagem(tripId: string | undefined, itemId: string | und
     setVez((n) => n + 1);
   }, []);
 
+  const reavaliarLembretes = useReavaliarLembretes(tripId);
   const marcacao = useMemo(
     () =>
       criarMarcacao<Dados>({
@@ -58,8 +60,9 @@ export function useItemDaViagem(tripId: string | undefined, itemId: string | und
           setDados(novos);
         },
         recarregar,
+        depoisDeMudarEstado: reavaliarLembretes,
       }),
-    [ctx, medicao, recarregar],
+    [ctx, medicao, recarregar, reavaliarLembretes],
   );
 
   const leitura: LeituraDoItem =

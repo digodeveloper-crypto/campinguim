@@ -1,0 +1,109 @@
+# Feature 1.6, permissão negada (RET-03; decisão P19): a pessoa recusa no pedido do Android. A tela
+# mostra a mensagem com ícone, texto e o atalho às configurações do sistema; "Ver a lista" segue para
+# a viagem e o app não quebra. Nos Ajustes, o mesmo aviso com o atalho. O atalho abre a tela do app
+# nas configurações do Android (conferida pelo pacote em primeiro plano) e o roteiro volta ao app.
+# Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml.
+appId: "{{pacote}}"
+---
+- setAirplaneMode: disabled
+- launchApp:
+    clearState: true
+    # Sem isto o Maestro concede todas as permissões ao abrir o app (padrão dele) e a explicação
+    # da permissão (1.6, RET-03) nunca aparece: o aviso começa como num aparelho novo.
+    permissions:
+      notifications: unset
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 30000
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: data-de-ida
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: data-de-ida
+- inputText: "18/12/2030"
+- hideKeyboard
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: permissao-explicar
+    timeout: 15000
+- tapOn:
+    id: permissao-permitir
+- extendedWaitUntil:
+    visible:
+      id: com.android.permissioncontroller:id/permission_deny_button
+    timeout: 15000
+- tapOn:
+    id: com.android.permissioncontroller:id/permission_deny_button
+- extendedWaitUntil:
+    visible:
+      id: permissao-negada
+    timeout: 15000
+- assertVisible: "{{textos.notificacoes.permissao.negada}}"
+- assertVisible:
+    id: permissao-negada-mensagem-acao
+- takeScreenshot: 1.6-11-negada-com-atalho
+- tapOn:
+    id: permissao-seguir
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- takeScreenshot: 1.6-12-negada-lista-normal
+# Ajustes: o mesmo aviso, com o atalho
+- scrollUntilVisible:
+    element:
+      id: voltar
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: voltar
+- extendedWaitUntil:
+    visible:
+      id: inicio
+    timeout: 15000
+- tapOn:
+    id: inicio-ajustes
+- extendedWaitUntil:
+    visible:
+      id: ajustes-negada
+    timeout: 15000
+- assertVisible:
+    id: ajustes-lembretes
+    checked: true
+- takeScreenshot: 1.6-13-ajustes-negada
+- tapOn:
+    id: ajustes-negada-acao
+# As configurações do Android abrem por cima; o app sai do primeiro plano
+- extendedWaitUntil:
+    notVisible:
+      id: ajustes
+    timeout: 15000
+- launchApp:
+    stopApp: false
+    # A recusa continua (o padrão do Maestro concederia tudo de novo ao abrir).
+    permissions:
+      notifications: deny
+- extendedWaitUntil:
+    visible:
+      id: ajustes
+    timeout: 15000

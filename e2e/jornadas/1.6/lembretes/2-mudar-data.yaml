@@ -1,0 +1,40 @@
+# 1.6, lembretes, parte 2 (pelo lembretes.mjs): muda a data de ida para ${NOVA_DATA} em "editar
+# respostas". Os lembretes da data antiga somem e os da data nova entram (o executor confere no
+# sistema).
+appId: "{{pacote}}"
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: editar-respostas
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: editar-respostas
+- extendedWaitUntil:
+    visible:
+      id: editar-respostas-tela
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: data-de-ida
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: data-de-ida
+- eraseText: 20
+- inputText: ${NOVA_DATA}
+- hideKeyboard
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- assertNotVisible:
+    id: permissao-explicar
+- takeScreenshot: 1.6-23-data-mudada

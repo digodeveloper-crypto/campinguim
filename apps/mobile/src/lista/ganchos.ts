@@ -4,40 +4,18 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
-import type { ContextoDeAcesso } from '../dados/acesso/contexto';
-import type { Familia, Pessoa, Viagem } from '../dados/acesso/viagens';
 import { config } from '../config';
 import { useBanco } from '../dados/ProvedorDoBanco';
-import type { Medicao } from '../medicao';
+import { useReavaliarLembretes } from '../lembretes/ganchos';
 import { useMedicao } from '../medicao/ProvedorDaMedicao';
-import { lerViagemParaLista } from './entrada';
-import { garantirLista, lerItens } from './gravar';
+import { lerDadosDaLista, type DadosDaLista } from './leitura';
 import { criarMarcacao } from './marcacao/ganchos';
-import { secoesDaLista, tirarMudanca, type MudancaDaLista, type SecaoDaLista } from './modelo';
-import { marcarTarefa, tarefasDaVespera, type TarefaDaLista } from './tarefas';
+import { tirarMudanca, type MudancaDaLista } from './modelo';
+import { marcarTarefa } from './tarefas';
 
-export type DadosDaLista = {
-  viagem: Viagem;
-  familia: Familia | null;
-  pessoas: Pessoa[];
-  secoes: SecaoDaLista[];
-  tarefas: TarefaDaLista[];
-};
+export type { DadosDaLista } from './leitura';
 
 export type LeituraDaLista = { estado: 'carregando' } | { estado: 'pronto'; dados: DadosDaLista | null } | { estado: 'erro' };
-
-async function ler(ctx: ContextoDeAcesso, tripId: string, medicao: Medicao): Promise<DadosDaLista | null> {
-  if (!(await lerViagemParaLista(ctx, tripId))) return null;
-  // A medição nunca impede a gravação (B6); `list_generated` sai uma vez, quando a lista é gerada.
-  const inicio = Date.now();
-  const g = await garantirLista(ctx, tripId, { medicao });
-  // Tempo de gerar e gravar (NF-04, até 1 s), lido no registro do emulador; só a contagem e o tempo.
-  if (g.gerada && config.ambiente === 'local') console.info(`[campinguim:lista] lista gerada: ${String(g.itens)} itens em ${String(Date.now() - inicio)} ms`);
-  const lida = await lerViagemParaLista(ctx, tripId);
-  if (!lida) return null;
-  const [itens, tarefas] = await Promise.all([lerItens(ctx, tripId), tarefasDaVespera(ctx, tripId)]);
-  return { viagem: lida.viagem, familia: lida.familias[0] ?? null, pessoas: lida.pessoas, secoes: secoesDaLista(itens), tarefas };
-}
 
 /** A lista da viagem para a tela; `mudanca` é a contagem "N entraram, M saíram" a anunciar. */
 export function useListaDaViagem(tripId: string | undefined) {
@@ -47,6 +25,9 @@ export function useListaDaViagem(tripId: string | undefined) {
   const [leitura, setLeitura] = useState<LeituraDaLista>({ estado: 'carregando' });
   const [mudanca, setMudanca] = useState<MudancaDaLista | null>(null);
   const [vez, setVez] = useState(0);
+  // Quando a lista nasce e depois de cada mudança de estado, o aviso de 3 dias acompanha os itens a
+  // separar (1.6, RET-04).
+  const reavaliarLembretes = useReavaliarLembretes(tripId);
 
   useFocusEffect(
     useCallback(() => {
@@ -54,7 +35,13 @@ export function useListaDaViagem(tripId: string | undefined) {
       let vivo = true;
       const nova = tirarMudanca(tripId);
       if (nova) setMudanca(nova);
-      ler(ctx, tripId, medicao)
+      const aoGerar = ({ itens, ms }: { itens: number; ms: number }) => {
+        // Tempo de gerar e gravar (NF-04, até 1 s), lido no registro do emulador; só a contagem e o tempo.
+        if (config.ambiente === 'local') console.info(`[campinguim:lista] lista gerada: ${String(itens)} itens em ${String(ms)} ms`);
+        // A lista que nasce aqui já sai com o aviso de 3 dias no sistema (1.6, RET-04).
+        reavaliarLembretes();
+      };
+      lerDadosDaLista(ctx, tripId, { medicao, aoGerar })
         .then((dados) => {
           if (vivo) setLeitura({ estado: 'pronto', dados });
         })
@@ -66,7 +53,7 @@ export function useListaDaViagem(tripId: string | undefined) {
         vivo = false;
       };
       // `vez` relê depois de "Tentar de novo" ou de marcar uma tarefa.
-    }, [ctx, tripId, medicao, vez]),
+    }, [ctx, tripId, medicao, vez, reavaliarLembretes]),
   );
 
   const recarregar = useCallback(() => {
@@ -102,8 +89,9 @@ export function useListaDaViagem(tripId: string | undefined) {
           setLeitura({ estado: 'pronto', dados });
         },
         recarregar,
+        depoisDeMudarEstado: reavaliarLembretes,
       }),
-    [ctx, medicao, recarregar],
+    [ctx, medicao, recarregar, reavaliarLembretes],
   );
 
   if (banco.estado === 'erro') return { leitura: { estado: 'erro' } as LeituraDaLista, mudanca, recarregar, marcar, marcacao };

@@ -21,7 +21,9 @@ const MAIN_ACTIVITY = ['package com.campinguim.prova', '', 'import android.os.Bu
 const PERMITIDAS = {
   'android.permission.INTERNET': 'sincronização e funções do servidor',
   'android.permission.SCHEDULE_EXACT_ALARM': 'lembrete na hora certa (decisão D2, feature 1.6)',
-  'android.permission.VIBRATE': 'vem do modelo do Expo; não lê dado da pessoa. Fica fora da lista do ponto J9; a feature 1.6 confirma se o aviso vibra',
+  'android.permission.POST_NOTIFICATIONS': 'mostrar o lembrete local (Android 13 ou mais novo), pedida só com viagem com data (RET-03, feature 1.6)',
+  'android.permission.RECEIVE_BOOT_COMPLETED': 'o expo-notifications agenda de novo os lembretes depois que o celular reinicia (prova F0-3, caso c; feature 1.6)',
+  'android.permission.VIBRATE': 'o lembrete vibra no canal "Lembretes de viagem" (pendência T8 fechada na feature 1.6, docs/lembretes.md)',
   'com.campinguim.prova.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION': 'interna do Android (receptores do próprio app)',
 };
 
@@ -34,6 +36,9 @@ const PROIBIDAS = [
   'android.permission.ACCESS_COARSE_LOCATION',
   'android.permission.ACCESS_BACKGROUND_LOCATION',
   'com.google.android.c2dm.permission.RECEIVE',
+  // Do firebase-messaging (avisos por servidor), bloqueadas na 1.6: o lembrete local não as usa.
+  'android.permission.ACCESS_NETWORK_STATE',
+  'android.permission.WAKE_LOCK',
   'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE',
 ];
 

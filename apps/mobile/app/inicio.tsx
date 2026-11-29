@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Botao, CabecalhoEtapa, Divisoria, Folha, MensagemErro, Rodape, Tela, Texto, Vazio } from '../src/componentes';
+import { Botao, CabecalhoEtapa, Discreto, Divisoria, Folha, MensagemErro, Rodape, Tela, Texto, Vazio } from '../src/componentes';
 import { SecaoEmBreve } from '../src/emBreve/SecaoEmBreve';
 import { textos } from '../src/textos';
 import { useViagens } from '../src/viagens/ganchos';
@@ -12,7 +12,7 @@ import { viagensDoInicio } from '../src/viagens/navegacao';
 // Início (SPEC §7, "Mapa do app"; decisão P1; tela sem protótipo, composta com as peças da B2, P3):
 // a viagem em andamento em destaque, as demais abaixo, e "Nova viagem" no rodapé.
 // A seção "em breve" (1.11, DAT-05) fecha a parte de baixo (P1). Entram depois, por outra feature:
-// "repetir a última" e modelos (1.10). Sem mascote nesta tela.
+// "repetir a última" e modelos (1.10). Sem mascote nesta tela. No topo, "Ajustes" (1.6).
 export default function Inicio() {
   const router = useRouter();
   const leitura = useViagens();
@@ -56,6 +56,10 @@ export default function Inicio() {
       testID="inicio"
       rodape={<Rodape acoes={<Botao texto={textos.acoes.novaViagem} icone="mais" aoTocar={() => router.push('/viagem/nova')} testID="nova-viagem-botao" />} />}
     >
+      {/* Ajustes (1.6, P1): discreto, no topo. */}
+      <View style={estilos.topo}>
+        <Discreto texto={textos.ajustesDoApp.abrir} aoTocar={() => router.push('/ajustes')} testID="inicio-ajustes" />
+      </View>
       <CabecalhoEtapa marca={textos.app.nome} titulo={textos.inicio.titulo} subtitulo={textos.inicio.subtitulo} />
       <View style={estilos.conteudo}>{conteudo}</View>
       <SecaoEmBreve />
@@ -75,6 +79,7 @@ function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
 }
 
 const estilos = StyleSheet.create({
+  topo: { alignItems: 'flex-end' },
   conteudo: { marginTop: 8 },
   secao: { marginTop: 16 },
   rotulo: { marginBottom: 8 },

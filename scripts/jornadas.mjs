@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { adb, conferirSerial, EMULADORES, ligado, PACOTE } from './android.mjs';
+import { adb, conferirSerial, EMULADORES, ligado, PACOTE, permissoesDeAparelhoNovo } from './android.mjs';
 import { RAIZ, rodarRoteiro } from './maestro.mjs';
 
 const JORNADAS = path.join(RAIZ, 'e2e', 'jornadas');
@@ -60,6 +60,8 @@ async function principal() {
   for (const { jornada, arquivo } of roteiros) {
     const nome = path.basename(arquivo, path.extname(arquivo));
     const saida = path.join(saidaBase, jornada, nome);
+    // Cada roteiro começa com as permissões do app como num aparelho novo (o `clearState` não as zera).
+    permissoesDeAparelhoNovo(serial);
     const r = await rodarRoteiro(serial, arquivo, { saida });
     resultados.push({ jornada, nome, ...r });
     console.log(`  ${r.ok ? 'passou' : 'FALHOU'}  ${jornada}/${nome}  (${(r.ms / 1000).toFixed(1)} s)`);

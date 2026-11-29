@@ -1,0 +1,73 @@
+# 1.6, lembretes, parte 1 (roda pelo e2e/jornadas/1.6/lembretes.mjs, nunca sozinha): com o app
+# limpo, cria a viagem de referência com ida em ${DATA_DE_IDA} (4 dias depois de hoje, no relógio do
+# aparelho). A tela que explica os lembretes aparece ANTES do pedido do Android; "Permitir avisos" e
+# o "Permitir" do sistema levam à lista da viagem (o executor já deu o alarme exato pelo appops).
+# Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml.
+appId: "{{pacote}}"
+---
+- launchApp:
+    # Sem isto o Maestro concede todas as permissões ao abrir o app (padrão dele) e a explicação
+    # da permissão (1.6, RET-03) nunca aparece: o aviso começa como num aparelho novo.
+    permissions:
+      notifications: unset
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 30000
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: data-de-ida
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: data-de-ida
+- inputText: ${DATA_DE_IDA}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: criancas-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: permissao-explicar
+    timeout: 15000
+- assertNotVisible:
+    id: com.android.permissioncontroller:id/permission_allow_button
+- takeScreenshot: 1.6-21-explicacao
+- tapOn:
+    id: permissao-permitir
+- extendedWaitUntil:
+    visible:
+      id: com.android.permissioncontroller:id/permission_allow_button
+    timeout: 15000
+- tapOn:
+    id: com.android.permissioncontroller:id/permission_allow_button
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- takeScreenshot: 1.6-22-lista-com-data

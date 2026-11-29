@@ -75,6 +75,19 @@ export function desligar(serial) {
   adb(serial, ['emu', 'kill'], { permitirFalha: true });
 }
 
+/**
+ * Permissões do app como num aparelho novo: aviso (POST_NOTIFICATIONS) não pedido e alarme exato no
+ * padrão do sistema. Limpar os dados do app (`pm clear`, `clearState` do Maestro) não desfaz o que a
+ * pessoa já concedeu; sem isto, a tela que explica a permissão (1.6, RET-03) nunca aparece de novo.
+ */
+export function permissoesDeAparelhoNovo(serial) {
+  conferirSerial(serial);
+  const aviso = 'android.permission.POST_NOTIFICATIONS';
+  adb(serial, ['shell', 'pm', 'revoke', PACOTE, aviso], { permitirFalha: true });
+  adb(serial, ['shell', 'pm', 'clear-permission-flags', PACOTE, aviso, 'user-set', 'user-fixed'], { permitirFalha: true });
+  adb(serial, ['shell', 'cmd', 'appops', 'set', '--uid', PACOTE, 'SCHEDULE_EXACT_ALARM', 'default'], { permitirFalha: true });
+}
+
 /** Captura a tela do aparelho (PNG). */
 export function capturarTela(serial) {
   return /** @type {Buffer} */ (adb(serial, ['exec-out', 'screencap', '-p'], { encoding: 'buffer' }).stdout);
