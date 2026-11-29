@@ -8,7 +8,7 @@ import { Linking } from 'react-native';
 import { textos } from '../textos';
 import { CANAL_DOS_LEMBRETES } from './configuracao';
 import { dadosDoAviso, type LembretePlanejado } from './regras';
-import type { PermissaoDeAviso, SistemaDeAvisos } from './sistema';
+import { permissaoPelaResposta, type SistemaDeAvisos } from './sistema';
 
 let canalPronto: Promise<unknown> | null = null;
 function prepararCanal(): Promise<unknown> {
@@ -24,10 +24,6 @@ function prepararCanal(): Promise<unknown> {
   return canalPronto;
 }
 
-function permissaoDe(r: Notifications.NotificationPermissionsStatus): PermissaoDeAviso {
-  if (r.granted) return 'concedida';
-  return r.status === Notifications.PermissionStatus.UNDETERMINED ? 'nao-pedida' : 'negada';
-}
 
 /** Aviso que chega com o app aberto também aparece na barra (F0-3). Chamado uma vez, na raiz. */
 export function mostrarAvisosComOAppAberto(): void {
@@ -58,11 +54,12 @@ export const sistemaDoAparelho: SistemaDeAvisos = {
     }));
   },
   async lerPermissao() {
-    return permissaoDe(await Notifications.getPermissionsAsync());
+    return permissaoPelaResposta(await Notifications.getPermissionsAsync());
   },
   async pedirPermissao() {
     await prepararCanal();
-    return permissaoDe(await Notifications.requestPermissionsAsync());
+    // A pessoa acabou de responder (ou o sistema não pergunta mais): sem permissão é recusa.
+    return (await Notifications.requestPermissionsAsync()).granted ? 'concedida' : 'negada';
   },
   async lerAlarmeExato() {
     return (await Notifications.getExactAlarmPermissionsAsync()).granted;

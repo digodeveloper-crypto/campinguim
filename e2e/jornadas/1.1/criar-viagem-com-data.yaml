@@ -7,6 +7,10 @@ appId: "{{pacote}}"
 ---
 - launchApp:
     clearState: true
+    # Sem isto o Maestro concede todas as permissões ao abrir o app (padrão dele) e a explicação
+    # da permissão (1.6, RET-03) nunca aparece: o aviso começa como num aparelho novo.
+    permissions:
+      notifications: unset
 - extendedWaitUntil:
     visible:
       id: abertura
@@ -132,7 +136,10 @@ appId: "{{pacote}}"
 - takeScreenshot: 1.1-11-inicio-duas-viagens
 # Fecha e abre: duas em andamento, o app abre no Início
 - stopApp
-- launchApp
+- launchApp:
+    # "Agora não": o aviso segue não pedido (o padrão do Maestro concederia tudo ao abrir).
+    permissions:
+      notifications: unset
 - extendedWaitUntil:
     visible:
       id: inicio

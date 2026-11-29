@@ -10,7 +10,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { adb, conferirSerial, EMULADORES, ligado } from '../../../scripts/android.mjs';
+import { adb, conferirSerial, EMULADORES, ligado, permissoesDeAparelhoNovo } from '../../../scripts/android.mjs';
 import { RAIZ, rodarRoteiro } from '../../../scripts/maestro.mjs';
 
 const AQUI = path.join(path.dirname(fileURLToPath(import.meta.url)), 'capturas');
@@ -44,6 +44,7 @@ export async function rodarCapturas(serialDado = EMULADORES.a.serial) {
       adb(serial, ['shell', 'settings', 'put', 'system', 'font_scale', c.letra]);
       await dormir(3000);
       for (const roteiro of ['telas-concedida', 'telas-negada']) {
+        permissoesDeAparelhoNovo(serial);
         const r = await rodarRoteiro(serial, path.join(AQUI, `${roteiro}.yaml`), { saida: path.join(saida, c.nome, roteiro), variaveis: { CONDICAO: `1.6-${c.nome}` } });
         console.log(`  ${r.ok ? 'passou' : 'FALHOU'}  ${c.nome}/${roteiro}  (${(r.ms / 1000).toFixed(1)} s)`);
         if (!r.ok) {

@@ -22,7 +22,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { adb, capturarTela, conferirSerial, EMULADORES, ligado, PACOTE } from '../../../scripts/android.mjs';
+import { adb, capturarTela, conferirSerial, EMULADORES, ligado, PACOTE, permissoesDeAparelhoNovo } from '../../../scripts/android.mjs';
 import { RAIZ, rodarRoteiro } from '../../../scripts/maestro.mjs';
 import {
   abrirBarraDeAvisos,
@@ -98,6 +98,7 @@ export async function rodarLembretes(serialDado = EMULADORES.a.serial) {
   try {
     // 1. App limpo; alarme exato concedido (na tela do sistema seria "Alarmes e lembretes").
     adb(serial, ['shell', 'pm', 'clear', PACOTE]);
+    permissoesDeAparelhoNovo(serial);
     adb(serial, ['shell', 'cmd', 'appops', 'set', '--uid', PACOTE, 'SCHEDULE_EXACT_ALARM', 'allow']);
     const ida = dataDoAparelho(serial, 4);
     await roteiro('1-criar-com-data', { DATA_DE_IDA: digitada(ida) });

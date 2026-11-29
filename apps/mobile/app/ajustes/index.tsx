@@ -6,6 +6,7 @@ import { Botao, CabecalhoEtapa, CaixaMarcar, Folha, Mensagem, MensagemErro, Tela
 import { useBanco } from '../../src/dados/ProvedorDoBanco';
 import { sistemaDoAparelho } from '../../src/lembretes/avisosDoSistema';
 import { lembretesLigados, ligarLembretes, semFalhar } from '../../src/lembretes/motor';
+import { lerPermissaoDoAviso, pedirPermissaoDoAviso } from '../../src/lembretes/permissao';
 import type { PermissaoDeAviso } from '../../src/lembretes/sistema';
 import { textos } from '../../src/textos';
 
@@ -29,7 +30,7 @@ export default function Ajustes() {
     if (!ctx) return;
     const [ligados, permissao, alarmeExato] = await Promise.all([
       lembretesLigados(ctx),
-      semFalhar(() => sistemaDoAparelho.lerPermissao()),
+      semFalhar(() => lerPermissaoDoAviso({ ctx, sistema: sistemaDoAparelho })),
       semFalhar(() => sistemaDoAparelho.lerAlarmeExato()),
     ]);
     setEstado({ ligados, permissao: permissao ?? 'concedida', alarmeExato: alarmeExato ?? true });
@@ -52,7 +53,8 @@ export default function Ajustes() {
   }
 
   async function permitir() {
-    await semFalhar(() => sistemaDoAparelho.pedirPermissao());
+    if (!ctx) return;
+    await semFalhar(() => pedirPermissaoDoAviso({ ctx, sistema: sistemaDoAparelho }));
     await ler();
   }
 

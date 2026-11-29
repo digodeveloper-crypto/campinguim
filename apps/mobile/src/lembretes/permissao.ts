@@ -12,6 +12,8 @@ import type { PermissaoDeAviso, SistemaDeAvisos } from './sistema';
 
 /** A tela de explicação já foi mostrada (o resultado não importa: ela não volta). */
 export const CHAVE_PERMISSAO_EXPLICADA = 'lembretes_permissao_explicada';
+/** O pedido do sistema já foi mostrado: sem permissão depois disso, é recusa (e não "não pedida"). */
+export const CHAVE_PERMISSAO_PEDIDA = 'lembretes_permissao_pedida';
 /** A pessoa recusou o alarme exato: o app não pede de novo (D2). */
 export const CHAVE_ALARME_RECUSADO = 'lembretes_alarme_exato_recusado';
 
@@ -22,8 +24,24 @@ export type EtapaDaPermissao = 'explicar' | 'alarme' | 'negada' | 'pronto';
 
 export type EstadoDaPermissao = { permissao: PermissaoDeAviso; alarmeExato: boolean; alarmeRecusado: boolean };
 
-export async function lerEstadoDaPermissao({ ctx, sistema }: DependenciasDaPermissao): Promise<EstadoDaPermissao> {
-  const [permissao, alarmeExato, recusado] = await Promise.all([sistema.lerPermissao(), sistema.lerAlarmeExato(), lerEstado(ctx, CHAVE_ALARME_RECUSADO)]);
+/**
+ * A permissão do aviso como a pessoa a vê: o sistema diz se ainda pode perguntar; se o app já pediu e
+ * não tem a permissão, a pessoa recusou (Android 13+: depois de uma recusa o sistema ainda pergunta,
+ * mas a tela e os Ajustes mostram o estado negado com o atalho às configurações, P19).
+ */
+export async function lerPermissaoDoAviso({ ctx, sistema }: DependenciasDaPermissao): Promise<PermissaoDeAviso> {
+  const [permissao, pedida] = await Promise.all([sistema.lerPermissao(), lerEstado(ctx, CHAVE_PERMISSAO_PEDIDA)]);
+  return permissao === 'nao-pedida' && pedida !== null ? 'negada' : permissao;
+}
+
+/** O pedido do sistema; o app lembra que já pediu. */
+export async function pedirPermissaoDoAviso({ ctx, sistema }: DependenciasDaPermissao): Promise<PermissaoDeAviso> {
+  await gravarEstado(ctx, CHAVE_PERMISSAO_PEDIDA, '1');
+  return sistema.pedirPermissao();
+}
+
+export async function lerEstadoDaPermissao(deps: DependenciasDaPermissao): Promise<EstadoDaPermissao> {
+  const [permissao, alarmeExato, recusado] = await Promise.all([lerPermissaoDoAviso(deps), deps.sistema.lerAlarmeExato(), lerEstado(deps.ctx, CHAVE_ALARME_RECUSADO)]);
   return { permissao, alarmeExato, alarmeRecusado: recusado !== null };
 }
 
@@ -47,7 +65,7 @@ export async function precisaExplicarPermissao(deps: DependenciasDaPermissao): P
 
 /** "Permitir avisos": o pedido do sistema, depois da explicação. */
 export async function permitirAvisos(deps: DependenciasDaPermissao): Promise<EtapaDaPermissao> {
-  const permissao = await deps.sistema.pedirPermissao();
+  const permissao = await pedirPermissaoDoAviso(deps);
   const estado = await lerEstadoDaPermissao(deps);
   return etapaPeloEstado({ ...estado, permissao });
 }

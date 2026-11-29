@@ -30,12 +30,14 @@ import {
   concluirExplicacao,
   etapaPeloEstado,
   lerEstadoDaPermissao,
+  lerPermissaoDoAviso,
+  pedirPermissaoDoAviso,
   permitirAvisos,
   precisaExplicarPermissao,
   responderAlarmeExato,
 } from './permissao';
 import { dadosDoAviso, idDoLembrete, instanteAntesDe, lerDadosDoAviso, planejarLembretes, viagemDoId, type LembretePlanejado } from './regras';
-import type { AvisoAgendado, PermissaoDeAviso, SistemaDeAvisos } from './sistema';
+import { permissaoPelaResposta, type AvisoAgendado, type PermissaoDeAviso, type SistemaDeAvisos } from './sistema';
 
 // Feature 1.6 (SPEC §10; PRD E1-08, RET-02, RET-03, RET-04, NF-06). Relógio injetado; o sistema de
 // avisos é uma imitação em memória com a mesma porta do expo-notifications. O banco é o SQLite do
@@ -498,5 +500,33 @@ describe('permissão: explicação antes do pedido (RET-03), negada e alarme exa
     const negadaAntes = imitacao({ permissao: 'negada' });
     expect(await precisaExplicarPermissao({ ctx: ctx2, sistema: negadaAntes.sistema })).toBe(true);
     expect(etapaPeloEstado(await lerEstadoDaPermissao({ ctx: ctx2, sistema: negadaAntes.sistema }))).toBe('negada');
+  });
+
+  it('Android 13+: a permissão nunca pedida vem como "denied" do expo-notifications; o que vale é "ainda pode perguntar"', () => {
+    // Leitura real do emulador (Android 16, expo-notifications 58.1.9) antes de qualquer pedido:
+    // status "denied", granted false, canAskAgain true. Isso é "não pedida", não recusa.
+    expect(permissaoPelaResposta({ granted: false, canAskAgain: true })).toBe('nao-pedida');
+    expect(permissaoPelaResposta({ granted: false, canAskAgain: false })).toBe('negada');
+    expect(permissaoPelaResposta({ granted: true, canAskAgain: true })).toBe('concedida');
+  });
+
+  it('recusou uma vez (o Android ainda perguntaria): a tela e os Ajustes mostram negada, porque o app já pediu', async () => {
+    const { ctx } = await viagemComLista();
+    const base = imitacao();
+    // O sistema do Android 13+ depois de uma recusa: sem permissão, mas ainda pode perguntar.
+    const sistema: SistemaDeAvisos = { ...base.sistema, lerPermissao: async () => 'nao-pedida', pedirPermissao: async () => 'negada' };
+    const deps = { ctx, sistema };
+    expect(await lerPermissaoDoAviso(deps)).toBe('nao-pedida');
+    expect(await precisaExplicarPermissao(deps)).toBe(true);
+    expect(await permitirAvisos(deps)).toBe('negada');
+    expect(await lerPermissaoDoAviso(deps)).toBe('negada');
+    expect(etapaPeloEstado(await lerEstadoDaPermissao(deps))).toBe('negada');
+    // Permitida depois nas configurações do sistema: vale o que o sistema diz.
+    const depois = { ctx, sistema: { ...sistema, lerPermissao: async (): Promise<PermissaoDeAviso> => 'concedida' } };
+    expect(await lerPermissaoDoAviso(depois)).toBe('concedida');
+    // Pedido pelos Ajustes também conta como pedido.
+    const { ctx: ctx2 } = await viagemComLista();
+    await pedirPermissaoDoAviso({ ctx: ctx2, sistema });
+    expect(await lerPermissaoDoAviso({ ctx: ctx2, sistema })).toBe('negada');
   });
 });

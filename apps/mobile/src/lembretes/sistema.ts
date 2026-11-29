@@ -13,6 +13,17 @@ export type AvisoAgendado = { id: string; titulo: string | null; corpo: string |
  */
 export type PermissaoDeAviso = 'concedida' | 'nao-pedida' | 'negada';
 
+/**
+ * A leitura do sistema. No Android 13 ou mais novo, o expo-notifications 58.1.9 devolve `denied` também
+ * para a permissão que nunca foi pedida (status pelo "avisos ligados?", falso até a pessoa permitir);
+ * o que separa os dois casos é `canAskAgain`: o sistema ainda mostra o pedido. Quem decide se a pessoa
+ * já recusou é o app, que lembra se já pediu (`permissao.ts`).
+ */
+export function permissaoPelaResposta({ granted, canAskAgain }: { granted: boolean; canAskAgain: boolean }): PermissaoDeAviso {
+  if (granted) return 'concedida';
+  return canAskAgain ? 'nao-pedida' : 'negada';
+}
+
 export type SistemaDeAvisos = {
   agendar(lembrete: LembretePlanejado): Promise<void>;
   cancelar(id: string): Promise<void>;
