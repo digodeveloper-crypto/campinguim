@@ -6,7 +6,7 @@ Referências: `docs/SPEC.md` §10 e §13 (J3); decisões do piloto P1, P3, P19 (
 
 ## 1. Os avisos da 0.1.0
 
-Só os dois avisos antes da viagem (P19). Horários em `apps/mobile/src/lembretes/configuracao.ts` (SPEC §10: "os horários são premissas e ficam em config"), na hora local do aparelho:
+Só os dois avisos antes da viagem (P19). Os dois da volta ("Antes de sair" e "A barraca já secou?") entram pelo mesmo motor na 1.8 (`docs/volta.md`, seção 5). Horários em `apps/mobile/src/lembretes/configuracao.ts` (SPEC §10: "os horários são premissas e ficam em config"), na hora local do aparelho:
 
 | Aviso | Quando | Condição | Texto (SPEC §10, arquivo de textos) | `kind` |
 | --- | --- | --- | --- | --- |

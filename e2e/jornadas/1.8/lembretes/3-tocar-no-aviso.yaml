@@ -1,0 +1,17 @@
+# 1.8, lembretes, parte 3 (pelo lembretes.mjs): com a barra de avisos aberta pelo executor, toca no
+# lembrete "${AVISO}" e confere que abre a tela da viagem, não o Início (SPEC §10), com o botão da volta.
+appId: "{{pacote}}"
+---
+- tapOn:
+    text: "${AVISO}.*"
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 30000
+- assertNotVisible:
+    id: inicio
+- extendedWaitUntil:
+    visible:
+      id: abrir-volta
+    timeout: 15000
+- takeScreenshot: ${CAPTURA}

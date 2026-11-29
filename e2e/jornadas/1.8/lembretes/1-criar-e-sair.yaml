@@ -1,0 +1,82 @@
+# 1.8, lembretes, parte 1 (roda pelo e2e/jornadas/1.8/lembretes.mjs, nunca sozinha): com o app limpo, cria a
+# viagem de referência com ida em ${DATA_DE_IDA} (4 dias depois de hoje, no relógio do aparelho) e 2 noites,
+# explica e pede a permissão dos lembretes (1.6) e confirma a saída (1.5). A volta fica a 6 dias de hoje.
+# Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml.
+appId: "{{pacote}}"
+---
+- launchApp:
+    # Sem isto o Maestro concede todas as permissões ao abrir o app e a explicação da permissão
+    # nunca aparece: o aviso começa como num aparelho novo.
+    permissions:
+      notifications: unset
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 30000
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: data-de-ida
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: data-de-ida
+- inputText: ${DATA_DE_IDA}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: criancas-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: permissao-explicar
+    timeout: 15000
+- tapOn:
+    id: permissao-permitir
+- extendedWaitUntil:
+    visible:
+      id: com.android.permissioncontroller:id/permission_allow_button
+    timeout: 15000
+- tapOn:
+    id: com.android.permissioncontroller:id/permission_allow_button
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+# A saída é confirmada (1.5): a volta passa a abrir pela tela da viagem.
+- tapOn:
+    id: vou-sair
+- extendedWaitUntil:
+    visible:
+      id: saida
+    timeout: 15000
+- tapOn:
+    id: confirmar-saida
+- extendedWaitUntil:
+    visible:
+      id: abrir-volta
+    timeout: 15000
+- takeScreenshot: 1.8-21-viagem-em-estadia

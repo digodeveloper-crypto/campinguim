@@ -1,0 +1,426 @@
+# Feature 1.8, concluir a volta sem itens pendentes (E1-10; P16): viagem de mochila de 1 noite (51 itens, 4 deles
+# tarefas). Confere cada item, faz as tarefas e conclui: sem aviso, com "Volta concluída." na hora.
+# Os itens e as chaves (volta-item-<chave do catálogo>-conferido) são os da lista que o catálogo gera para esta
+# viagem (docs/volta.md, seção 10). Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml.
+appId: "{{pacote}}"
+---
+- evalScript: '${output.m = function (modelo, valores) { var r = modelo; for (var k in valores) { r = r.split("{" + k + "}").join(String(valores[k])); } return r; }; output.progresso = function (feitos, total) { var falta = total - feitos; return output.m("{{textos.volta.progressoFalado}}", { feitos: feitos, total: total, resto: falta === 0 ? "{{textos.volta.completo}}" : output.m(falta === 1 ? "{{textos.volta.faltam_um}}" : "{{textos.volta.faltam}}", { n: falta }) }); }; output.categoria = function (nome, feitos, total) { return output.m("{{textos.volta.categoriaAria}}", { categoria: nome, feitos: feitos, total: total }); }; output.aviso = function (n) { return output.m(n === 1 ? "{{textos.volta.faltamConferir_um}}" : "{{textos.volta.faltamConferir}}", { n: n }); }; output.lembrete = output.m("{{textos.mensagens.lembrete}}", { dias: 2 })}'
+- setAirplaneMode: disabled
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 30000
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-backpack
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+
+# ---- A saída é confirmada (1.5) e a volta abre pela tela da viagem ----------------------------
+- tapOn:
+    id: vou-sair
+- extendedWaitUntil:
+    visible:
+      id: saida
+    timeout: 15000
+- tapOn:
+    id: confirmar-saida
+- extendedWaitUntil:
+    visible:
+      id: abrir-volta
+    timeout: 15000
+- tapOn:
+    id: abrir-volta
+- extendedWaitUntil:
+    visible:
+      id: volta
+    timeout: 15000
+- assertVisible: '${output.progresso(0, 51)}'
+
+# ---- Os itens, categoria por categoria (a primeira já vem aberta) --------------------------------
+- scrollUntilVisible:
+    element:
+      id: volta-item-barraca-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-barraca-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-lona_chao-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-lona_chao-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-espeques-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-espeques-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-martelo-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-martelo-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-kit_reparo-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-kit_reparo-conferido
+- tapOn: '${output.categoria("{{textos.categorias.dormir}}", 0, 3)}'
+- scrollUntilVisible:
+    element:
+      id: volta-item-saco_dormir-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-saco_dormir-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-isolante-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-isolante-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-travesseiro-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-travesseiro-conferido
+- tapOn: '${output.categoria("{{textos.categorias.cozinha}}", 0, 11)}'
+- scrollUntilVisible:
+    element:
+      id: volta-item-fogareiro-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-fogareiro-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-gas-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-gas-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-isqueiro-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-isqueiro-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-para_vento-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-para_vento-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-panelas-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-panelas-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-utensilios-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-utensilios-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-tabua-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-tabua-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-pratos-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-pratos-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-louca-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-louca-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-sacos_lixo-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-sacos_lixo-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-papel_toalha-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-papel_toalha-conferido
+- tapOn: '${output.categoria("{{textos.categorias.comida_bebida}}", 0, 4)}'
+- scrollUntilVisible:
+    element:
+      id: volta-item-agua-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-agua-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-gelo-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-gelo-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-basicos-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-basicos-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-lanches-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-lanches-conferido
+- tapOn: '${output.categoria("{{textos.categorias.roupa}}", 0, 6)}'
+- scrollUntilVisible:
+    element:
+      id: volta-item-mudas-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-mudas-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-roupa_dormir-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-roupa_dormir-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-agasalho-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-agasalho-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-calcado-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-calcado-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-chinelo-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-chinelo-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-chapeu-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-chapeu-conferido
+- tapOn: '${output.categoria("{{textos.categorias.higiene}}", 0, 6)}'
+- scrollUntilVisible:
+    element:
+      id: volta-item-toalha-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-toalha-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-kit_higiene-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-kit_higiene-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-papel_hig-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-papel_hig-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-protetor-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-protetor-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-repelente-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-repelente-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-ducha-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-ducha-conferido
+- tapOn: '${output.categoria("{{textos.categorias.socorros_seguranca}}", 0, 5)}'
+- scrollUntilVisible:
+    element:
+      id: volta-item-kit_socorros-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-kit_socorros-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-lanterna-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-lanterna-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-lampiao-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-lampiao-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-pilhas-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-pilhas-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-bateria_portatil-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-bateria_portatil-conferido
+- tapOn: '${output.categoria("{{textos.categorias.ferramentas_energia}}", 0, 6)}'
+- scrollUntilVisible:
+    element:
+      id: volta-item-canivete-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-canivete-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-varal-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-varal-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-fita-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-fita-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-extensao-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-extensao-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-adaptador-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-adaptador-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-item-carregadores-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-carregadores-conferido
+- tapOn: '${output.categoria("{{textos.categorias.lazer_documentos}}", 0, 1)}'
+- scrollUntilVisible:
+    element:
+      id: volta-item-jogos-conferido
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-jogos-conferido
+# ---- As quatro tarefas da lista (itens-tarefa), com "feito" -----------------------------------------
+- scrollUntilVisible:
+    element:
+      id: volta-tarefas
+    direction: DOWN
+    timeout: 60000
+- tapOn: "Comida das refeições.*: {{textos.estados.feito}}"
+- tapOn: "Remédios de uso contínuo.*: {{textos.estados.feito}}"
+- tapOn: "Documentos e carteira.*: {{textos.estados.feito}}"
+- tapOn: "Dinheiro em espécie.*: {{textos.estados.feito}}"
+- scrollUntilVisible:
+    element:
+      id: volta-progresso
+    direction: UP
+    timeout: 60000
+- assertVisible: '${output.progresso(51, 51)}'
+- assertVisible: "{{textos.volta.completo}}"
+- takeScreenshot: 1.8-08-tudo-conferido
+
+# ---- Concluir sem itens pendentes: conclui na hora, sem aviso -------------------------------------
+- tapOn:
+    id: volta-concluir
+- extendedWaitUntil:
+    visible:
+      id: volta-concluida
+    timeout: 15000
+- assertNotVisible:
+    id: volta-aviso
+- assertVisible: "{{textos.volta.concluida}}"
+- takeScreenshot: 1.8-09-concluida-sem-pendencias
+
