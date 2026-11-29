@@ -98,7 +98,7 @@ Nenhuma migração: o "feito" das tarefas usa `tarefa_da_viagem` e o estado da v
 
 ## 9. Decisões minhas, para o responsável rever na validação da 0.1.0
 
-1. **A hora do "A barraca já secou?" é 18h** (a SPEC não diz a hora).
+1. **A hora do "A barraca já secou?" é 18h** (a SPEC não diz a hora). Aceita pelo piloto como premissa de configuração (P32); o responsável confirma na validação da 0.1.0.
 2. **"Secar ou lavar em casa" conta como conferido** no progresso e não fica destacado.
 3. **Desligar "secar" volta a conferido**, não a não conferido.
 4. **As tarefas "Em casa" não têm "feito"** nesta tela (como no protótipo); a 1.9 decide.
