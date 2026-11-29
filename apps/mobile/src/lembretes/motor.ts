@@ -14,10 +14,11 @@
 // nada a mais é guardado no banco.
 import type { ContextoDeAcesso } from '../dados/acesso/contexto';
 import { gravarEstado, lerEstado } from '../dados/acesso/local';
-import { listarViagens, obterViagem } from '../dados/acesso/viagens';
+import { listarViagens, obterViagem, type Viagem } from '../dados/acesso/viagens';
 import { contarItensASeparar } from '../lista/gravar';
+import { situacaoDaVolta } from '../volta/estado';
 import { TENTATIVAS_DE_AGENDAR } from './configuracao';
-import { lerDadosDoAviso, planejarLembretes, viagemDoId, type LembretePlanejado, type ViagemDoLembrete } from './regras';
+import { lerDadosDoAviso, planejarLembretes, viagemDoId, type LembretePlanejado } from './regras';
 import type { AvisoAgendado, SistemaDeAvisos } from './sistema';
 
 export type DependenciasDoMotor = {
@@ -46,10 +47,12 @@ function emFila<T>(fn: () => Promise<T>): Promise<T> {
   return vez;
 }
 
-async function planejarViagem(ctx: ContextoDeAcesso, viagem: ViagemDoLembrete, ligados: boolean, agora: number): Promise<LembretePlanejado[]> {
-  if (!ligados || !viagem.start_date || viagem.deleted_at !== null) return [];
+async function planejarViagem(ctx: ContextoDeAcesso, viagem: Viagem, ligados: boolean, agora: number): Promise<LembretePlanejado[]> {
+  if (!ligados || viagem.deleted_at !== null) return [];
   const itensASeparar = await contarItensASeparar(ctx, viagem.id);
-  return planejarLembretes({ viagem, itensASeparar, ligados }, agora);
+  // A volta (1.8): "Antes de sair" precisa de data; "A barraca já secou?" vale também sem data.
+  const volta = await situacaoDaVolta(ctx, viagem);
+  return planejarLembretes({ viagem, itensASeparar, ligados, volta }, agora);
 }
 
 const igual = (agendado: AvisoAgendado, planejado: LembretePlanejado): boolean => {

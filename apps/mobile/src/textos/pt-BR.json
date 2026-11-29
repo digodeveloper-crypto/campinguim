@@ -354,7 +354,19 @@
     "categoriaAria": "{categoria}: {feitos} de {total} conferidos",
     "alternarConferido": "{nome}: conferido",
     "alternarSecar": "{nome}: secar ou lavar em casa",
-    "alternarFeito": "{tarefa}: feito"
+    "alternarFeito": "{tarefa}: feito",
+    "carregando": "Abrindo o checklist da volta.",
+    "vazia": "Nenhum item na lista para conferir.",
+    "progressoFalado": "Progresso da volta: {feitos} de {total} conferidos. {resto}",
+    "faltam": "Faltam {n} para conferir.",
+    "faltam_um": "Falta {n} para conferir.",
+    "completo": "Tudo conferido.",
+    "faltamConferir": "Faltam {n} itens sem conferir. Eles ficam marcados como não conferidos.",
+    "faltamConferir_um": "Falta {n} item sem conferir. Ele fica marcado como não conferido.",
+    "concluirAssimMesmo": "Concluir assim mesmo",
+    "voltarAConferir": "Voltar a conferir",
+    "concluida": "Volta concluída. A próxima parada é Em casa.",
+    "voltarAViagem": "Voltar à viagem"
   },
   "emCasa": {
     "titulo": "Depois da viagem",

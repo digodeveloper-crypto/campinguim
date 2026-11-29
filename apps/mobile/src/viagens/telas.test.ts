@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest';
 const MOBILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const APP = path.join(MOBILE, 'app');
 /** Componentes de tela (montam pedaços de tela com Rota, cabeçalho ou mascote). */
-const PASTAS_DE_COMPONENTES = [path.join(MOBILE, 'src', 'viagens'), path.join(MOBILE, 'src', 'emBreve'), path.join(MOBILE, 'src', 'lista')];
+const PASTAS_DE_COMPONENTES = [path.join(MOBILE, 'src', 'viagens'), path.join(MOBILE, 'src', 'emBreve'), path.join(MOBILE, 'src', 'lista'), path.join(MOBILE, 'src', 'volta')];
 /** A galeria é ferramenta de desenvolvimento (só no ambiente local) e mostra os componentes um a um. */
 const FORA = [path.join(APP, 'galeria')];
 
