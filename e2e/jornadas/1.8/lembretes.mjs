@@ -3,7 +3,7 @@
 // `lembretes/` com o adb (sempre por scripts/android.mjs e scripts/relogio-e-aviao.mjs, o mesmo da 1.6):
 //   1. app limpo, alarme exato dado pelo appops; cria a viagem de referência com ida daqui a 4 dias e 2 noites
 //      (a volta é daqui a 6 dias), confirma a saída; com o app em primeiro plano, o alarme "Antes de sair" já
-//      está no sistema, no último dia às 8h (hora local do aparelho), junto dos dois de antes da viagem;
+//      está no sistema, no último dia às 8h (hora local do aparelho), (o de 3 dias e a véspera já saíram com a saída confirmada, 1.5);
 //   2. app fechado, modo avião, relógio adiantado para o último dia, 7:59:30: chega "Antes de sair: confira o
 //      que veio com você"; tocar abre a tela da viagem, com o botão do checklist da volta;
 //   3. com o relógio no último dia, abre o checklist e marca a barraca para "secar ou lavar em casa": "Lembrete

@@ -276,13 +276,14 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
     const s = imitacao();
     const deps = { ctx, sistema: s.sistema, agora: () => ANTES };
     await reagendarTodosOsLembretes(deps);
-    expect(s.ids().sort()).toEqual([`${tripId}:eve_reminder`, `${tripId}:pack_reminder`, `${outra.viagem.tripId}:eve_reminder`, `${outra.viagem.tripId}:pack_reminder`].sort());
+    expect(s.ids().sort()).toEqual([`${tripId}:eve_reminder`, `${tripId}:pack_reminder`, `${tripId}:return_checklist`, `${outra.viagem.tripId}:eve_reminder`, `${outra.viagem.tripId}:pack_reminder`, `${outra.viagem.tripId}:return_checklist`].sort());
     const r = await confirmarSaida(ctx, tripId, undefined, undefined, { sistema: s.sistema, agora: () => ANTES });
     expect(r.confirmou).toBe(true);
-    expect(s.ids().sort()).toEqual([`${outra.viagem.tripId}:eve_reminder`, `${outra.viagem.tripId}:pack_reminder`].sort());
+    // Os da volta (1.8) seguem: a viagem que saiu ainda tem o "Antes de sair" no último dia.
+    expect(s.ids().sort()).toEqual([`${tripId}:return_checklist`, `${outra.viagem.tripId}:eve_reminder`, `${outra.viagem.tripId}:pack_reminder`, `${outra.viagem.tripId}:return_checklist`].sort());
     // Uma passada geral depois (abrir o app) não traz os avisos de volta.
     await reagendarTodosOsLembretes(deps);
-    expect(s.ids().filter((id) => id.startsWith(tripId))).toEqual([]);
+    expect(s.ids().filter((id) => id.startsWith(tripId))).toEqual([`${tripId}:return_checklist`]);
   });
 
   it('um erro do sistema de avisos não desfaz a saída', async () => {

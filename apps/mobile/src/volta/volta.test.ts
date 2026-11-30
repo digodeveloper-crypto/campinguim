@@ -386,11 +386,11 @@ describe('concluir a volta (P16: permitido com itens não conferidos; P6; B6)', 
 describe('lembretes da volta pelo motor da 1.6 (E1-10; SPEC §10; P19, P30 D1 e D8)', () => {
   const fim = hora(2026, 12, 20, 8);
 
-  it('"Antes de sair" no último dia às 8h, junto com os dois de antes da viagem, só com data', async () => {
+  it('"Antes de sair" no último dia às 8h, só com data; os dois de antes da viagem já não valem (a viagem saiu, 1.5)', async () => {
     const v = await viagemEmEstadia();
     const s = imitacao();
     await reavaliarLembretes({ ctx: v.ctx, sistema: s.sistema, agora: () => ANTES }, v.tripId);
-    expect(s.ids()).toEqual([`${v.tripId}:pack_reminder`, `${v.tripId}:eve_reminder`, `${v.tripId}:return_checklist`]);
+    expect(s.ids()).toEqual([`${v.tripId}:return_checklist`]);
     expect(s.de(`${v.tripId}:return_checklist`)).toMatchObject({ corpo: textos.notificacoes.checklistDaVolta, quando: fim });
     expect(textos.notificacoes.checklistDaVolta).toBe('Antes de sair: confira o que veio com você');
     expect(HORARIOS.checklistDaVolta).toEqual({ diasDepoisDoFim: 0, hora: 8, minuto: 0 });
@@ -409,7 +409,7 @@ describe('lembretes da volta pelo motor da 1.6 (E1-10; SPEC §10; P19, P30 D1 e 
     await abrirVolta(v.ctx, v.tripId, () => fim + 1000);
     await concluirVolta(v.ctx, v.tripId);
     await reavaliarLembretes(deps, v.tripId);
-    expect(s.ids()).toEqual([`${v.tripId}:pack_reminder`, `${v.tripId}:eve_reminder`]);
+    expect(s.ids()).toEqual([]);
     // Depois do último dia às 8h, o aviso já não entra.
     const w = await viagemEmEstadia();
     const sw = imitacao();
