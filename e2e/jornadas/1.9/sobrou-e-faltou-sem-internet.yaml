@@ -1,0 +1,274 @@
+# Feature 1.9 em modo avião (SPEC §4; cartão 1.9, item 5: "Em modo avião também"): o mesmo caminho de
+# sobrou-e-faltou.yaml, do começo ao fim sem rede, fechando e abrindo o app no meio de Em casa. Termina com o
+# modo avião desligado.
+# Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml. Os nomes dos itens ("Ração", "Cartucho de gás") e
+# o aviso "sobrou da última vez" vêm do catálogo (packages/content), como as tarefas nas jornadas da 1.8.
+appId: "{{pacote}}"
+---
+- evalScript: '${output.m = function (modelo, valores) { var r = modelo; for (var k in valores) { r = r.split("{" + k + "}").join(String(valores[k])); } return r; }; output.linha = function (nome, marca) { return output.m("{{textos.aprendizado.linha}}", { nome: nome, marca: marca }); }; output.reduzido = function (de, para) { return output.m("{{textos.aprendizado.reduzido}}", { sobrou: "sobrou da última vez", de: de, para: para }); }; output.mudaram = function (n) { return output.m(n === 1 ? "{{textos.aprendizado.mudaram_um}}" : "{{textos.aprendizado.mudaram}}", { n: n }); }; output.desfeito = function (nome) { return output.m("{{textos.aprendizado.desfeito}}", { nome: nome }); }; output.levado = function (q) { return output.m("{{textos.emCasa.levado}}", { q: q }); }}'
+- setAirplaneMode: enabled
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 120000
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: pets-mais
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: pets-mais
+- scrollUntilVisible:
+    element:
+      id: clima-cold
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: clima-cold
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+# ---- Saída confirmada (1.5), volta concluída (1.8): a ação principal passa a "Em casa" (P33) ---------
+- tapOn:
+    id: vou-sair
+- extendedWaitUntil:
+    visible:
+      id: saida
+    timeout: 15000
+- tapOn:
+    id: confirmar-saida
+- extendedWaitUntil:
+    visible:
+      id: abrir-volta
+    timeout: 15000
+- tapOn:
+    id: abrir-volta
+- extendedWaitUntil:
+    visible:
+      id: volta
+    timeout: 15000
+- tapOn:
+    id: volta-concluir
+- extendedWaitUntil:
+    visible:
+      id: volta-concluir-assim-mesmo
+    timeout: 15000
+- tapOn:
+    id: volta-concluir-assim-mesmo
+- extendedWaitUntil:
+    visible:
+      id: volta-concluida
+    timeout: 15000
+- tapOn:
+    id: volta-voltar-a-viagem
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: abrir-em-casa
+    timeout: 15000
+- assertNotVisible:
+    id: abrir-volta
+- takeScreenshot: 1.9-aviao-01-lista-com-em-casa
+- tapOn:
+    id: abrir-em-casa
+- extendedWaitUntil:
+    visible:
+      id: em-casa
+    timeout: 15000
+- assertVisible: "{{textos.emCasa.titulo}}"
+- assertVisible: "{{textos.emCasa.sobrouEFaltou}}"
+- assertVisible: "{{textos.emCasa.intro}}"
+- assertVisible: '${output.levado("2")}'
+- takeScreenshot: 1.9-aviao-02-em-casa
+# ---- Respostas: sobrou, faltou, excludentes; tocar de novo desmarca ------------------------------------
+- scrollUntilVisible:
+    element:
+      id: em-casa-item-gas
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: em-casa-gas-sobrou
+- assertVisible:
+    id: em-casa-gas-sobrou
+    checked: true
+- scrollUntilVisible:
+    element:
+      id: em-casa-item-gelo
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: em-casa-gelo-sobrou
+- assertVisible:
+    id: em-casa-gelo-sobrou
+    checked: true
+- scrollUntilVisible:
+    element:
+      id: em-casa-item-gelo
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: em-casa-gelo-faltou
+- assertVisible:
+    id: em-casa-gelo-faltou
+    checked: true
+- assertVisible:
+    id: em-casa-gelo-sobrou
+    checked: false
+- tapOn:
+    id: em-casa-gelo-faltou
+- assertVisible:
+    id: em-casa-gelo-faltou
+    checked: false
+- scrollUntilVisible:
+    element:
+      id: em-casa-item-racao
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: em-casa-racao-faltou
+- assertVisible:
+    id: em-casa-racao-faltou
+    checked: true
+- takeScreenshot: 1.9-aviao-03-respondido
+# ---- Sair no meio e voltar: as respostas ficam e a viagem segue aberta (SPEC §7; P40 D4) ----------------
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: abrir-em-casa
+    timeout: 15000
+- tapOn:
+    id: abrir-em-casa
+- extendedWaitUntil:
+    visible:
+      id: em-casa
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: em-casa-item-gas
+    direction: DOWN
+    timeout: 60000
+- assertVisible:
+    id: em-casa-gas-sobrou
+    checked: true
+- scrollUntilVisible:
+    element:
+      id: em-casa-item-racao
+    direction: DOWN
+    timeout: 60000
+- assertVisible:
+    id: em-casa-racao-faltou
+    checked: true
+# ---- Concluir: o registro fecha -----------------------------------------------------------------------
+- tapOn:
+    id: em-casa-proxima
+- extendedWaitUntil:
+    visible:
+      id: em-casa-fim
+    timeout: 15000
+- assertVisible: "{{textos.emCasa.fim}}"
+- takeScreenshot: 1.9-aviao-04-registro-fechado
+- tapOn:
+    id: em-casa-ver-viagens
+- extendedWaitUntil:
+    visible:
+      id: inicio
+    timeout: 15000
+# ---- Viagem seguinte: o que faltou entra, com a marca e a faixa da primeira abertura -------------------
+- tapOn:
+    id: nova-viagem-botao
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: aprendizado-resumo
+    timeout: 15000
+- assertVisible: "{{textos.novaViagem.oQueMudou}}"
+- assertVisible: '${output.mudaram(1)}'
+- assertVisible: '${output.linha("Ração", "{{textos.aprendizado.faltouNaUltima}}")}'
+- takeScreenshot: 1.9-aviao-05-lista-nova-o-que-mudou
+- scrollUntilVisible:
+    element:
+      id: item-racao-aprendizado
+    direction: DOWN
+    timeout: 60000
+- assertVisible:
+    id: item-racao-aprendizado-desfazer
+- takeScreenshot: 1.9-aviao-06-marca-na-linha
+# ---- A faixa só na primeira abertura: fechar e abrir o app ---------------------------------------------
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 30000
+- assertNotVisible:
+    id: aprendizado-resumo
+- scrollUntilVisible:
+    element:
+      id: item-racao-aprendizado
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: item-racao-aprendizado-desfazer
+- extendedWaitUntil:
+    visible: '${output.desfeito("Ração")}'
+    timeout: 10000
+- assertNotVisible:
+    id: item-racao-aprendizado
+- assertVisible:
+    id: item-racao
+- takeScreenshot: 1.9-aviao-07-desfeito
+- setAirplaneMode: disabled
