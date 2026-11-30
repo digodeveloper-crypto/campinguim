@@ -330,7 +330,7 @@
     "saidaConfirmada": "Saída confirmada.",
     "faltam": "{n} itens separados ainda fora do carro.",
     "faltam_um": "{n} item separado ainda fora do carro.",
-    "completo": "{feitos} de {total} no carro. Carga fechada.",
+    "completo": "Carga fechada.",
     "noCarroAria": "{nome}: está no carro"
   },
   "estadia": {

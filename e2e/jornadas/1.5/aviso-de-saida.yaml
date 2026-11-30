@@ -7,7 +7,7 @@
 #      em "separei", como a tela 6 do protótipo.
 #   5. "Vou sair": as duas listas (3 separados fora do carro; "Nada ficou sem separar."), o botão "Sair
 #      assim mesmo" e o mascote em alerta.
-#   6. Leva os 3 ao carro: "69 de 69 no carro. Carga fechada.", o botão passa a "Confirmar saída" e o
+#   6. Leva os 3 ao carro: "69 de 69 no carro" e a frase "Carga fechada.", o botão passa a "Confirmar saída" e o
 #      mascote comemora. As tarefas da véspera seguem no grupo próprio.
 #   7. Confirma: volta à lista com "Saída confirmada.", sem o botão "Vou sair". Fecha e abre o app: a
 #      viagem segue como saiu. O aparelho conta uma saída confirmada.

@@ -6,7 +6,7 @@ Referências: PRD E1-06 e §10 ("Estados do item"); `docs/SPEC.md` §3 (`trip.st
 
 ## 1. O que a pessoa vê
 
-O botão **"Vou sair"** é a **única ação principal do rodapé** da lista (uma ação principal por etapa, decisão P33), enquanto a viagem está em `packing` (lista pronta, ainda não saiu). "Editar respostas" deixou o rodapé e é ação secundária da `BarraDaLista` (uma linha de ações abaixo das respostas; a 1.3 junta "Adicionar item" ali). Ao tocar em "Vou sair":
+O botão **"Vou sair"** é a **única ação principal do rodapé** da lista (uma ação principal por etapa, decisão P33), enquanto a viagem está em `packing` (lista pronta, ainda não saiu). "Editar respostas" deixou o rodapé e é ação secundária da barra do alto, no `AcoesDaLista` da 1.3 (junto de "Adicionar item"). Ao tocar em "Vou sair":
 
 | Situação | O que acontece |
 | --- | --- |
@@ -16,7 +16,7 @@ O botão **"Vou sair"** é a **única ação principal do rodapé** da lista (um
 O aviso tem, de cima para baixo (protótipo Rumo, tela 6):
 
 - o cabeçalho "Conferir a carga" (parada Carregar) com o mascote: `pose-alerta` com item fora do carro, `pose-comemorando` com tudo no carro, **também ao abrir a tela já com a carga fechada** (D5). Um mascote só: a rota vai sem o dela (`<Rota comMascote={false}>`), e a trava de um mascote por tela (T9) confere;
-- o progresso, só de itens: "{x} de {y} no carro", o que falta e a régua. Com item separado fora do carro: "{n} itens separados ainda fora do carro."; só com itens a separar: "Faltam {n} para o carro."; sem nada fora: "{x} de {y} no carro. Carga fechada.". Anunciado a cada mudança (região `polite`);
+- o progresso, só de itens: "{x} de {y} no carro", o que falta e a régua. Com item separado fora do carro: "{n} itens separados ainda fora do carro."; só com itens a separar: "Faltam {n} para o carro."; sem nada fora: só "Carga fechada." abaixo do número (o "{x} de {y} no carro" já está acima). Anunciado a cada mudança (região `polite`);
 - **"Separados e fora do carro"**: os itens `set_aside`, por categoria como a lista principal (categoria que abre e recolhe, "x de y no carro" da categoria inteira). Vazio: "Nenhum item separado ficou fora do carro.";
 - **"Não separados"**: os itens `todo`, também por categoria. Vazio: "Nada ficou sem separar.";
 - o grupo **"Tarefas da véspera"** (D3, P30), só com as que ainda não estão feitas, cada uma com "feito" (a regra da 1.2, `marcarTarefa`). Some quando todas estão feitas;
@@ -73,7 +73,7 @@ Nenhuma chave `[PENDENTE]` era desta feature.
 
 | Onde | O que | Por quê |
 | --- | --- | --- |
-| `apps/mobile/app/viagem/[id]/index.tsx` e `src/lista/BarraDaLista.tsx` (1.2) | O rodapé fica só com `BotaoVouSair` (e `SaidaConfirmada` ao lado da frase da mudança); "Editar respostas" vai para a nova propriedade `acoes` da `BarraDaLista` | Decisão P33: uma ação principal por etapa; a 1.3 funde "Adicionar item" na mesma linha. A 1.8 e a 1.7 também mexem na tela da viagem |
+| `apps/mobile/app/viagem/[id]/index.tsx` (1.2) | O rodapé fica só com `BotaoVouSair` (e `SaidaConfirmada` ao lado das frases da mudança e do aviso da edição); "Editar respostas" fica só no `AcoesDaLista` da 1.3 (a `BarraDaLista` não foi tocada) | Decisão P33/P34: uma ação principal por etapa. A 1.8 e a 1.7 também mexem na tela da viagem |
 | `apps/mobile/src/lembretes/regras.ts` (1.6) | `planejarLembretes` não gera os avisos de 3 dias e da véspera quando `trip.status` não é `planning` nem `packing`; `ViagemDoLembrete` ganha `status` opcional; teste em `lembretes.test.ts` | Decisão P33 (toque mínimo autorizado): quem saiu não recebe aviso de antes da viagem |
 | `e2e/jornadas/1.2/*.yaml`, `e2e/jornadas/1.6/lembretes/2-mudar-data.yaml` | Só o sentido da rolagem até `editar-respostas` (agora no alto: `UP`) | O botão saiu do rodapé fixo |
 | `apps/mobile/src/lista/` | Só a pasta nova `saida/` | Cartão, item 4 |

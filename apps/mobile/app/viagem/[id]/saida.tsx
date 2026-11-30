@@ -123,7 +123,7 @@ function Progresso({ aviso }: { aviso: AvisoDeSaida }) {
   const numero = t('lista.progressoNoCarro', { feitos: contagem.noCarro, total: contagem.total });
   // Com item separado fora do carro, a frase é a do protótipo; só com itens a separar, a da lista.
   const frase = cargaFechada
-    ? t('avisoDeSaida.completo', { feitos: contagem.noCarro, total: contagem.total })
+    ? t('avisoDeSaida.completo')
     : contagem.separadosFora > 0
       ? t('avisoDeSaida.faltam', { n: contagem.separadosFora })
       : t('lista.faltam', { n: contagem.foraDoCarro });

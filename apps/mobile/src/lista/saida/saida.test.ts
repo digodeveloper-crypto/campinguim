@@ -130,7 +130,7 @@ describe('carga fechada, botão e "sem pendência" (D4 e D5)', () => {
     expect(rotulo(depois.cargaFechada)).toBe('Confirmar saída');
   });
 
-  it('marcar "está no carro" ali tira o item da lista e atualiza o "x de y no carro. Carga fechada."', async () => {
+  it('marcar "está no carro" ali tira o item da lista e atualiza o "x de y no carro" e fecha a carga', async () => {
     const v = await comLista();
     const fora = await tresSeparadosFora(v);
     const { marcacao, dados, esperar } = await marcarOsTres(v);
@@ -147,7 +147,7 @@ describe('carga fechada, botão e "sem pendência" (D4 e D5)', () => {
     await esperar();
     const fim = montarAviso(dados().secoes, []);
     expect(fim.separadosFora).toEqual([]);
-    expect(t('avisoDeSaida.completo', { feitos: fim.contagem.noCarro, total: fim.contagem.total })).toBe('69 de 69 no carro. Carga fechada.');
+    expect(t('avisoDeSaida.completo')).toBe('Carga fechada.');
     // E a gravação no aparelho acompanhou a tela.
     expect((await lerItens(v.ctx, v.tripId)).filter((i) => i.estado.packState === 'in_car')).toHaveLength(69);
   });
