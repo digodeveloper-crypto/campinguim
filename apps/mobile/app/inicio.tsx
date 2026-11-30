@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Botao, CabecalhoEtapa, Discreto, Divisoria, Folha, MensagemErro, Rodape, Tela, Texto, Vazio } from '../src/componentes';
 import { SecaoEmBreve } from '../src/emBreve/SecaoEmBreve';
+import { SecaoRepetir } from '../src/repetir/SecaoRepetir';
 import { textos } from '../src/textos';
 import { useViagens } from '../src/viagens/ganchos';
 import { LinhaDaViagem } from '../src/viagens/LinhaDaViagem';
@@ -11,8 +12,9 @@ import { viagensDoInicio } from '../src/viagens/navegacao';
 
 // Início (SPEC §7, "Mapa do app"; decisão P1; tela sem protótipo, composta com as peças da B2, P3):
 // a viagem em andamento em destaque, as demais abaixo, e "Nova viagem" no rodapé.
-// A seção "em breve" (1.11, DAT-05) fecha a parte de baixo (P1). Entram depois, por outra feature:
-// "repetir a última" e modelos (1.10). Sem mascote nesta tela. No topo, "Ajustes" (1.6).
+// A seção "em breve" (1.11, DAT-05) fecha a parte de baixo (P1). "Repetir a última" e os modelos salvos
+// (1.10, P44 D1) ficam logo abaixo da viagem em andamento, antes das outras viagens (que crescem com o
+// tempo). Sem mascote nesta tela. No topo, "Ajustes" (1.6).
 export default function Inicio() {
   const router = useRouter();
   const leitura = useViagens();
@@ -35,6 +37,7 @@ export default function Inicio() {
               </Folha>
             </Secao>
           ) : null}
+          <SecaoRepetir />
           {demais.length > 0 ? (
             <Secao titulo={textos.inicio.outras}>
               <Folha>

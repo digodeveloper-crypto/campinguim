@@ -12,7 +12,7 @@ import { versaoLocal } from './migracoes';
 // O relatório não leva chave, nome digitado nem conteúdo: só nomes de passos, contagens e as
 // tabelas do banco.
 
-export const TABELAS_SO_LOCAIS = ['estado_local', 'evento_local', 'tarefa_da_viagem', 'migracao_local'] as const;
+export const TABELAS_SO_LOCAIS = ['estado_local', 'evento_local', 'tarefa_da_viagem', 'modelo', 'migracao_local'] as const;
 
 export type PassoDaVerificacao = { passo: string; ok: boolean; detalhe?: string };
 export type RelatorioDaVerificacao = { ok: boolean; versaoLocal: number; tabelas: TabelaDoBanco[]; passos: PassoDaVerificacao[] };

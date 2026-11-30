@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { FaixaDoQueMudou } from '../../../src/aprendizado/FaixaDoQueMudou';
 import { useAprendizadoNaLista, useEmCasaDisponivel } from '../../../src/aprendizado/ganchos';
-import { Botao, CabecalhoEtapa, Categoria, Divisoria, FaixaTarefa, Folha, marcaDaEtapa, Mensagem, MensagemErro, Rodape, Rota, Tela, Texto, Vazio } from '../../../src/componentes';
+import { Botao, CabecalhoEtapa, Categoria, Discreto, Divisoria, FaixaTarefa, Folha, marcaDaEtapa, Mensagem, MensagemErro, Rodape, Rota, Tela, Texto, Vazio } from '../../../src/componentes';
 import { jaSaiu } from '../../../src/estadia/disponibilidade';
 import { AcoesDaLista } from '../../../src/lista/AcoesDaLista';
 import { BarraDaLista, MudancaDaResposta } from '../../../src/lista/BarraDaLista';
@@ -36,6 +36,7 @@ import { subtituloDaViagem } from '../../../src/viagens/descricao';
 // Aprendizado (1.9): na primeira abertura da lista nova, a faixa "O que mudou pela última viagem" no alto,
 // com "Desfazer" por item; a marca fica na linha do item. Em `returning`, com a volta concluída, a ação
 // principal do rodapé passa a "Em casa" (P33).
+// "Salvar como modelo" (1.10, P44 D1): ação discreta no fim da lista, fora do rodapé e da barra.
 // "Voltar" leva ao Início (também quando o app abriu direto nesta viagem; decisão P1).
 // Um mascote nesta tela: o da parada atual na rota.
 export default function TelaDaLista() {
@@ -163,6 +164,10 @@ export default function TelaDaLista() {
       ) : null}
 
       <SecaoRemovidos tripId={viagem.id} itens={removidos} aoRestaurar={reler} />
+
+      <View style={estilos.modelo}>
+        <Discreto texto={textos.novaViagem.salvarComoModelo} aoTocar={() => router.push(`/modelos?salvar=${viagem.id}`)} testID="salvar-como-modelo" />
+      </View>
     </Tela>
   );
 }
@@ -171,4 +176,5 @@ const estilos = StyleSheet.create({
   bloco: { marginTop: 16 },
   rotulo: { marginBottom: 8 },
   tarefas: { gap: 8 },
+  modelo: { marginTop: 16, alignItems: 'flex-start' },
 });

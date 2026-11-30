@@ -68,6 +68,25 @@ export const MIGRACOES: readonly Migracao[] = [
       ) strict`,
     ],
   },
+  {
+    versao: 4,
+    nome: 'modelo',
+    comandos: [
+      // Feature 1.10, decisões P18 e P44 do piloto (30/11/2026): modelos de lista salvos pela pessoa
+      // (E1-12). Só deste aparelho, nunca sincroniza na 0.1.0 (a SPEC, seção 3, não tem a entidade;
+      // sincronizar fica para a 2.2). `respostas` e `itens` são JSON do app (`src/repetir/modelo.ts`):
+      // as respostas da viagem sem data e os ajustes da lista (itens manuais, quantidades editadas e
+      // removidos), sem estados. Apagar um modelo apaga a linha.
+      `create table modelo (
+        id text primary key not null,
+        nome text not null,
+        respostas text not null,
+        itens text not null,
+        criado_em text not null,
+        atualizado_em text not null
+      ) strict`,
+    ],
+  },
 ];
 
 export const VERSAO_LOCAL_ATUAL = MIGRACOES.reduce((maior, m) => Math.max(maior, m.versao), 0);
