@@ -9,6 +9,7 @@ import type { ItemGravado } from '../../../../src/lista/conversao';
 import { useDadosDoItem, useGravarDepois, type DadosDoItem } from '../../../../src/lista/edicao/ganchos';
 import { mudarNota, mudarQuantidade, removerDaLista, renomearItem, restaurarNaLista } from '../../../../src/lista/edicao/operacoes';
 import { LIMITES_DA_EDICAO } from '../../../../src/lista/edicao/validacao';
+import { useFaltouDoItem } from '../../../../src/estadia/ganchos';
 import { podeMarcarComprar } from '../../../../src/lista/marcacao/estados';
 import { marcaDoItem } from '../../../../src/lista/marcacao/secoes';
 import { useItemDaViagem } from '../../../../src/lista/marcacao/useItem';
@@ -224,7 +225,39 @@ function BlocoDoEstado({ tripId, itemId }: { tripId: string; itemId: string }) {
         ) : null}
         <Mensagem texto={compra ? textos.item.marcadoParaComprar : null} testID="item-comprar-mensagem" />
       </View>
+
+      <BlocoDoFaltou tripId={tripId} itemId={item.id} nome={item.nome} inicial={item.estado.missing} />
     </>
+  );
+}
+
+/**
+ * "Faltou" no item (PRD E1-09, feature 1.7): a linha da lista abre esta tela e este botão anota, em
+ * dois toques. Só liga na data de ida ou depois de sair (P35 D2); desligar vale sempre. Não mexe em
+ * estado, quantidade nem nota.
+ */
+function BlocoDoFaltou({ tripId, itemId, nome, inicial }: { tripId: string; itemId: string; nome: string; inicial: boolean }) {
+  const faltou = useFaltouDoItem(tripId, itemId, inicial);
+  const bloqueado = faltou.pronto && !faltou.disponivel && !faltou.faltou;
+  return (
+    <View style={estilos.bloco}>
+      <BotaoMarca
+        texto={textos.estados.faltou}
+        icone="faltou"
+        ligado={faltou.faltou}
+        desativado={!faltou.pronto || bloqueado}
+        falado={t('item.faltouAria', { nome })}
+        aoTocar={faltou.alternar}
+        testID="item-faltou"
+      />
+      {bloqueado ? (
+        <Texto uso="secundario" cor="textoSuave" style={estilos.dica} testID="item-faltou-dica">
+          {textos.estadia.itemDisponibilidade}
+        </Texto>
+      ) : null}
+      <Mensagem texto={faltou.faltou ? textos.estadia.itemAnotado : null} testID="item-faltou-mensagem" />
+      {faltou.erro ? <MensagemErro mensagem={textos.estadia.erroAoGravar} testID="item-faltou-erro" /> : null}
+    </View>
   );
 }
 

@@ -1,0 +1,180 @@
+# Feature 1.7, sem internet (SPEC §4: "o app nunca espera a rede para responder a um toque"; cartão 1.7,
+# item 5): o mesmo roteiro do "faltou", com o modo avião ligado do começo ao fim: dois toques a partir
+# da lista, o painel com a escolha da lista e o nome escrito; fecha e abre o app, ainda sem rede, e tudo
+# continua gravado. A J2 completa é da 1.13.
+# Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml. O texto digitado é dado da pessoa.
+appId: "{{pacote}}"
+---
+- setAirplaneMode: enabled
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 120000
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 120000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: pets-mais
+    direction: DOWN
+    timeout: 120000
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: pets-mais
+- scrollUntilVisible:
+    element:
+      id: clima-cold
+    direction: DOWN
+    timeout: 120000
+- tapOn:
+    id: clima-cold
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+
+# Dois toques a partir da lista, sem rede
+- scrollUntilVisible:
+    element:
+      id: item-lanterna
+    direction: DOWN
+    timeout: 120000
+    centerElement: true
+- tapOn: "Lanterna, 2, .*"
+# Com a letra grande o botão "faltou" fica mais abaixo na tela do item: rolar não é um toque
+- scrollUntilVisible:
+    element:
+      id: item-faltou
+    direction: DOWN
+    timeout: 120000
+    centerElement: true
+- tapOn:
+    id: item-faltou
+- assertVisible: "{{textos.estadia.itemAnotado}}"
+- takeScreenshot: 1.7-12-aviao-item-faltou
+- scrollUntilVisible:
+    element:
+      id: voltar
+    direction: UP
+    timeout: 120000
+- tapOn:
+    id: voltar
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+
+# Sair para o camping (1.5): "Vou sair" e "Confirmar saída" (ou "Sair assim mesmo", mesmo botão). Depois da
+# saída a barra da lista troca "Editar respostas" por "Faltou algo" (P37).
+- scrollUntilVisible:
+    element:
+      id: vou-sair
+    direction: DOWN
+    timeout: 120000
+    centerElement: true
+- tapOn:
+    id: vou-sair
+- extendedWaitUntil:
+    visible:
+      id: confirmar-saida
+    timeout: 15000
+- tapOn:
+    id: confirmar-saida
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- assertNotVisible:
+    id: editar-respostas
+
+# A estadia, o painel e um nome escrito, sem rede
+- scrollUntilVisible:
+    element:
+      id: faltou-algo-lista
+    direction: UP
+    timeout: 120000
+    centerElement: true
+- tapOn:
+    id: faltou-algo-lista
+- extendedWaitUntil:
+    visible:
+      id: estadia
+    timeout: 15000
+- tapOn:
+    id: faltou-algo
+- extendedWaitUntil:
+    visible:
+      id: faltou-painel
+    timeout: 15000
+- tapOn:
+    id: faltou-nome
+- inputText: "Fita isolante"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: faltou-categoria-ferramentas_energia
+    direction: DOWN
+    timeout: 120000
+    centerElement: true
+- tapOn:
+    id: faltou-categoria-ferramentas_energia
+- scrollUntilVisible:
+    element:
+      id: faltou-anotar
+    direction: UP
+    timeout: 120000
+    centerElement: true
+- tapOn:
+    id: faltou-anotar
+- extendedWaitUntil:
+    visible: "Fita isolante"
+    timeout: 15000
+- assertVisible:
+    id: faltou-linha-lanterna
+- takeScreenshot: 1.7-13-aviao-estadia
+
+# Fecha e abre, ainda sem rede: tudo gravado
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: faltou-algo-lista
+    direction: DOWN
+    timeout: 120000
+    centerElement: true
+- tapOn:
+    id: faltou-algo-lista
+- extendedWaitUntil:
+    visible:
+      id: estadia
+    timeout: 15000
+- assertVisible:
+    id: faltou-linha-lanterna
+- assertVisible: "Fita isolante"
+- takeScreenshot: 1.7-14-aviao-reaberto
+- setAirplaneMode: disabled

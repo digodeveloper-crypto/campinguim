@@ -30,14 +30,21 @@ export function LinhaDoItem({ item, aoMudar, aoAbrir }: Props) {
       testID={`item-${item.catalogKey ?? item.id}`}
     />
   );
-  if (!item.estado.needBuy) return linha;
-  // "Preciso comprar" é uma marca à parte (PRD §10): ícone e texto na própria linha, nunca só cor.
+  if (!item.estado.needBuy && !item.estado.missing) return linha;
+  // "Preciso comprar" e "faltou" (1.7) são marcas à parte (PRD §10): ícone e texto na própria linha, nunca só cor.
   return (
     <View>
       {linha}
-      <View style={[estilos.compra, { backgroundColor: cores.superficie }]} testID={`item-${item.catalogKey ?? item.id}-comprar`}>
-        <LinhaEstado estado="comprar" />
-      </View>
+      {item.estado.needBuy ? (
+        <View style={[estilos.compra, { backgroundColor: cores.superficie }]} testID={`item-${item.catalogKey ?? item.id}-comprar`}>
+          <LinhaEstado estado="comprar" />
+        </View>
+      ) : null}
+      {item.estado.missing ? (
+        <View style={[estilos.compra, { backgroundColor: cores.superficie }]} testID={`item-${item.catalogKey ?? item.id}-faltou`}>
+          <LinhaEstado estado="faltou" />
+        </View>
+      ) : null}
     </View>
   );
 }

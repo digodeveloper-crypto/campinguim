@@ -3,6 +3,7 @@ import { Fragment, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Botao, CabecalhoEtapa, Categoria, Divisoria, FaixaTarefa, Folha, marcaDaEtapa, Mensagem, MensagemErro, Rodape, Rota, Tela, Texto, Vazio } from '../../../src/componentes';
+import { jaSaiu } from '../../../src/estadia/disponibilidade';
 import { AcoesDaLista } from '../../../src/lista/AcoesDaLista';
 import { BarraDaLista, MudancaDaResposta } from '../../../src/lista/BarraDaLista';
 import { useAvisoDaEdicao } from '../../../src/lista/edicao/ganchos';
@@ -29,6 +30,7 @@ import { subtituloDaViagem } from '../../../src/viagens/descricao';
 // inteira para fora da primeira tela.
 // Editar a lista (1.3): "Adicionar item" na barra do alto, o item que abre a própria tela e, no fim, a seção
 // "Removidos" com "Restaurar".
+// "Faltou algo" (1.7) é o ponto de entrada da estadia e só aparece depois da saída (P37: a barra tem sempre duas ações).
 // "Voltar" leva ao Início (também quando o app abriu direto nesta viagem; decisão P1).
 // Um mascote nesta tela: o da parada atual na rota.
 export default function TelaDaLista() {
@@ -68,6 +70,8 @@ export default function TelaDaLista() {
   const { viagem, secoes, removidos, tarefas } = dados;
   const itens = itensDasSecoes(secoes);
   const secoesVisiveis = secoesNoFiltro(secoes, filtro);
+  // Depois da saída a viagem está no camping (P41): a rota e a marca do cabeçalho deixam de dizer "Carregar".
+  const parada = jaSaiu(viagem.status) ? 'camping' : 'carregar';
   return (
     <Tela
       testID="viagem"
@@ -93,11 +97,16 @@ export default function TelaDaLista() {
         />
       }
     >
-      <Rota atual="carregar" />
-      <CabecalhoEtapa marca={marcaDaEtapa({ parada: 'carregar' })} titulo={viagem.name ?? textos.viagem.nomeSemData} subtitulo={subtituloDaViagem(viagem)} aoVoltar={voltar} />
+      <Rota atual={parada} />
+      <CabecalhoEtapa marca={marcaDaEtapa({ parada })} titulo={viagem.name ?? textos.viagem.nomeSemData} subtitulo={subtituloDaViagem(viagem)} aoVoltar={voltar} />
       <BarraDaLista dados={dados}>
-        <PainelDaMarcacao progresso={progressoDaLista(itens, tarefas)} contagens={contarPorFiltro(itens)} filtro={filtro} aoFiltrar={setFiltro} />
-        <AcoesDaLista aoAdicionar={() => router.push(`/viagem/${viagem.id}/adicionar`)} aoEditarRespostas={() => router.push(`/viagem/${viagem.id}/editar`)} />
+        <PainelDaMarcacao progresso={progressoDaLista(itens, tarefas)} contagens={contarPorFiltro(itens)} filtro={filtro} aoFiltrar={setFiltro} status={viagem.status} />
+        <AcoesDaLista
+          status={viagem.status}
+          aoAdicionar={() => router.push(`/viagem/${viagem.id}/adicionar`)}
+          aoEditarRespostas={() => router.push(`/viagem/${viagem.id}/editar`)}
+          aoFaltouAlgo={() => router.push(`/viagem/${viagem.id}/estadia`)}
+        />
       </BarraDaLista>
 
       <View style={estilos.bloco} testID="lista-categorias">
