@@ -68,6 +68,7 @@ Nota sobre D4: o texto original dizia que o caminho era "adicionar item" (que re
 - **Ordem da lista de "faltou".** Não há coluna de "quando faltou" (a 1.7 não tem migração); a ordem é a hora da última alteração do item, que, na prática, é a própria marca. Mexer no item depois (por exemplo, "preciso comprar") pode trocar a posição dele. Se o responsável quiser a ordem exata, a coluna entra por migração e pela SPEC §3.
 - **Item novo é `a separar`.** O item que nasce da anotação tem `pack_state` `todo` e conta no total do progresso e no "a separar" do aviso de saída (1.5). Se isso incomodar (o item já está no camping), é decisão de produto para a 1.5 e a 1.8 (D6: "faltou" fica fora da conferência da volta).
 - **Depois de "returning".** Quando o checklist da volta abre (1.8), o "faltou" deixa de valer (a estadia acabou); quem quiser anotar "faltou" depois disso é decisão de produto.
+- **Depois de "Confirmar saída" a pessoa volta à Lista (P39).** A tela "Durante a estadia" não abre sozinha: a Lista mostra "Saída confirmada." e a barra do alto passa a ter "Adicionar item" e "Faltou algo"; a estadia fica a um toque, o que atende a P14. Ponto para o responsável conferir ao validar a etapa: se preferir que a saída leve direto à estadia, a mudança é do destino em `saida.tsx` e `BotaoVouSair.tsx` (1.5) e das jornadas da 1.5.
 - **Teclado no painel.** O painel é um `Modal`: conferido no emulador (capturas em `docs/evidencias/1.7/`).
 
 ## 7. Testes e jornadas
