@@ -115,8 +115,8 @@ appId: "{{pacote}}"
 - scrollUntilVisible:
     element:
       id: editar-respostas
-    direction: DOWN
-    timeout: 30000
+    direction: UP
+    timeout: 120000
 # Editar respostas: clima para calor (L4: entram 5, saem 3)
 - tapOn:
     id: editar-respostas
@@ -142,11 +142,11 @@ appId: "{{pacote}}"
     timeout: 15000
 - assertVisible: '${"{{textos.lista.mudancaDaResposta}}".replace("{entraram}", "5").replace("{sairam}", "3")}'
 - takeScreenshot: 1.2-06-mudanca-calor
-# A lista ficou onde estava (mais abaixo): sobe até o Dormir; o lençol entrou e a manta saiu
+# A lista volta no alto ("Editar respostas" fica na barra do alto): desce até o Dormir; o lençol entrou e a manta saiu
 - scrollUntilVisible:
     element:
       id: item-lencol
-    direction: UP
+    direction: DOWN
     timeout: 120000
 - assertVisible: "Lençol ou forro leve, 4, .*"
 - assertNotVisible:

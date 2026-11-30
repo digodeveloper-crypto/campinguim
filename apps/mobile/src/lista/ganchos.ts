@@ -61,6 +61,9 @@ export function useListaDaViagem(tripId: string | undefined) {
     setVez((n) => n + 1);
   }, []);
 
+  /** Relê a lista depois de uma edição (sem voltar ao "carregando"). */
+  const reler = useCallback(() => setVez((n) => n + 1), []);
+
   /** Marca ou desmarca "feito" numa tarefa e relê (sem voltar ao "carregando"). */
   const marcar = useCallback(
     async (key: string, feito: boolean) => {
@@ -94,6 +97,6 @@ export function useListaDaViagem(tripId: string | undefined) {
     [ctx, medicao, recarregar, reavaliarLembretes],
   );
 
-  if (banco.estado === 'erro') return { leitura: { estado: 'erro' } as LeituraDaLista, mudanca, recarregar, marcar, marcacao };
-  return { leitura, mudanca, recarregar, marcar, marcacao };
+  if (banco.estado === 'erro') return { leitura: { estado: 'erro' } as LeituraDaLista, mudanca, recarregar, reler, marcar, marcacao };
+  return { leitura, mudanca, recarregar, reler, marcar, marcacao };
 }
