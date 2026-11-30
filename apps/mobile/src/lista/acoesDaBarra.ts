@@ -4,7 +4,7 @@
 // respostas da viagem já não mudam depois da saída. Função pura: a tela só desenha o que ela devolve.
 export type AcaoDaBarra = 'adicionar' | 'editar' | 'faltou';
 
-export function acoesDaBarra(status: string): readonly AcaoDaBarra[] {
+export function acoesDaBarra(status: string | null): readonly AcaoDaBarra[] {
   switch (status) {
     case 'traveling':
     case 'returning':

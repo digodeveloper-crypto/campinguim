@@ -14,7 +14,7 @@ import { acoesDaBarra } from './acoesDaBarra';
 
 type Props = {
   /** Estado da viagem (P6): decide quais duas ações aparecem. */
-  status: string;
+  status: string | null;
   aoAdicionar: () => void;
   aoEditarRespostas: () => void;
   /** "Faltou algo" (1.7): o ponto de entrada da tela "Durante a estadia". */
