@@ -3,6 +3,7 @@ import { Fragment, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Botao, CabecalhoEtapa, Categoria, Divisoria, FaixaTarefa, Folha, marcaDaEtapa, Mensagem, MensagemErro, Rodape, Rota, Tela, Texto, Vazio } from '../../../src/componentes';
+import { faltouDisponivel } from '../../../src/estadia/disponibilidade';
 import { AcoesDaLista } from '../../../src/lista/AcoesDaLista';
 import { BarraDaLista, MudancaDaResposta } from '../../../src/lista/BarraDaLista';
 import { useAvisoDaEdicao } from '../../../src/lista/edicao/ganchos';
@@ -29,6 +30,7 @@ import { subtituloDaViagem } from '../../../src/viagens/descricao';
 // inteira para fora da primeira tela.
 // Editar a lista (1.3): "Adicionar item" na barra do alto, o item que abre a própria tela e, no fim, a seção
 // "Removidos" com "Restaurar".
+// "Faltou algo" (1.7) é o ponto de entrada da estadia, só quando o "faltou" está disponível (P35 D2).
 // "Voltar" leva ao Início (também quando o app abriu direto nesta viagem; decisão P1).
 // Um mascote nesta tela: o da parada atual na rota.
 export default function TelaDaLista() {
@@ -97,7 +99,11 @@ export default function TelaDaLista() {
       <CabecalhoEtapa marca={marcaDaEtapa({ parada: 'carregar' })} titulo={viagem.name ?? textos.viagem.nomeSemData} subtitulo={subtituloDaViagem(viagem)} aoVoltar={voltar} />
       <BarraDaLista dados={dados}>
         <PainelDaMarcacao progresso={progressoDaLista(itens, tarefas)} contagens={contarPorFiltro(itens)} filtro={filtro} aoFiltrar={setFiltro} />
-        <AcoesDaLista aoAdicionar={() => router.push(`/viagem/${viagem.id}/adicionar`)} aoEditarRespostas={() => router.push(`/viagem/${viagem.id}/editar`)} />
+        <AcoesDaLista
+          aoAdicionar={() => router.push(`/viagem/${viagem.id}/adicionar`)}
+          aoEditarRespostas={() => router.push(`/viagem/${viagem.id}/editar`)}
+          aoFaltouAlgo={faltouDisponivel(viagem) ? () => router.push(`/viagem/${viagem.id}/estadia`) : undefined}
+        />
       </BarraDaLista>
 
       <View style={estilos.bloco} testID="lista-categorias">

@@ -269,6 +269,7 @@
     "removido": "Removido da lista.",
     "marcadoParaComprar": "Marcado para comprar.",
     "comprarAria": "{nome}: preciso comprar",
+    "faltouAria": "{nome}: faltou",
     "comprarSaiAoSeparar": "A marca de comprar sai quando o item é separado.",
     "motivoGerado": "Porque {razoes}.",
     "nome": "Nome",
@@ -342,7 +343,17 @@
     "escreverONome": "Escrever o nome",
     "escolherDaLista": "Ou escolha da lista",
     "anotado": "{nome}: faltou.",
-    "nivel": "{nivel}"
+    "nivel": "{nivel}",
+    "indisponivel": "O “faltou” abre a partir da data de ida ou depois de sair.",
+    "tirar": "Tirar de faltou",
+    "tirarAria": "Tirar {nome} de faltou",
+    "tirado": "{nome}: tirado de faltou.",
+    "doCatalogo": "Do catálogo, fora da lista",
+    "anotarNome": "Anotar “{nome}”",
+    "semItemNaLista": "Nenhum item da lista com esse nome.",
+    "erroAoGravar": "Não deu para anotar agora. Tente de novo.",
+    "itemAnotado": "Anotado em faltou.",
+    "itemDisponibilidade": "Fica disponível a partir da data de ida ou depois de sair."
   },
   "volta": {
     "titulo": "Checklist da volta",

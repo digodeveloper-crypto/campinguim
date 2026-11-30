@@ -10,12 +10,17 @@ import { Botao } from '../componentes';
 import { tokens, useTema } from '../tema';
 import { textos } from '../textos';
 
-type Props = { aoAdicionar: () => void; aoEditarRespostas: () => void };
+type Props = {
+  aoAdicionar: () => void;
+  aoEditarRespostas: () => void;
+  /** "Faltou algo" (1.7): o ponto de entrada da tela "Durante a estadia"; só existe quando o "faltou" está disponível. */
+  aoFaltouAlgo?: (() => void) | undefined;
+};
 
 /** A partir daqui a letra é grande: os botões empilham. */
 export const LETRA_QUE_EMPILHA = 1.15;
 
-export function AcoesDaLista({ aoAdicionar, aoEditarRespostas }: Props) {
+export function AcoesDaLista({ aoAdicionar, aoEditarRespostas, aoFaltouAlgo }: Props) {
   const { fator } = useTema();
   const empilha = fator >= LETRA_QUE_EMPILHA;
   const comum: ViewStyle = { minHeight: tokens.alvo.minimo, paddingVertical: 0, paddingHorizontal: 8, gap: 0 };
@@ -29,6 +34,9 @@ export function AcoesDaLista({ aoAdicionar, aoEditarRespostas }: Props) {
         testID="editar-respostas"
         style={empilha ? { ...comum, flexBasis: '100%' } : { ...comum, flexGrow: 1.25 }}
       />
+      {aoFaltouAlgo ? (
+        <Botao tipo="secundario" texto={textos.acoes.faltouAlgo} icone="faltou" aoTocar={aoFaltouAlgo} testID="faltou-algo-lista" style={empilha ? { ...comum, flexBasis: '100%' } : comum} />
+      ) : null}
     </View>
   );
 }
