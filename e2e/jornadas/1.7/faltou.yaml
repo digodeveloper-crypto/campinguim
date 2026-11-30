@@ -130,6 +130,8 @@ appId: "{{pacote}}"
     centerElement: true
 - assertVisible:
     id: faltou-algo-lista
+- assertNotVisible: "Faltam .* para o carro.*"
+- assertVisible: "{{textos.lista.naEstadia}}"
 - takeScreenshot: 1.7-03b-lista-depois-da-saida
 
 # A tela Durante a estadia: a Lanterna já está anotada

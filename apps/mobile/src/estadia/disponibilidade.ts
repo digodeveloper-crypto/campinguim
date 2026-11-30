@@ -15,6 +15,11 @@ export function diaLocal(agora: Date): string {
   return `${String(agora.getFullYear())}-${dois(agora.getMonth() + 1)}-${dois(agora.getDate())}`;
 }
 
+/** A viagem já saiu para o camping (P6: `traveling` e `returning`): a Lista deixa de ser a parada "Carregar" (P41). */
+export function jaSaiu(status: string | null): boolean {
+  return status === 'traveling' || status === 'returning';
+}
+
 export function faltouDisponivel(viagem: SituacaoParaFaltou, agora: Date = new Date()): boolean {
   if (viagem.status === 'traveling') return true;
   if (viagem.status !== 'packing') return false;

@@ -44,6 +44,8 @@ Fora disso o botão "Faltou algo" fica desativado com o texto "O “faltou” ab
 
 Mudanças mínimas fora da pasta própria (autorizadas pelo cartão e por P15): `LinhaDoItem.tsx` (a marca "faltou" na linha, como a de "preciso comprar"), `AcoesDaLista.tsx`, `acoesDaBarra.ts` e `app/viagem/[id]/index.tsx` (a barra com duas ações, P37) e o bloco "faltou" na tela do item (`app/viagem/[id]/item/[itemId].tsx`).
 
+**A Lista depois da saída (P41, observação do QA).** Com a viagem em `traveling` ou `returning`, a Lista deixa de dizer "Parada 2 de 5 · Carregar": a rota e a marca do cabeçalho ficam na parada do camping, e a frase "Faltam N para o carro." (e "Tudo no carro. Parada 2 concluída.") dá lugar a "Viagem em andamento. Toque em “Faltou algo” se precisar." (texto `lista.naEstadia`). O número "x de y no carro" e a régua continuam. Pura em `jaSaiu(status)` e `textoDoQueFalta(progresso, status)`; teste em `src/lista/depoisDaSaida.test.ts`.
+
 ## 4. Decisões e dúvidas do cartão (item 11)
 
 | # | Resposta | De onde |

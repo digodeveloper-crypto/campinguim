@@ -22,19 +22,21 @@ type Props = {
   contagens: Contagens;
   filtro: Filtro;
   aoFiltrar: (filtro: Filtro) => void;
+  /** Estado da viagem: depois da saída a frase de progresso é a da estadia (P41). */
+  status?: string | null;
 };
 
-export function PainelDaMarcacao({ progresso, contagens, filtro, aoFiltrar }: Props) {
+export function PainelDaMarcacao({ progresso, contagens, filtro, aoFiltrar, status = null }: Props) {
   return (
     <View>
       {/* Anunciado a cada mudança (região `polite`), como `aria-live` no protótipo. */}
-      <View style={estilos.progresso} accessible accessibilityLiveRegion="polite" accessibilityLabel={progressoFalado(progresso)} testID="lista-progresso">
+      <View style={estilos.progresso} accessible accessibilityLiveRegion="polite" accessibilityLabel={progressoFalado(progresso, status)} testID="lista-progresso">
         <View style={estilos.numero}>
           <Texto uso="numeroProgresso" semLeitura testID="progresso-total">
             {t('lista.progressoNoCarro', { feitos: progresso.feitos, total: progresso.total })}
           </Texto>
           <Texto cor="textoSuave" semLeitura testID="progresso-faltam">
-            {textoDoQueFalta(progresso)}
+            {textoDoQueFalta(progresso, status)}
           </Texto>
         </View>
         <Regua feitos={progresso.feitos} total={progresso.total} />
