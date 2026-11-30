@@ -20,6 +20,10 @@ describe('ações da barra da lista (P37)', () => {
     }
   });
 
+  it('viagem fechada: só "Adicionar item" (P43)', () => {
+    expect(acoesDaBarra('closed')).toEqual(['adicionar']);
+  });
+
   it('nunca mais de duas ações, em nenhum estado da viagem', () => {
     for (const status of ['planning', 'packing', 'traveling', 'returning', 'closed', 'desconhecido']) {
       expect(acoesDaBarra(status).length).toBeLessThanOrEqual(2);
