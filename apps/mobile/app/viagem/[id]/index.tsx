@@ -3,7 +3,7 @@ import { Fragment, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { CabecalhoEtapa, Categoria, Divisoria, FaixaTarefa, Folha, marcaDaEtapa, Mensagem, MensagemErro, Rodape, Rota, Tela, Texto, Vazio } from '../../../src/componentes';
-import { AcoesDoRodape } from '../../../src/lista/AcoesDoRodape';
+import { AcoesDaLista } from '../../../src/lista/AcoesDaLista';
 import { BarraDaLista, MudancaDaResposta } from '../../../src/lista/BarraDaLista';
 import { useAvisoDaEdicao } from '../../../src/lista/edicao/ganchos';
 import { SecaoRemovidos } from '../../../src/lista/edicao/SecaoRemovidos';
@@ -17,14 +17,15 @@ import { subtituloDaViagem } from '../../../src/viagens/descricao';
 
 // A lista da viagem (protótipo Rumo, tela 4; parada 2, Carregar; PRD E1-02, E1-03; feature 1.2).
 // Na primeira abertura a lista é gerada das respostas e gravada no aparelho, sem pedir conta (E1-01);
-// a viagem passa a `packing` (P6). Mudar uma resposta ("Editar respostas", no rodapé) recalcula e o
+// a viagem passa a `packing` (P6). Mudar uma resposta ("Editar respostas", na barra do alto) recalcula e o
 // rodapé anuncia "N entraram, M saíram".
 // Pontos de extensão (cartão 1.2, item 10): a linha do item (`LinhaDoItem`: marcação da 1.4; tocar no
 // nome abre a tela do item, 1.3) e a barra do alto (`BarraDaLista`: progresso e filtros da 1.4); o
-// "Vou sair" da 1.5 entra no rodapé. Sem alertas do camping na etapa 1 (a tela 3 do protótipo é da 3.3).
+// "Vou sair" da 1.5 entra no rodapé (a ação principal da etapa; "Adicionar item" e "Editar respostas"
+// ficam na barra do alto, P33). Sem alertas do camping na etapa 1 (a tela 3 do protótipo é da 3.3).
 // As tarefas de véspera (P10) vêm depois das categorias: são seis, e no alto empurravam a lista
 // inteira para fora da primeira tela.
-// Editar a lista (1.3): "Adicionar item" no rodapé, o item que abre a própria tela e, no fim, a seção
+// Editar a lista (1.3): "Adicionar item" na barra do alto, o item que abre a própria tela e, no fim, a seção
 // "Removidos" com "Restaurar".
 // "Voltar" leva ao Início (também quando o app abriu direto nesta viagem; decisão P1).
 // Um mascote nesta tela: o da parada atual na rota.
@@ -68,24 +69,26 @@ export default function TelaDaLista() {
   return (
     <Tela
       testID="viagem"
+      // O rodapé é da ação principal da etapa (1.5, P33): enquanto ela não existe, só aparece quando há
+      // mensagem ("N entraram, M saíram"; "Item adicionado."), para não cobrir a lista com uma faixa vazia.
       rodape={
-        <Rodape
-          acoes={
-            <AcoesDoRodape aoAdicionar={() => router.push(`/viagem/${viagem.id}/adicionar`)} aoEditarRespostas={() => router.push(`/viagem/${viagem.id}/editar`)} />
-          }
-          discreto={
-            <>
-              <MudancaDaResposta mudanca={mudanca} />
-              <Mensagem texto={avisoDaEdicao} testID="lista-aviso" />
-            </>
-          }
-        />
+        mudanca || avisoDaEdicao ? (
+          <Rodape
+            discreto={
+              <>
+                <MudancaDaResposta mudanca={mudanca} />
+                <Mensagem texto={avisoDaEdicao} testID="lista-aviso" />
+              </>
+            }
+          />
+        ) : undefined
       }
     >
       <Rota atual="carregar" />
       <CabecalhoEtapa marca={marcaDaEtapa({ parada: 'carregar' })} titulo={viagem.name ?? textos.viagem.nomeSemData} subtitulo={subtituloDaViagem(viagem)} aoVoltar={voltar} />
       <BarraDaLista dados={dados}>
         <PainelDaMarcacao progresso={progressoDaLista(itens, tarefas)} contagens={contarPorFiltro(itens)} filtro={filtro} aoFiltrar={setFiltro} />
+        <AcoesDaLista aoAdicionar={() => router.push(`/viagem/${viagem.id}/adicionar`)} aoEditarRespostas={() => router.push(`/viagem/${viagem.id}/editar`)} />
       </BarraDaLista>
 
       <View style={estilos.bloco} testID="lista-categorias">

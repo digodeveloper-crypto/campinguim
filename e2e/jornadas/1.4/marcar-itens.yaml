@@ -157,7 +157,7 @@ appId: "{{pacote}}"
     element:
       id: item-gas-separei
     direction: DOWN
-    timeout: 60000
+    timeout: 120000
 - assertVisible: "Cartucho de gás, 2, {{textos.estados.aSeparar}}.*"
 # a separar → separei, fora do carro
 - tapOn:
@@ -221,7 +221,7 @@ appId: "{{pacote}}"
     element:
       id: lista-progresso
     direction: UP
-    timeout: 60000
+    timeout: 120000
 - assertVisible: '${output.progresso(2, 75)}'
 # a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
 - scrollUntilVisible:
@@ -428,7 +428,7 @@ appId: "{{pacote}}"
     element:
       id: item-agua
     direction: DOWN
-    timeout: 60000
+    timeout: 120000
 - tapOn: "Água potável, .*{{textos.estados.aSeparar}}.*"
 - extendedWaitUntil:
     visible:
@@ -453,14 +453,14 @@ appId: "{{pacote}}"
     element:
       id: item-agua-comprar
     direction: DOWN
-    timeout: 60000
+    timeout: 120000
 - assertVisible: "{{textos.estados.comprar}}"
 - takeScreenshot: 1.4-12-linha-preciso-comprar
 - scrollUntilVisible:
     element:
       id: lista-progresso
     direction: UP
-    timeout: 60000
+    timeout: 120000
 # a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
 - scrollUntilVisible:
     element:
@@ -540,7 +540,7 @@ appId: "{{pacote}}"
     element:
       id: filtro-todos
     direction: UP
-    timeout: 60000
+    timeout: 120000
 # a lista pode estar rolada e, com letra grande, os filtros ficam abaixo da primeira tela: centraliza o filtro antes de usar
 - scrollUntilVisible:
     element:
@@ -593,14 +593,14 @@ appId: "{{pacote}}"
     element:
       id: tarefa-previsao
     direction: DOWN
-    timeout: 60000
+    timeout: 120000
 - tapOn: "Olhar a previsão do tempo.*: {{textos.estados.feito}}"
 - takeScreenshot: 1.4-15-tarefa-feita
 - scrollUntilVisible:
     element:
       id: lista-progresso
     direction: UP
-    timeout: 60000
+    timeout: 120000
 - assertVisible: '${output.progresso(3, 75)}'
 
 # ---- Fecha e abre: tudo continua gravado ----------------------------------------------------------

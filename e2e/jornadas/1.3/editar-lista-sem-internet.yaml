@@ -52,6 +52,11 @@ appId: "{{pacote}}"
     visible:
       id: viagem
     timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: adicionar-item
+    direction: DOWN
+    timeout: 120000
 - assertVisible:
     id: adicionar-item
 
@@ -177,6 +182,11 @@ appId: "{{pacote}}"
     id: item-grelha
 
 # Adicionar "rede de descanso" por texto livre, escolhendo a categoria
+- scrollUntilVisible:
+    element:
+      id: adicionar-item
+    direction: UP
+    timeout: 120000
 - tapOn:
     id: adicionar-item
 - extendedWaitUntil:
@@ -212,6 +222,11 @@ appId: "{{pacote}}"
     timeout: 120000
 
 # Adicionar um item do catálogo que não está na lista, pela busca
+- scrollUntilVisible:
+    element:
+      id: adicionar-item
+    direction: UP
+    timeout: 120000
 - tapOn:
     id: adicionar-item
 - extendedWaitUntil:
@@ -248,6 +263,11 @@ appId: "{{pacote}}"
 - assertVisible: "Lona ou gazebo de sombra, 1, .*"
 
 # Editar respostas: mais uma noite (3). O que a pessoa fez fica; o resto se recalcula.
+- scrollUntilVisible:
+    element:
+      id: editar-respostas
+    direction: UP
+    timeout: 120000
 - tapOn:
     id: editar-respostas
 - extendedWaitUntil:

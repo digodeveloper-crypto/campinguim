@@ -87,7 +87,7 @@ Rodar o recálculo de novo com as mesmas respostas não muda nada (as gravaçõe
 
 - **1.3 (editar a lista)**: liga `aoAbrir` em `LinhaDoItem` (tela do item) e acrescenta "adicionar item" e "Removidos" na tela; `lista.vazia` hoje aponta para "Editar respostas" (a única ação da 1.2) e pode passar a citar "adicionar item".
 - **1.4 (marcação)**: liga `aoMudar` em `LinhaDoItem` e põe progresso e filtros como filhos de `BarraDaLista`; o "feito" das tarefas conta no progresso (`tarefasDaVespera`).
-- **1.5**: "Vou sair" entra no rodapé da lista, ao lado de "Editar respostas".
+- **1.5**: "Vou sair" entra no rodapé da lista, como ação principal da etapa. "Adicionar item" e "Editar respostas" ficam na barra do alto (`AcoesDaLista`, P33).
 - **1.6**: `contarItensASeparar(ctx, tripId)` para o lembrete de 3 dias.
 - **1.8**: as tarefas da volta usam `marcarTarefa` (a tabela já aceita as chaves de `tarefas.volta`).
 - **1.9 e 1.10**: `paraNovoItem`, `deLinha` e `gerarEGravar` são o ponto em que o aprendizado entra. O banco local ainda não tem `learning_steps` (`docs/regras.md` §6 o lista); `deLinha` lê a redução como uma só até a 1.9 tratar.

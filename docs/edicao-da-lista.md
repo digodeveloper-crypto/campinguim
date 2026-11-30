@@ -16,7 +16,7 @@ Referências: `docs/SPEC.md` §3 (`trip_item`), §4 (regras de conflito), §5 ("
 | --- | --- | --- | --- |
 | `/viagem/[id]/item/[itemId]` | `app/viagem/[id]/item/[itemId].tsx` | Protótipo tela 5: o nome (campo para renomear) e a categoria; quantidade com "menos" e "mais" (44 dp); "Medida" (só quando há unidade ou detalhe); "Motivo" (P11); o bloco de estado ("separei", "está no carro") e "preciso comprar" (da 1.4, `BlocoDoEstado`; some quando o item está removido); nota (texto longo, opcional); "Remover da lista", que vira "Desfazer" com a mensagem "Removido da lista." | o da rota |
 | `/viagem/[id]/adicionar` | `app/viagem/[id]/adicionar.tsx` | Sem protótipo (P3), composta com os componentes da B2: campo de busca; "Criar o item “…”" (texto livre) logo abaixo; as 11 categorias quando é texto livre; quantidade; "Sugestões do catálogo" (os itens do catálogo que não estão na lista); rodapé "Adicionar à lista" | o da rota |
-| `/viagem/[id]` (a lista, da 1.2) | `app/viagem/[id]/index.tsx` | Só o que a 1.3 acrescenta: tocar no nome do item abre a tela Item; "Adicionar item" no rodapé, ao lado de "Editar respostas" (`AcoesDoRodape`: uma linha e cada rótulo numa linha a 100 %; a partir de 115 % de letra os dois botões empilham, cada um numa linha, na altura mínima do alvo de 44 dp, para o rodapé não passar de cerca de um sexto da tela a 200 %); a mensagem "Item adicionado." (uma vez, ao voltar); a seção "Removidos da lista" no fim, com "Restaurar" | o da rota |
+| `/viagem/[id]` (a lista, da 1.2) | `app/viagem/[id]/index.tsx` | Só o que a 1.3 acrescenta: tocar no nome do item abre a tela Item; "Adicionar item" e "Editar respostas" na barra do alto, abaixo do progresso e dos filtros (`AcoesDaLista`, decisão P33: o rodapé é da ação principal da etapa, "Vou sair" na 1.5 e "Checklist da volta" na 1.8, e fica sem ação na 1.3; os botões são compactos, de 44 dp: uma linha e cada rótulo numa linha a 100 %; a partir de 115 % de letra empilham, cada um numa linha); a mensagem "Item adicionado." (uma vez, ao voltar); a seção "Removidos da lista" no fim, com "Restaurar" | o da rota |
 
 **Gravar.** Quantidade grava a cada toque (uma gravação por vez, na ordem dos toques). Nome e nota gravam 500 ms depois de a pessoa parar de digitar e de novo ao sair da tela (Voltar, ou o voltar do Android): nada se perde com o texto ainda no campo. Nome vazio ou longo demais não grava; a mensagem aparece no campo e o que estava gravado fica.
 
@@ -64,7 +64,7 @@ Renomear, mudar a quantidade, anotar e restaurar **não registram evento**: o ca
 | `src/lista/edicao/ganchos.ts` | Ler o item, gravar texto pouco depois de digitar e na saída, o aviso de uma vez da lista |
 | `src/lista/edicao/SecaoRemovidos.tsx` | A seção "Removidos da lista" com "Restaurar" |
 | `src/lista/ganchos.ts` e `src/lista/leitura.ts` (da 1.2 e da 1.6) | Só: `removidos` nos dados da lista (`leitura.ts`) e `reler` |
-| `src/lista/AcoesDoRodape.tsx` | Os dois botões do rodapé da lista (ver a tela da lista acima) |
+| `src/lista/AcoesDaLista.tsx` | Os dois botões secundários da barra do alto da lista (ver a tela da lista acima) |
 | `packages/core/src/lista.ts` | Só: `NovoItemManual.catalogKey` (P12) |
 
 ## 6. Para a 1.4 e as próximas features
@@ -93,7 +93,7 @@ Capturas das jornadas, nos temas claro e escuro e na letra 100, 130 e 200 %: `do
 | --- | --- |
 | Quantidade mínima | 1 (o protótipo deixa chegar a 0). Quem quer tirar o item usa "Remover da lista", que se desfaz |
 | Quantidade ao adicionar | Começa em 1 e a pessoa ajusta na própria tela. O catálogo não tem quantidade padrão fora da regra "por viagem", e a 1.3 não a inventa |
-| Onde fica "Adicionar item" | No rodapé da lista, ao lado de "Editar respostas" (sempre à vista numa lista de 70 itens) |
+| Onde fica "Adicionar item" | Na barra do alto da lista, abaixo do progresso e dos filtros, ao lado de "Editar respostas" (o rodapé fica para a ação principal da etapa, P33; os roteiros rolam até o botão) |
 | Item escolhido no catálogo que a regra ainda não gera | Entra como manual com a chave: se a resposta mudar e a regra o gerar, o manual ocupa o lugar e não há duplicado |
 | Frase do motivo | "Porque {razões}." com as razões do catálogo (P11); sem a quantidade ("2 noites, 4 pessoas") |
 | Item de ajuste do camping | Sem motivo na etapa 1 (o ajuste é da etapa 3) |
