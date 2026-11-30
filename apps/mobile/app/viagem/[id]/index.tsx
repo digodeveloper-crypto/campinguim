@@ -3,7 +3,6 @@ import { Fragment, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Botao, CabecalhoEtapa, Categoria, Divisoria, FaixaTarefa, Folha, marcaDaEtapa, Mensagem, MensagemErro, Rodape, Rota, Tela, Texto, Vazio } from '../../../src/componentes';
-import { faltouDisponivel } from '../../../src/estadia/disponibilidade';
 import { AcoesDaLista } from '../../../src/lista/AcoesDaLista';
 import { BarraDaLista, MudancaDaResposta } from '../../../src/lista/BarraDaLista';
 import { useAvisoDaEdicao } from '../../../src/lista/edicao/ganchos';
@@ -30,7 +29,7 @@ import { subtituloDaViagem } from '../../../src/viagens/descricao';
 // inteira para fora da primeira tela.
 // Editar a lista (1.3): "Adicionar item" na barra do alto, o item que abre a própria tela e, no fim, a seção
 // "Removidos" com "Restaurar".
-// "Faltou algo" (1.7) é o ponto de entrada da estadia, só quando o "faltou" está disponível (P35 D2).
+// "Faltou algo" (1.7) é o ponto de entrada da estadia e só aparece depois da saída (P37: a barra tem sempre duas ações).
 // "Voltar" leva ao Início (também quando o app abriu direto nesta viagem; decisão P1).
 // Um mascote nesta tela: o da parada atual na rota.
 export default function TelaDaLista() {
@@ -100,9 +99,10 @@ export default function TelaDaLista() {
       <BarraDaLista dados={dados}>
         <PainelDaMarcacao progresso={progressoDaLista(itens, tarefas)} contagens={contarPorFiltro(itens)} filtro={filtro} aoFiltrar={setFiltro} />
         <AcoesDaLista
+          status={viagem.status}
           aoAdicionar={() => router.push(`/viagem/${viagem.id}/adicionar`)}
           aoEditarRespostas={() => router.push(`/viagem/${viagem.id}/editar`)}
-          aoFaltouAlgo={faltouDisponivel(viagem) ? () => router.push(`/viagem/${viagem.id}/estadia`) : undefined}
+          aoFaltouAlgo={() => router.push(`/viagem/${viagem.id}/estadia`)}
         />
       </BarraDaLista>
 

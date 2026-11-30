@@ -78,6 +78,29 @@ appId: "{{pacote}}"
       id: viagem
     timeout: 15000
 
+# Sair para o camping (1.5): "Vou sair" e "Confirmar saída" (ou "Sair assim mesmo", mesmo botão). Depois da
+# saída a barra da lista troca "Editar respostas" por "Faltou algo" (P37).
+- scrollUntilVisible:
+    element:
+      id: vou-sair
+    direction: DOWN
+    timeout: 120000
+    centerElement: true
+- tapOn:
+    id: vou-sair
+- extendedWaitUntil:
+    visible:
+      id: confirmar-saida
+    timeout: 15000
+- tapOn:
+    id: confirmar-saida
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- assertNotVisible:
+    id: editar-respostas
+
 # A estadia, o painel e um nome escrito, sem rede
 - scrollUntilVisible:
     element:

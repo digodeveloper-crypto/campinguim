@@ -1,12 +1,12 @@
 # Feature 1.7: "Faltou" durante a estadia (E1-09; trecho "faltou" da J1).
 #   1. Cria a viagem de referência da SPEC §9 (trecho da 1.1): barraca com carro, 2 noites, 2 adultos,
-#      2 crianças, 1 pet, frio, sem chuva. Sem data de ida, o "faltou" já vale (P15; P35 D2).
+#      2 crianças, 1 pet, frio, sem chuva. Sem data de ida, o "faltou" já vale na tela do item (P15; P35 D2).
 #   2. Dois toques a partir da lista: toca na Lanterna e em "faltou". A lista mostra o item em "faltou".
-#   3. Abre a estadia pelo "Faltou algo" da lista: a Lanterna está lá. "Faltou algo" abre o painel;
+#   3. Sai ("Vou sair" e "Confirmar saída") e abre a estadia pelo "Faltou algo" da lista: a Lanterna está lá. "Faltou algo" abre o painel;
 #      escolhe o Cartucho de gás na lista (categoria Cozinha) e escreve "Pilha extra" com a categoria
 #      Ferramentas e energia (item que não estava na lista).
 #   4. Tira a Lanterna de "faltou" e fecha e abre o app: o resto continua anotado.
-# Depois que a 1.5 entrar no main, o roteiro passa por "Vou sair" e "Confirmar saída" antes da estadia.
+# A estadia só abre depois da saída (1.5): a barra da lista tem duas ações e "Faltou algo" só vem com ela (P37).
 # Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml. O texto digitado é dado da pessoa.
 appId: "{{pacote}}"
 ---
@@ -58,14 +58,9 @@ appId: "{{pacote}}"
     visible:
       id: viagem
     timeout: 15000
-- scrollUntilVisible:
-    element:
-      id: faltou-algo-lista
-    direction: DOWN
-    timeout: 120000
-- assertVisible:
+- assertNotVisible:
     id: faltou-algo-lista
-- takeScreenshot: 1.7-01-lista-com-faltou-algo
+- takeScreenshot: 1.7-01-lista-antes-da-saida
 
 # Dois toques a partir da lista: a linha do item e "faltou"
 - scrollUntilVisible:
@@ -104,6 +99,38 @@ appId: "{{pacote}}"
 - assertVisible:
     id: item-lanterna-faltou
 - takeScreenshot: 1.7-03-lista-com-faltou
+
+# Sair para o camping (1.5): "Vou sair" e "Confirmar saída" (ou "Sair assim mesmo", mesmo botão). Depois da
+# saída a barra da lista troca "Editar respostas" por "Faltou algo" (P37).
+- scrollUntilVisible:
+    element:
+      id: vou-sair
+    direction: DOWN
+    timeout: 120000
+    centerElement: true
+- tapOn:
+    id: vou-sair
+- extendedWaitUntil:
+    visible:
+      id: confirmar-saida
+    timeout: 15000
+- tapOn:
+    id: confirmar-saida
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- assertNotVisible:
+    id: editar-respostas
+- scrollUntilVisible:
+    element:
+      id: faltou-algo-lista
+    direction: UP
+    timeout: 120000
+    centerElement: true
+- assertVisible:
+    id: faltou-algo-lista
+- takeScreenshot: 1.7-03b-lista-depois-da-saida
 
 # A tela Durante a estadia: a Lanterna já está anotada
 - scrollUntilVisible:

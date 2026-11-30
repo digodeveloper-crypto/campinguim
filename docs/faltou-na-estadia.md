@@ -9,7 +9,7 @@ Referências: PRD E1-09 e §10; `docs/SPEC.md` §3 (`trip_item.missing`), §4, �
 | Onde | Toques | O que acontece |
 | --- | --- | --- |
 | Lista → linha do item → botão "faltou" na tela do item | **2** | O item entra em "faltou" (P15, D1). A lista mostra a marca "faltou" na linha do item, com ícone e texto. |
-| Lista → "Faltou algo" (barra do alto) → estadia | 1 para chegar | A tela "Durante a estadia" abre. |
+| Lista (depois da saída) → "Faltou algo" (barra do alto) → estadia | 1 para chegar | A tela "Durante a estadia" abre. |
 | Estadia → "Faltou algo" → item da lista | 2 (a partir da estadia) | O painel de baixo abre; escolher um item da lista o anota. |
 | Estadia → "Faltou algo" → nome escrito + categoria → "Anotar" | — | O que não estava na lista nasce como item manual, já em "faltou". |
 | Estadia → "Faltou algo" → item do catálogo fora da lista | 2 | Nasce como item manual **com a chave do catálogo**, já em "faltou". |
@@ -30,7 +30,7 @@ Marcar e desmarcar "faltou" **não mexe** em `pack_state`, `need_buy`, `qty`, no
 
 Fora disso o botão "Faltou algo" fica desativado com o texto "O “faltou” abre a partir da data de ida ou depois de sair.", o botão "faltou" da tela do item também (com a explicação), e as funções de gravação recusam a anotação com a mesma frase. **Desmarcar vale sempre**: o que a pessoa anotou sem querer sai a qualquer hora.
 
-O ponto de entrada "Faltou algo" na lista (a única mudança da 1.7 na tela Lista, D1) só aparece quando o "faltou" está disponível. Depois que a 1.5 entrar no main, "Confirmar saída" leva à tela da viagem em modo estadia (P14); o destino é esta tela (`/viagem/<id>/estadia`).
+**A barra da lista tem sempre duas ações (P37, sobre a P33), nunca três.** Enquanto a lista se monta (`planning`, `packing`): "Adicionar item" e "Editar respostas". Depois da saída (`traveling`, `returning`): "Adicionar item" e "Faltou algo"; "Editar respostas" some, porque as respostas já não mudam depois da saída. Quem decide é `acoesDaBarra(status)` (`src/lista/acoesDaBarra.ts`, pura, com teste). Antes da saída, o "faltou" continua a dois toques pela linha do item e pela tela do item; a tela "Durante a estadia" abre pela barra depois de "Confirmar saída" (1.5, P14), no caminho `/viagem/<id>/estadia`.
 
 ## 3. O que cada pedaço faz
 
@@ -42,7 +42,7 @@ O ponto de entrada "Faltou algo" na lista (a única mudança da 1.7 na tela List
 | `PainelDoFaltou.tsx` | O painel de baixo (D5): `Modal` com os componentes da B2, no desenho do painel da legenda; sem componente novo na B2 |
 | `app/viagem/[id]/estadia.tsx` | A tela. Um bloco só ("Faltou"); as regras do camping são da etapa 3 e **não aparecem, nem o título vazio** (D7) |
 
-Mudanças mínimas fora da pasta própria (autorizadas pelo cartão e por P15): `LinhaDoItem.tsx` (a marca "faltou" na linha, como a de "preciso comprar"), `AcoesDaLista.tsx` e `app/viagem/[id]/index.tsx` (o botão "Faltou algo", só quando disponível) e o bloco "faltou" na tela do item (`app/viagem/[id]/item/[itemId].tsx`).
+Mudanças mínimas fora da pasta própria (autorizadas pelo cartão e por P15): `LinhaDoItem.tsx` (a marca "faltou" na linha, como a de "preciso comprar"), `AcoesDaLista.tsx`, `acoesDaBarra.ts` e `app/viagem/[id]/index.tsx` (a barra com duas ações, P37) e o bloco "faltou" na tela do item (`app/viagem/[id]/item/[itemId].tsx`).
 
 ## 4. Decisões e dúvidas do cartão (item 11)
 
@@ -51,12 +51,12 @@ Mudanças mínimas fora da pasta própria (autorizadas pelo cartão e por P15): 
 | D1 | Dois toques: linha do item → "faltou" na tela do item. O botão "Faltou algo" também está na tela da estadia, com ponto de entrada na lista. | P15, P35 |
 | D2 | Tabela do item 2 | P15, P35 |
 | D3 | Item escrito à mão registra `missing_marked` com `is_custom: true` e sem `catalog_key`; nunca o nome | P20, P35 |
-| D4 | Item removido não aparece na escolha nem se marca. Para um removido, o caminho é a seção "Removidos" da lista (restaurar) e depois "faltou". O painel e a busca por nome não repetem o que já está na lista, nem o removido | P35 (ver nota abaixo) |
+| D4 | Item removido não aparece na escolha nem se marca. Para um removido, o caminho é a seção "Removidos" da lista ("Restaurar") e depois "faltou". O painel e a busca por nome não repetem o que já está na lista, nem o removido | P35, corrigida pela P37 (ver nota abaixo) |
 | D5 | Painel de baixo com `Modal` e componentes existentes, em `src/estadia/` | P35 |
 | D6 | "Faltou" fica fora da conferência da volta (1.8, P16) e aparece em "Em casa" (1.9, P15). A 1.7 só grava a marca | P15, P16, P35 |
 | D7 | Sem título "Regras à mão" na etapa 1 | P35 |
 
-Nota sobre D4: o texto do piloto diz "o caminho é 'adicionar item' (que restaura)". Na 1.3 como entrou no main, o "adicionar item" **não** oferece o item removido (ele está na seção "Removidos") e recusa o do catálogo que já está na lista, removido ou não. A 1.7 segue a 1.3: o item removido volta pela seção "Removidos" e depois se marca. Escrever o mesmo nome no painel cria um item novo (a SPEC §4 manda nunca juntar sozinho).
+Nota sobre D4: o texto original dizia que o caminho era "adicionar item" (que restaura). Na 1.3 como entrou no main, o "adicionar item" não oferece o item removido (ele está na seção "Removidos") e recusa o do catálogo que já está na lista, removido ou não. O piloto corrigiu a decisão (P37): o item removido volta pela seção "Removidos" e aí pode ser marcado "faltou". Escrever o mesmo nome no painel cria um item novo (a SPEC §4 manda nunca juntar sozinho).
 
 ## 5. Eventos de medição (B6)
 
@@ -64,6 +64,7 @@ Nota sobre D4: o texto do piloto diz "o caminho é 'adicionar item' (que restaur
 
 ## 6. Pontos para a validação humana e para as outras features
 
+- **Aceitos pelo piloto (P37):** item novo a separar, ordem pela última alteração e "faltou" indisponível depois de `returning` (nesta versão da regra a barra ainda mostra "Faltou algo" em `returning`, mas a tela da estadia explica que ele fechou).
 - **Ordem da lista de "faltou".** Não há coluna de "quando faltou" (a 1.7 não tem migração); a ordem é a hora da última alteração do item, que, na prática, é a própria marca. Mexer no item depois (por exemplo, "preciso comprar") pode trocar a posição dele. Se o responsável quiser a ordem exata, a coluna entra por migração e pela SPEC §3.
 - **Item novo é `a separar`.** O item que nasce da anotação tem `pack_state` `todo` e conta no total do progresso e no "a separar" do aviso de saída (1.5). Se isso incomodar (o item já está no camping), é decisão de produto para a 1.5 e a 1.8 (D6: "faltou" fica fora da conferência da volta).
 - **Depois de "returning".** Quando o checklist da volta abre (1.8), o "faltou" deixa de valer (a estadia acabou); quem quiser anotar "faltou" depois disso é decisão de produto.
@@ -72,5 +73,6 @@ Nota sobre D4: o texto do piloto diz "o caminho é 'adicionar item' (que restaur
 ## 7. Testes e jornadas
 
 - `src/estadia/estadia.test.ts` (projeto `core`, SQLite do Node): disponibilidade por data com relógio injetado; marcar e desmarcar sem mexer em estado e quantidade; item do catálogo fora da lista, nome escrito, nome vazio, categoria inválida; item já na lista não se duplica; recálculo não apaga o item anotado; ordem da lista de "faltou"; medição (`catalog_key`, `is_custom`, sem nome, sem evento repetido); e a prova dos **dois toques** (conta os `tapOn` do trecho marcado da jornada).
-- `e2e/jornadas/1.7/faltou.yaml` e `faltou-sem-internet.yaml` (modo avião do começo ao fim, fechando e abrindo o app).
+- `src/lista/acoesDaBarra.test.ts`: a barra tem sempre duas ações; "Editar respostas" some depois da saída; "Faltou algo" nunca junto dele.
+- `e2e/jornadas/1.7/faltou.yaml` e `faltou-sem-internet.yaml` (modo avião do começo ao fim, fechando e abrindo o app). Passam por "Vou sair" e "Confirmar saída" (1.5) antes da estadia.
 - Capturas: `docs/evidencias/1.7/` (claro e escuro; letra 100, 130 e 200 %).
