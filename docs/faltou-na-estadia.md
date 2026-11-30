@@ -71,7 +71,7 @@ Nota sobre D4: o texto original dizia que o caminho era "adicionar item" (que re
 - **Item novo é `a separar`.** O item que nasce da anotação tem `pack_state` `todo` e conta no total do progresso e no "a separar" do aviso de saída (1.5). Se isso incomodar (o item já está no camping), é decisão de produto para a 1.5 e a 1.8 (D6: "faltou" fica fora da conferência da volta).
 - **Depois de "returning".** Quando o checklist da volta abre (1.8), o "faltou" deixa de valer (a estadia acabou); quem quiser anotar "faltou" depois disso é decisão de produto.
 - **Depois de "Confirmar saída" a pessoa volta à Lista (P39).** A tela "Durante a estadia" não abre sozinha: a Lista mostra "Saída confirmada." e a barra do alto passa a ter "Adicionar item" e "Faltou algo"; a estadia fica a um toque, o que atende a P14. Ponto para o responsável conferir ao validar a etapa: se preferir que a saída leve direto à estadia, a mudança é do destino em `saida.tsx` e `BotaoVouSair.tsx` (1.5) e das jornadas da 1.5.
-- **Teclado no painel.** O painel é um `Modal`: conferido no emulador (capturas em `docs/evidencias/1.7/`).
+- **Teclado no painel.** O painel é um `Modal` e foi conferido no emulador em claro e escuro, com a letra do sistema em 100, 130 e 200 % (capturas em `docs/evidencias/1.7/<condição>/`). Com a letra em 200 % os nomes longos de categoria e o botão "Anotar “nome”" cortavam o texto; o painel passou a quebrar a linha (cada opção limitada à largura da caixa; botão que cresce em altura). O corretor do teclado do emulador trocou "Pilha extra" por "Pilhas extra" ao fechar o teclado: é o teclado, não o app, e a jornada usa "Fita isolante".
 
 ## 7. Testes e jornadas
 

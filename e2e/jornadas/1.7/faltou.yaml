@@ -3,7 +3,7 @@
 #      2 crianças, 1 pet, frio, sem chuva. Sem data de ida, o "faltou" já vale na tela do item (P15; P35 D2).
 #   2. Dois toques a partir da lista: toca na Lanterna e em "faltou". A lista mostra o item em "faltou".
 #   3. Sai ("Vou sair" e "Confirmar saída") e abre a estadia pelo "Faltou algo" da lista: a Lanterna está lá. "Faltou algo" abre o painel;
-#      escolhe o Cartucho de gás na lista (categoria Cozinha) e escreve "Pilha extra" com a categoria
+#      escolhe o Cartucho de gás na lista (categoria Cozinha) e escreve "Fita isolante" com a categoria
 #      Ferramentas e energia (item que não estava na lista).
 #   4. Tira a Lanterna de "faltou" e fecha e abre o app: o resto continua anotado.
 # A estadia só abre depois da saída (1.5): a barra da lista tem duas ações e "Faltou algo" só vem com ela (P37).
@@ -72,6 +72,13 @@ appId: "{{pacote}}"
 - assertVisible: "Lanterna, 2, .*"
 # [dois-toques:inicio]
 - tapOn: "Lanterna, 2, .*"
+# Com a letra grande o botão "faltou" fica mais abaixo na tela do item: rolar não é um toque
+- scrollUntilVisible:
+    element:
+      id: item-faltou
+    direction: DOWN
+    timeout: 120000
+    centerElement: true
 - tapOn:
     id: item-faltou
 - assertVisible:
@@ -122,17 +129,25 @@ appId: "{{pacote}}"
     timeout: 15000
 - assertNotVisible:
     id: editar-respostas
+# Depois da saída: a frase da estadia no lugar de "Faltam N para o carro" (a letra grande empurra a frase para fora
+# da tela junto com os botões, por isso ela e o botão se conferem em dois pontos da rolagem)
+- scrollUntilVisible:
+    element:
+      id: progresso-faltam
+    direction: UP
+    timeout: 120000
+    centerElement: true
+- assertNotVisible: "Faltam .* para o carro.*"
+- assertVisible: "{{textos.lista.naEstadia}}"
+- takeScreenshot: 1.7-03b-lista-depois-da-saida
 - scrollUntilVisible:
     element:
       id: faltou-algo-lista
-    direction: UP
+    direction: DOWN
     timeout: 120000
     centerElement: true
 - assertVisible:
     id: faltou-algo-lista
-- assertNotVisible: "Faltam .* para o carro.*"
-- assertVisible: "{{textos.lista.naEstadia}}"
-- takeScreenshot: 1.7-03b-lista-depois-da-saida
 
 # A tela Durante a estadia: a Lanterna já está anotada
 - scrollUntilVisible:
@@ -194,7 +209,7 @@ appId: "{{pacote}}"
     timeout: 15000
 - tapOn:
     id: faltou-nome
-- inputText: "Pilha extra"
+- inputText: "Fita isolante"
 - hideKeyboard
 - scrollUntilVisible:
     element:
@@ -214,9 +229,9 @@ appId: "{{pacote}}"
 - tapOn:
     id: faltou-anotar
 - extendedWaitUntil:
-    visible: "Pilha extra"
+    visible: "Fita isolante"
     timeout: 15000
-- assertVisible: '${"{{textos.estadia.anotado}}".replace("{nome}", "Pilha extra")}'
+- assertVisible: '${"{{textos.estadia.anotado}}".replace("{nome}", "Fita isolante")}'
 - takeScreenshot: 1.7-09-estadia-com-tres
 
 # Tirar a Lanterna de "faltou"
@@ -249,7 +264,7 @@ appId: "{{pacote}}"
     timeout: 15000
 - assertVisible:
     id: faltou-linha-gas
-- assertVisible: "Pilha extra"
+- assertVisible: "Fita isolante"
 - assertNotVisible:
     id: faltou-linha-lanterna
 - takeScreenshot: 1.7-11-reaberto

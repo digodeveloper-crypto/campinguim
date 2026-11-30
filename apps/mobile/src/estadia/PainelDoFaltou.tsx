@@ -124,13 +124,16 @@ function ConteudoDoPainel({ aoFechar, itens, aoEscolher, aoAnotarNovo }: Props) 
               <View style={estilos.bloco} testID="faltou-novo">
                 <Opcoes rotulo={textos.adicionarItem.categoria}>
                   {CATEGORIAS.map((chave) => (
-                    <Opcao key={chave} texto={nomeDaCategoria(chave)} escolhida={categoria === chave} aoTocar={() => setCategoria(chave)} testID={`faltou-categoria-${chave}`} />
+                    // A caixa limita a largura: com a letra grande o nome longo quebra em vez de passar da borda do painel.
+                    <View key={chave} style={estilos.opcaoCabe}>
+                      <Opcao texto={nomeDaCategoria(chave)} escolhida={categoria === chave} aoTocar={() => setCategoria(chave)} testID={`faltou-categoria-${chave}`} />
+                    </View>
                   ))}
                 </Opcoes>
               </View>
             ) : null}
             <View style={estilos.bloco}>
-              <Botao texto={termo === '' ? textos.acoes.anotar : t('estadia.anotarNome', { nome: termo })} desativado={ocupado} aoTocar={anotarNome} testID="faltou-anotar" />
+              <Botao texto={termo === '' ? textos.acoes.anotar : t('estadia.anotarNome', { nome: termo })} desativado={ocupado} aoTocar={anotarNome} testID="faltou-anotar" style={estilos.anotar} />
               <Mensagem texto={erro} testID="faltou-erro" />
             </View>
 
@@ -222,6 +225,9 @@ const estilos = StyleSheet.create({
   },
   cabeca: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: tokens.alvo.linha },
   bloco: { marginTop: 16 },
+  opcaoCabe: { maxWidth: '100%' },
+  // O rótulo leva o nome escrito e pode ser longo: o botão cresce em altura em vez de cortar o texto.
+  anotar: { flexBasis: 'auto', flexShrink: 0 },
   rotulo: { marginBottom: 8 },
   categoria: { marginTop: 8 },
   categoriaCabeca: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: tokens.alvo.linha },
