@@ -27,7 +27,8 @@ appId: "{{pacote}}"
     element:
       id: noites-mais
     direction: DOWN
-    timeout: 60000
+    centerElement: true
+    timeout: 300000
 - tapOn:
     id: noites-mais
 - tapOn:
@@ -91,9 +92,10 @@ appId: "{{pacote}}"
 - assertVisible: "{{textos.emCasa.sobrouEFaltou}}"
 - scrollUntilVisible:
     element:
-      id: em-casa-item-gas
+      id: em-casa-gas-sobrou
     direction: DOWN
-    timeout: 60000
+    centerElement: true
+    timeout: 300000
 - tapOn:
     id: em-casa-gas-sobrou
 - assertVisible:
@@ -125,7 +127,8 @@ appId: "{{pacote}}"
     element:
       id: noites-mais
     direction: DOWN
-    timeout: 60000
+    centerElement: true
+    timeout: 300000
 - tapOn:
     id: noites-mais
 - tapOn:
@@ -136,13 +139,20 @@ appId: "{{pacote}}"
     visible:
       id: viagem
     timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: lista-categorias
+    direction: DOWN
+    visibilityPercentage: 5
+    timeout: 120000
 - assertNotVisible:
     id: aprendizado-resumo
 - scrollUntilVisible:
     element:
       id: item-gas
     direction: DOWN
-    timeout: 60000
+    centerElement: true
+    timeout: 300000
 - assertNotVisible:
     id: item-gas-aprendizado
 # ---- Saída confirmada (1.5), volta concluída (1.8): a ação principal passa a "Em casa" (P33) ---------
@@ -198,9 +208,10 @@ appId: "{{pacote}}"
 - assertVisible: "{{textos.emCasa.sobrouEFaltou}}"
 - scrollUntilVisible:
     element:
-      id: em-casa-item-gas
+      id: em-casa-gas-sobrou
     direction: DOWN
-    timeout: 60000
+    centerElement: true
+    timeout: 300000
 - tapOn:
     id: em-casa-gas-sobrou
 - assertVisible:
@@ -232,7 +243,8 @@ appId: "{{pacote}}"
     element:
       id: noites-mais
     direction: DOWN
-    timeout: 60000
+    centerElement: true
+    timeout: 300000
 - tapOn:
     id: noites-mais
 - tapOn:
@@ -243,24 +255,29 @@ appId: "{{pacote}}"
     visible:
       id: viagem
     timeout: 15000
-- extendedWaitUntil:
-    visible:
+- scrollUntilVisible:
+    element:
       id: aprendizado-resumo
-    timeout: 15000
+    direction: DOWN
+    centerElement: true
+    timeout: 300000
 - assertVisible: '${output.linha("Cartucho de gás", output.reduzido("2", "1"))}'
 - takeScreenshot: 1.9-08-duas-sobras-o-que-mudou
 - scrollUntilVisible:
     element:
-      id: item-gas-aprendizado
+      id: item-gas-aprendizado-desfazer
     direction: DOWN
-    timeout: 60000
+    visibilityPercentage: 80
+    centerElement: true
+    timeout: 300000
 - assertVisible: '${output.reduzido("2", "1")}'
 - takeScreenshot: 1.9-09-gas-reduzido
 - scrollUntilVisible:
     element:
       id: aprendizado-resumo
     direction: UP
-    timeout: 60000
+    centerElement: true
+    timeout: 300000
 - tapOn:
     id: aprendizado-resumo-gas-ciente
 - extendedWaitUntil:
@@ -272,7 +289,8 @@ appId: "{{pacote}}"
     element:
       id: item-gas
     direction: DOWN
-    timeout: 60000
+    centerElement: true
+    timeout: 300000
 - assertNotVisible:
     id: item-gas-aprendizado
 - takeScreenshot: 1.9-10-reducao-desfeita

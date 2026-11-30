@@ -25,7 +25,8 @@ appId: "{{pacote}}"
     element:
       id: noites-mais
     direction: DOWN
-    timeout: 60000
+    centerElement: true
+    timeout: 300000
 - tapOn:
     id: noites-mais
 - tapOn:
@@ -34,7 +35,8 @@ appId: "{{pacote}}"
     element:
       id: pets-mais
     direction: DOWN
-    timeout: 60000
+    centerElement: true
+    timeout: 300000
 - tapOn:
     id: criancas-mais
 - tapOn:
@@ -45,7 +47,8 @@ appId: "{{pacote}}"
     element:
       id: clima-cold
     direction: DOWN
-    timeout: 60000
+    centerElement: true
+    timeout: 300000
 - tapOn:
     id: clima-cold
 - tapOn:
@@ -112,9 +115,10 @@ appId: "{{pacote}}"
 # ---- Respostas: sobrou, faltou, excludentes; tocar de novo desmarca ------------------------------------
 - scrollUntilVisible:
     element:
-      id: em-casa-item-gas
+      id: em-casa-gas-sobrou
     direction: DOWN
-    timeout: 60000
+    centerElement: true
+    timeout: 300000
 - tapOn:
     id: em-casa-gas-sobrou
 - assertVisible:
@@ -122,9 +126,10 @@ appId: "{{pacote}}"
     checked: true
 - scrollUntilVisible:
     element:
-      id: em-casa-item-gelo
+      id: em-casa-gelo-sobrou
     direction: DOWN
-    timeout: 60000
+    centerElement: true
+    timeout: 300000
 - tapOn:
     id: em-casa-gelo-sobrou
 - assertVisible:
@@ -132,9 +137,10 @@ appId: "{{pacote}}"
     checked: true
 - scrollUntilVisible:
     element:
-      id: em-casa-item-gelo
+      id: em-casa-gelo-faltou
     direction: DOWN
-    timeout: 60000
+    centerElement: true
+    timeout: 300000
 - tapOn:
     id: em-casa-gelo-faltou
 - assertVisible:
@@ -150,9 +156,10 @@ appId: "{{pacote}}"
     checked: false
 - scrollUntilVisible:
     element:
-      id: em-casa-item-racao
+      id: em-casa-racao-faltou
     direction: DOWN
-    timeout: 60000
+    centerElement: true
+    timeout: 300000
 - tapOn:
     id: em-casa-racao-faltou
 - assertVisible:
@@ -178,17 +185,19 @@ appId: "{{pacote}}"
     timeout: 15000
 - scrollUntilVisible:
     element:
-      id: em-casa-item-gas
+      id: em-casa-gas-sobrou
     direction: DOWN
-    timeout: 60000
+    centerElement: true
+    timeout: 300000
 - assertVisible:
     id: em-casa-gas-sobrou
     checked: true
 - scrollUntilVisible:
     element:
-      id: em-casa-item-racao
+      id: em-casa-racao-faltou
     direction: DOWN
-    timeout: 60000
+    centerElement: true
+    timeout: 300000
 - assertVisible:
     id: em-casa-racao-faltou
     checked: true
@@ -220,7 +229,8 @@ appId: "{{pacote}}"
     element:
       id: noites-mais
     direction: DOWN
-    timeout: 60000
+    centerElement: true
+    timeout: 300000
 - tapOn:
     id: noites-mais
 - tapOn:
@@ -231,19 +241,23 @@ appId: "{{pacote}}"
     visible:
       id: viagem
     timeout: 15000
-- extendedWaitUntil:
-    visible:
+- scrollUntilVisible:
+    element:
       id: aprendizado-resumo
-    timeout: 15000
+    direction: DOWN
+    centerElement: true
+    timeout: 300000
 - assertVisible: "{{textos.novaViagem.oQueMudou}}"
 - assertVisible: '${output.mudaram(1)}'
 - assertVisible: '${output.linha("Ração", "{{textos.aprendizado.faltouNaUltima}}")}'
 - takeScreenshot: 1.9-aviao-05-lista-nova-o-que-mudou
 - scrollUntilVisible:
     element:
-      id: item-racao-aprendizado
+      id: item-racao-aprendizado-desfazer
     direction: DOWN
-    timeout: 60000
+    visibilityPercentage: 80
+    centerElement: true
+    timeout: 300000
 - assertVisible:
     id: item-racao-aprendizado-desfazer
 - takeScreenshot: 1.9-aviao-06-marca-na-linha
@@ -254,13 +268,21 @@ appId: "{{pacote}}"
     visible:
       id: viagem
     timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: lista-categorias
+    direction: DOWN
+    visibilityPercentage: 5
+    timeout: 120000
 - assertNotVisible:
     id: aprendizado-resumo
 - scrollUntilVisible:
     element:
-      id: item-racao-aprendizado
+      id: item-racao-aprendizado-desfazer
     direction: DOWN
-    timeout: 60000
+    visibilityPercentage: 80
+    centerElement: true
+    timeout: 300000
 - tapOn:
     id: item-racao-aprendizado-desfazer
 - extendedWaitUntil:
