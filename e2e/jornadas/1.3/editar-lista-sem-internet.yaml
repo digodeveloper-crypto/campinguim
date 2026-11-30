@@ -255,11 +255,20 @@ appId: "{{pacote}}"
       id: viagem
     timeout: 15000
 - assertVisible: "{{textos.adicionarItem.adicionado}}"
+# O "Vou sair" da 1.5 deixa o rodapé mais alto: o item pode estar abaixo ou acima do que se vê (sobe ou desce até achar)
+- scrollUntilVisible:
+    element:
+      id: item-lona_sombra
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+    optional: true
 - scrollUntilVisible:
     element:
       id: item-lona_sombra
     direction: UP
     timeout: 120000
+    centerElement: true
 - assertVisible: "Lona ou gazebo de sombra, 1, .*"
 
 # Editar respostas: mais uma noite (3). O que a pessoa fez fica; o resto se recalcula.
@@ -290,17 +299,27 @@ appId: "{{pacote}}"
 - takeScreenshot: 1.3-aviao-10-recalculada
 - assertNotVisible:
     id: item-grelha
+# O "Vou sair" da 1.5 deixa o rodapé mais alto: o item pode estar abaixo ou acima do que se vê (sobe ou desce até achar)
+- scrollUntilVisible:
+    element:
+      id: item-lona_sombra
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+    optional: true
 - scrollUntilVisible:
     element:
       id: item-lona_sombra
     direction: UP
     timeout: 120000
+    centerElement: true
 - assertVisible: "Lona ou gazebo de sombra, 1, .*"
 - scrollUntilVisible:
     element:
       id: item-gas
     direction: DOWN
     timeout: 120000
+    centerElement: true
 - assertVisible: "Cartucho de gás, 3, .*"
 - scrollUntilVisible:
     element:

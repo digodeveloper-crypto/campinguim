@@ -20,6 +20,7 @@ Regras (testadas em `src/lembretes/lembretes.test.ts`):
 - sem data, apagada ou com os lembretes desligados: nenhum aviso;
 - **horário que já passou não agenda, sem aviso** (P19). Ida daqui a 2 dias: só a véspera; criada depois das 18h da véspera: nenhum;
 - o de 3 dias acompanha o número de itens a separar e **some quando chega a zero**;
+- **viagem que já saiu** (`trip.status` diferente de `planning` e `packing`, depois de "Confirmar saída" da 1.5) não tem aviso de 3 dias nem de véspera; a confirmação da saída reavalia os lembretes (decisão P33);
 - mudar a data reagenda tudo; tirar a data cancela tudo; apagar a viagem cancela tudo;
 - desligar "lembretes de viagem" cancela tudo; ligar agenda de novo.
 
