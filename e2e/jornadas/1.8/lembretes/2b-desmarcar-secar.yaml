@@ -1,0 +1,10 @@
+# 1.8, lembretes, parte 2b (pelo lembretes.mjs): desmarca "secar ou lavar em casa" do único item: o lembrete
+# some da tela (o executor confere que o alarme saiu do sistema). Marcadores {{...}}: veja fumaca/abre-o-app.yaml.
+appId: "{{pacote}}"
+---
+- evalScript: '${output.lembrete = "{{textos.mensagens.lembrete}}".split("{dias}").join("2")}'
+- tapOn:
+    id: volta-item-barraca-secar
+- assertVisible: "Barraca com sobreteto, 1, {{textos.estados.conferido}}"
+- assertNotVisible: '${output.lembrete}'
+- takeScreenshot: 1.8-24b-secar-desmarcado

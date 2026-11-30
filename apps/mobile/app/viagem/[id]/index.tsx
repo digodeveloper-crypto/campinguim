@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Fragment, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { CabecalhoEtapa, Categoria, Divisoria, FaixaTarefa, Folha, marcaDaEtapa, Mensagem, MensagemErro, Rodape, Rota, Tela, Texto, Vazio } from '../../../src/componentes';
+import { Botao, CabecalhoEtapa, Categoria, Divisoria, FaixaTarefa, Folha, marcaDaEtapa, Mensagem, MensagemErro, Rodape, Rota, Tela, Texto, Vazio } from '../../../src/componentes';
 import { AcoesDaLista } from '../../../src/lista/AcoesDaLista';
 import { BarraDaLista, MudancaDaResposta } from '../../../src/lista/BarraDaLista';
 import { useAvisoDaEdicao } from '../../../src/lista/edicao/ganchos';
@@ -75,7 +75,14 @@ export default function TelaDaLista() {
       // "Item adicionado."; "Saída confirmada."); "Editar respostas" e "Adicionar item" ficam na barra do alto (1.3).
       rodape={
         <Rodape
-          acoes={<BotaoVouSair dados={dados} aoConfirmar={recarregar} />}
+          acoes={
+            // Uma ação principal por etapa (P33): "Vou sair" em `packing` (1.5); depois da saída, "Checklist da volta" (1.8; P16, P30).
+            viagem.status === 'traveling' || viagem.status === 'returning' ? (
+              <Botao texto={textos.volta.titulo} aoTocar={() => router.push(`/viagem/${viagem.id}/volta`)} testID="abrir-volta" />
+            ) : (
+              <BotaoVouSair dados={dados} aoConfirmar={recarregar} />
+            )
+          }
           discreto={
             <>
               <MudancaDaResposta mudanca={mudanca} />

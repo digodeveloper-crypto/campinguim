@@ -1,0 +1,292 @@
+# Feature 1.8, sem internet (SPEC §4: "o app nunca espera a rede para responder a um toque"; cartão 1.8,
+# item 5): o mesmo roteiro de volta.yaml com o modo avião ligado do começo ao fim. Termina com o modo avião
+# desligado. Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml.
+appId: "{{pacote}}"
+---
+- evalScript: '${output.m = function (modelo, valores) { var r = modelo; for (var k in valores) { r = r.split("{" + k + "}").join(String(valores[k])); } return r; }; output.progresso = function (feitos, total) { var falta = total - feitos; return output.m("{{textos.volta.progressoFalado}}", { feitos: feitos, total: total, resto: falta === 0 ? "{{textos.volta.completo}}" : output.m(falta === 1 ? "{{textos.volta.faltam_um}}" : "{{textos.volta.faltam}}", { n: falta }) }); }; output.categoria = function (nome, feitos, total) { return output.m("{{textos.volta.categoriaAria}}", { categoria: nome, feitos: feitos, total: total }); }; output.aviso = function (n) { return output.m(n === 1 ? "{{textos.volta.faltamConferir_um}}" : "{{textos.volta.faltamConferir}}", { n: n }); }; output.lembrete = output.m("{{textos.mensagens.lembrete}}", { dias: 2 })}'
+- setAirplaneMode: enabled
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 120000
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: pets-mais
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: pets-mais
+- scrollUntilVisible:
+    element:
+      id: clima-cold
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: clima-cold
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+
+# ---- A saída é confirmada (1.5) e a volta abre pela tela da viagem ----------------------------
+- tapOn:
+    id: vou-sair
+- extendedWaitUntil:
+    visible:
+      id: saida
+    timeout: 15000
+- tapOn:
+    id: confirmar-saida
+- extendedWaitUntil:
+    visible:
+      id: abrir-volta
+    timeout: 15000
+- tapOn:
+    id: abrir-volta
+- extendedWaitUntil:
+    visible:
+      id: volta
+    timeout: 15000
+
+# ---- Estado inicial: 69 itens, todos não conferidos e destacados ---------------------------------
+- assertVisible: '${output.progresso(0, 69)}'
+- assertVisible: "{{textos.volta.titulo}}"
+
+# ---- Tarefas da volta: 4 de desmontagem com "feito" e 2 "em casa" ---------------------------------
+- scrollUntilVisible:
+    element:
+      id: volta-tarefa-espeques
+    direction: DOWN
+    timeout: 60000
+- assertVisible: "Contar os espeques."
+- scrollUntilVisible:
+    element:
+      id: volta-tarefa-fogo
+    direction: DOWN
+    timeout: 60000
+- assertVisible: "Apagar o fogo até esfriar."
+- scrollUntilVisible:
+    element:
+      id: volta-tarefa-lixo
+    direction: DOWN
+    timeout: 60000
+- assertVisible: "Recolher todo o lixo."
+- scrollUntilVisible:
+    element:
+      id: volta-tarefa-chao
+    direction: DOWN
+    timeout: 60000
+- assertVisible: "Olhar o chão em volta da barraca antes de sair."
+- scrollUntilVisible:
+    element:
+      id: volta-tarefa-secar_barraca
+    direction: DOWN
+    timeout: 60000
+- assertVisible: "Em casa: abrir a barraca para secar."
+- assertVisible: "Em casa: guardar o saco de dormir solto, fora do saco de compressão."
+- scrollUntilVisible:
+    element:
+      id: volta-tarefa-espeques
+    direction: UP
+    timeout: 60000
+- tapOn: "Contar os espeques.*: {{textos.estados.feito}}"
+- scrollUntilVisible:
+    element:
+      id: volta-tarefa-lixo
+    direction: DOWN
+    timeout: 60000
+- tapOn: "Recolher todo o lixo.*: {{textos.estados.feito}}"
+# as tarefas não entram na régua dos itens
+- scrollUntilVisible:
+    element:
+      id: volta-progresso
+    direction: UP
+    timeout: 60000
+- assertVisible: '${output.progresso(0, 69)}'
+
+# ---- Item-tarefa ("Comida das refeições") entra como tarefa e conta no progresso ----------------
+- scrollUntilVisible:
+    element:
+      id: volta-tarefas
+    direction: DOWN
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: volta-item-refeicoes
+    direction: DOWN
+    timeout: 60000
+- tapOn: "Comida das refeições.*: {{textos.estados.feito}}"
+- scrollUntilVisible:
+    element:
+      id: volta-progresso
+    direction: UP
+    timeout: 60000
+- assertVisible: '${output.progresso(1, 69)}'
+
+# ---- Conferir o que volta: "conferido" e "secar ou lavar em casa" --------------------------------
+- scrollUntilVisible:
+    element:
+      id: volta-item-barraca-conferido
+    direction: DOWN
+    timeout: 60000
+- assertVisible: "Barraca com sobreteto, 1, {{textos.estados.naoConferido}}"
+- assertVisible: '${output.categoria("{{textos.categorias.abrigo}}", 0, 6)}'
+- tapOn:
+    id: volta-item-barraca-conferido
+- assertVisible: "Barraca com sobreteto, 1, {{textos.estados.conferido}}"
+- scrollUntilVisible:
+    element:
+      id: volta-item-espeques-secar
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-espeques-secar
+- assertVisible: "Espeques e cordas extras, 1 jogo, {{textos.estados.secar}}"
+- scrollUntilVisible:
+    element:
+      text: '${output.lembrete}'
+    direction: DOWN
+    timeout: 60000
+- assertVisible: '${output.lembrete}'
+- assertVisible: '${output.categoria("{{textos.categorias.abrigo}}", 2, 6)}'
+# desligar "secar ou lavar em casa" volta a conferido e o lembrete some
+- tapOn:
+    id: volta-item-espeques-secar
+- assertVisible: "Espeques e cordas extras, 1 jogo, {{textos.estados.conferido}}"
+- assertNotVisible: '${output.lembrete}'
+- tapOn:
+    id: volta-item-espeques-secar
+- assertVisible: "Espeques e cordas extras, 1 jogo, {{textos.estados.secar}}"
+# "conferido" e "secar ou lavar em casa" são exclusivos: o toque em "conferido" tira o sinal
+- tapOn:
+    id: volta-item-espeques-conferido
+- assertVisible: "Espeques e cordas extras, 1 jogo, {{textos.estados.conferido}}"
+- tapOn:
+    id: volta-item-espeques-secar
+- assertVisible: "Espeques e cordas extras, 1 jogo, {{textos.estados.secar}}"
+# outra categoria: abre pelo cabeçalho e marca o saco de dormir para secar
+- scrollUntilVisible:
+    element:
+      id: volta-categoria-dormir
+    direction: DOWN
+    timeout: 60000
+- tapOn: '${output.categoria("{{textos.categorias.dormir}}", 0, 4)}'
+- scrollUntilVisible:
+    element:
+      id: volta-item-saco_dormir-secar
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-saco_dormir-secar
+- assertVisible: "Saco de dormir, 4, {{textos.estados.secar}}"
+- scrollUntilVisible:
+    element:
+      id: volta-progresso
+    direction: UP
+    timeout: 60000
+- assertVisible: '${output.progresso(4, 69)}'
+
+# ---- Concluir com itens não conferidos: permitido, com aviso ---------------------------------------
+- tapOn:
+    id: volta-concluir
+- extendedWaitUntil:
+    visible:
+      id: volta-aviso
+    timeout: 15000
+- assertVisible: '${output.aviso(65)}'
+- assertVisible: "{{textos.volta.concluirAssimMesmo}}"
+# voltar a conferir não conclui nada
+- tapOn:
+    id: volta-voltar-a-conferir
+- assertNotVisible: '${output.aviso(65)}'
+- assertVisible: "{{textos.acoes.concluirVolta}}"
+- tapOn:
+    id: volta-concluir
+- extendedWaitUntil:
+    visible:
+      id: volta-aviso
+    timeout: 15000
+- tapOn:
+    id: volta-concluir-assim-mesmo
+- extendedWaitUntil:
+    visible:
+      id: volta-concluida
+    timeout: 15000
+- assertVisible: "{{textos.volta.concluida}}"
+
+# ---- Fecha e abre: tudo continua gravado, a viagem segue em andamento ------------------------------
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 120000
+- extendedWaitUntil:
+    visible:
+      id: abrir-volta
+    timeout: 15000
+- tapOn:
+    id: abrir-volta
+- extendedWaitUntil:
+    visible:
+      id: volta
+    timeout: 15000
+- assertVisible: '${output.progresso(4, 69)}'
+- extendedWaitUntil:
+    visible:
+      id: volta-concluida
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: volta-item-espeques-secar
+    direction: DOWN
+    timeout: 60000
+- assertVisible: "Espeques e cordas extras, 1 jogo, {{textos.estados.secar}}"
+# o aviso fica logo abaixo do botão, atrás do rodapé: rola até ele
+- scrollUntilVisible:
+    element:
+      text: '${output.lembrete}'
+    direction: DOWN
+    timeout: 60000
+- assertVisible: '${output.lembrete}'
+# as categorias reabrem fechadas (só a primeira abre): abre a dos itens de segurança
+- scrollUntilVisible:
+    element:
+      id: volta-categoria-socorros_seguranca
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-categoria-socorros_seguranca
+- scrollUntilVisible:
+    element:
+      id: volta-item-lanterna-conferido
+    direction: DOWN
+    timeout: 60000
+- assertVisible: "Lanterna, 2, {{textos.estados.naoConferido}}"
+- setAirplaneMode: disabled
+

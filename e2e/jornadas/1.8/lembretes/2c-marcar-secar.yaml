@@ -1,0 +1,14 @@
+# 1.8, lembretes, parte 2c (pelo lembretes.mjs): marca de novo "secar ou lavar em casa" na barraca: o lembrete
+# volta (o executor confere que o alarme entrou no sistema). Marcadores {{...}}: veja fumaca/abre-o-app.yaml.
+appId: "{{pacote}}"
+---
+- evalScript: '${output.lembrete = "{{textos.mensagens.lembrete}}".split("{dias}").join("2")}'
+- tapOn:
+    id: volta-item-barraca-secar
+- assertVisible: "Barraca com sobreteto, 1, {{textos.estados.secar}}"
+- scrollUntilVisible:
+    element:
+      text: '${output.lembrete}'
+    direction: DOWN
+    timeout: 60000
+- assertVisible: '${output.lembrete}'

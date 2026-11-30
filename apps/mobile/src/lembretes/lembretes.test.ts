@@ -121,7 +121,11 @@ describe('regras: quando e com que texto (SPEC §10)', () => {
   const viagem = { id: 'v1', name: 'Cunha, dez/2026', start_date: '2026-12-18', deleted_at: null };
 
   it('3 dias antes às 19h (RET-04) e véspera às 18h (E1-08), na hora local, com os horários da configuração', () => {
-    expect(HORARIOS).toEqual({ faltamItens: { diasAntesDaIda: 3, hora: 19, minuto: 0 }, vespera: { diasAntesDaIda: 1, hora: 18, minuto: 0 } });
+    expect(HORARIOS).toEqual({
+      faltamItens: { diasAntesDaIda: 3, hora: 19, minuto: 0 }, vespera: { diasAntesDaIda: 1, hora: 18, minuto: 0 },
+      checklistDaVolta: { diasDepoisDoFim: 0, hora: 8, minuto: 0 },
+      secarABarraca: { diasDepoisDaVolta: 2, hora: 18, minuto: 0 },
+    });
     const p = planejarLembretes({ viagem, itensASeparar: 12, ligados: true }, ANTES);
     expect(p.map((l) => [l.tipo, new Date(l.quando).toString()])).toEqual([
       ['pack_reminder', new Date(2026, 11, 15, 19).toString()],
@@ -207,10 +211,11 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
     const r = await reagendarLembretesDaViagem({ ctx, sistema: s.sistema, agora: () => ANTES }, tripId);
     const n = await contarItensASeparar(ctx, tripId);
     expect(n).toBeGreaterThan(1);
-    expect(r).toEqual({ agendados: [`${tripId}:pack_reminder`, `${tripId}:eve_reminder`], mantidos: [], cancelados: [], faltando: [] });
+    expect(r).toEqual({ agendados: [`${tripId}:pack_reminder`, `${tripId}:eve_reminder`, `${tripId}:return_checklist`], mantidos: [], cancelados: [], faltando: [] });
     expect(s.lista().map((a) => [a.corpo, a.quando])).toEqual([
       [`Faltam 3 dias: ${String(n)} itens para separar`, hora(2026, 12, 15, 19)],
       [textos.notificacoes.vespera, hora(2026, 12, 17, 18)],
+      [textos.notificacoes.checklistDaVolta, hora(2026, 12, 20, 8)],
     ]);
   });
 
@@ -221,8 +226,8 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
     await reagendarLembretesDaViagem(deps, tripId);
     const r = await reagendarLembretesDaViagem(deps, tripId);
     expect(r.agendados).toEqual([]);
-    expect(r.mantidos).toHaveLength(2);
-    expect(s.chamadas.agendar).toBe(2);
+    expect(r.mantidos).toHaveLength(3);
+    expect(s.chamadas.agendar).toBe(3);
   });
 
   it('agendamento que some do sistema sem sinal é refeito e conferido (achado F0-3, obs. 10)', async () => {
@@ -230,8 +235,8 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
     const s = imitacao({ perder: 1 });
     const r = await reagendarLembretesDaViagem({ ctx, sistema: s.sistema, agora: () => ANTES }, tripId);
     expect(r.faltando).toEqual([]);
-    expect(s.ids()).toEqual([`${tripId}:pack_reminder`, `${tripId}:eve_reminder`]);
-    expect(s.chamadas.agendar).toBe(3);
+    expect(s.ids()).toEqual([`${tripId}:pack_reminder`, `${tripId}:eve_reminder`, `${tripId}:return_checklist`]);
+    expect(s.chamadas.agendar).toBe(4);
   });
 
   it('se o sistema continua perdendo, o motor devolve o que faltou (não finge)', async () => {
@@ -239,7 +244,7 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
     const s = imitacao({ perder: 99 });
     const r = await reagendarLembretesDaViagem({ ctx, sistema: s.sistema, agora: () => ANTES }, tripId);
     expect(r.agendados).toEqual([]);
-    expect(r.faltando).toEqual([`${tripId}:pack_reminder`, `${tripId}:eve_reminder`]);
+    expect(r.faltando).toEqual([`${tripId}:pack_reminder`, `${tripId}:eve_reminder`, `${tripId}:return_checklist`]);
   });
 
   it('mudar a data reagenda tudo e não deixa aviso velho', async () => {
@@ -249,7 +254,7 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
     await reagendarLembretesDaViagem(deps, tripId);
     await alterarViagem(ctx, tripId, { start_date: '2026-12-25', end_date: '2026-12-27' });
     await reagendarLembretesDaViagem(deps, tripId);
-    expect(s.lista().map((a) => a.quando)).toEqual([hora(2026, 12, 22, 19), hora(2026, 12, 24, 18)]);
+    expect(s.lista().map((a) => a.quando)).toEqual([hora(2026, 12, 22, 19), hora(2026, 12, 24, 18), hora(2026, 12, 27, 8)]);
   });
 
   it('tirar a data cancela tudo (RET-02)', async () => {
@@ -259,7 +264,7 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
     await reagendarLembretesDaViagem(deps, tripId);
     await alterarViagem(ctx, tripId, { start_date: null, end_date: null });
     const r = await reagendarLembretesDaViagem(deps, tripId);
-    expect(r.cancelados.sort()).toEqual([`${tripId}:eve_reminder`, `${tripId}:pack_reminder`]);
+    expect(r.cancelados.sort()).toEqual([`${tripId}:eve_reminder`, `${tripId}:pack_reminder`, `${tripId}:return_checklist`]);
     expect(s.ids()).toEqual([]);
   });
 
@@ -271,13 +276,14 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
     const s = imitacao();
     const deps = { ctx, sistema: s.sistema, agora: () => ANTES };
     await reagendarTodosOsLembretes(deps);
-    expect(s.ids().sort()).toEqual([`${tripId}:eve_reminder`, `${tripId}:pack_reminder`, `${outra.viagem.tripId}:eve_reminder`, `${outra.viagem.tripId}:pack_reminder`].sort());
+    expect(s.ids().sort()).toEqual([`${tripId}:eve_reminder`, `${tripId}:pack_reminder`, `${tripId}:return_checklist`, `${outra.viagem.tripId}:eve_reminder`, `${outra.viagem.tripId}:pack_reminder`, `${outra.viagem.tripId}:return_checklist`].sort());
     const r = await confirmarSaida(ctx, tripId, undefined, undefined, { sistema: s.sistema, agora: () => ANTES });
     expect(r.confirmou).toBe(true);
-    expect(s.ids().sort()).toEqual([`${outra.viagem.tripId}:eve_reminder`, `${outra.viagem.tripId}:pack_reminder`].sort());
+    // Os da volta (1.8) seguem: a viagem que saiu ainda tem o "Antes de sair" no último dia.
+    expect(s.ids().sort()).toEqual([`${tripId}:return_checklist`, `${outra.viagem.tripId}:eve_reminder`, `${outra.viagem.tripId}:pack_reminder`, `${outra.viagem.tripId}:return_checklist`].sort());
     // Uma passada geral depois (abrir o app) não traz os avisos de volta.
     await reagendarTodosOsLembretes(deps);
-    expect(s.ids().filter((id) => id.startsWith(tripId))).toEqual([]);
+    expect(s.ids().filter((id) => id.startsWith(tripId))).toEqual([`${tripId}:return_checklist`]);
   });
 
   it('um erro do sistema de avisos não desfaz a saída', async () => {
@@ -296,14 +302,14 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
     const r2 = await gravarNovaViagem(a.ctx, { ...RESPOSTAS_PADRAO, tipo: 'tent_car', noites: 1, dataDeIda: '20/12/2026' }, { aoCriarViagemComData: () => undefined });
     if (!r2.ok) throw new Error('não gravou');
     await reagendarTodosOsLembretes(deps);
-    expect(s.ids()).toHaveLength(3); // a segunda viagem não tem lista ainda: só a véspera
+    expect(s.ids()).toHaveLength(5); // a segunda viagem não tem lista ainda: só a véspera e a volta
     await cancelarLembretesDaViagem(deps, a.tripId);
-    expect(s.ids()).toEqual([`${r2.viagem.tripId}:eve_reminder`]);
+    expect(s.ids()).toEqual([`${r2.viagem.tripId}:eve_reminder`, `${r2.viagem.tripId}:return_checklist`]);
     // A viagem apagada no banco também perde os avisos na passada geral (e na da própria viagem).
     await reagendarLembretesDaViagem(deps, a.tripId);
     await apagarViagem(a.ctx, r2.viagem.tripId);
     await reagendarTodosOsLembretes(deps);
-    expect(s.ids()).toEqual([`${a.tripId}:pack_reminder`, `${a.tripId}:eve_reminder`]);
+    expect(s.ids()).toEqual([`${a.tripId}:pack_reminder`, `${a.tripId}:eve_reminder`, `${a.tripId}:return_checklist`]);
     await apagarViagem(a.ctx, a.tripId);
     await reagendarLembretesDaViagem(deps, a.tripId);
     expect(s.ids()).toEqual([]);
@@ -328,7 +334,7 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
     await marcarSeparacao(ctx, ultimo.id, 'in_car');
     const r = await reavaliarLembretes(deps, tripId);
     expect(r.cancelados).toEqual([`${tripId}:pack_reminder`]);
-    expect(s.ids()).toEqual([`${tripId}:eve_reminder`]);
+    expect(s.ids()).toEqual([`${tripId}:eve_reminder`, `${tripId}:return_checklist`]);
   });
 
   it('desligar "lembretes de viagem" cancela tudo; ligar agenda de novo (E1-08 "pode ser desligada", NF-06)', async () => {
@@ -344,7 +350,7 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
     await reagendarLembretesDaViagem(deps, tripId);
     expect(s.ids()).toEqual([]);
     await ligarLembretes(deps, true);
-    expect(s.ids()).toEqual([`${tripId}:pack_reminder`, `${tripId}:eve_reminder`]);
+    expect(s.ids()).toEqual([`${tripId}:pack_reminder`, `${tripId}:eve_reminder`, `${tripId}:return_checklist`]);
   });
 
   it('passada geral: só viagens com data; avisos que não são deste motor ficam como estão', async () => {
@@ -361,12 +367,13 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
     const s = imitacao();
     const deps = { ctx, sistema: s.sistema, agora: () => ANTES };
     await reagendarTodosOsLembretes(deps);
-    expect(s.chamadas.agendar).toBe(2);
+    expect(s.chamadas.agendar).toBe(3);
     const r = await reagendarTodosOsLembretes(deps, { refazer: true });
-    expect(s.chamadas.agendar).toBe(4);
-    expect(r.agendados).toEqual([`${tripId}:pack_reminder`, `${tripId}:eve_reminder`]);
+    expect(s.chamadas.agendar).toBe(6);
+    const todos = [`${tripId}:pack_reminder`, `${tripId}:eve_reminder`, `${tripId}:return_checklist`];
+    expect(r.agendados).toEqual(todos);
     expect(r.cancelados).toEqual([]);
-    expect(s.ids()).toEqual([`${tripId}:pack_reminder`, `${tripId}:eve_reminder`]);
+    expect(s.ids()).toEqual(todos);
   });
 
   it('passadas ao mesmo tempo (raiz, tela e Ajustes) não duplicam nem deixam sobra', async () => {
@@ -374,8 +381,8 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
     const s = imitacao();
     const deps = { ctx, sistema: s.sistema, agora: () => ANTES };
     await Promise.all([reagendarTodosOsLembretes(deps), reagendarLembretesDaViagem(deps, tripId), reagendarTodosOsLembretes(deps)]);
-    expect(s.ids()).toEqual([`${tripId}:pack_reminder`, `${tripId}:eve_reminder`]);
-    expect(s.chamadas.agendar).toBe(2);
+    expect(s.ids()).toEqual([`${tripId}:pack_reminder`, `${tripId}:eve_reminder`, `${tripId}:return_checklist`]);
+    expect(s.chamadas.agendar).toBe(3);
   });
 
   it('a nova viagem com data agenda pelo ponto da 1.1; sem o motor, nada acontece', async () => {
@@ -386,7 +393,7 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
     });
     if (!r.ok) throw new Error('não gravou');
     // A lista ainda não existe na criação: só a véspera (o de 3 dias entra quando a lista nasce).
-    expect(s.ids()).toEqual([`${r.viagem.tripId}:eve_reminder`]);
+    expect(s.ids()).toEqual([`${r.viagem.tripId}:eve_reminder`, `${r.viagem.tripId}:return_checklist`]);
     await expect(aoCriarViagemComData(r.viagem.tripId)).resolves.toBeUndefined();
   });
 
@@ -399,7 +406,7 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
     });
     if (!r.ok) throw new Error('não gravou');
     const tripId = r.viagem.tripId;
-    expect(s.ids()).toEqual([`${tripId}:eve_reminder`]);
+    expect(s.ids()).toEqual([`${tripId}:eve_reminder`, `${tripId}:return_checklist`]);
 
     // A tela da lista abre e gera a lista: é ela que pede a reavaliação (nenhuma passada da raiz).
     const passadas: Promise<unknown>[] = [];
@@ -409,7 +416,7 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
     await Promise.all(passadas);
     const total = await contarItensASeparar(ctx, tripId);
     expect(dados?.secoes.flatMap((sec) => sec.itens).length).toBe(total);
-    expect(s.ids()).toEqual([`${tripId}:pack_reminder`, `${tripId}:eve_reminder`]);
+    expect(s.ids()).toEqual([`${tripId}:pack_reminder`, `${tripId}:eve_reminder`, `${tripId}:return_checklist`]);
     expect(s.lista()[0]?.corpo).toBe(`Faltam 3 dias: ${String(total)} itens para separar`);
 
     // Voltar à tela não gera de novo nem pede outra passada.
@@ -429,7 +436,7 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
     const salvo = await salvarRespostas(ctx, tripId, { ...respostas, criancas: 1 }, '');
     expect(salvo.ok).toBe(true);
     await reagendarLembretesDaViagem(deps, tripId);
-    expect(s.ids()).toEqual([`${tripId}:pack_reminder`, `${tripId}:eve_reminder`]);
+    expect(s.ids()).toEqual([`${tripId}:pack_reminder`, `${tripId}:eve_reminder`, `${tripId}:return_checklist`]);
   });
 
   it('falha do sistema de avisos não derruba quem chama', async () => {
@@ -508,7 +515,7 @@ describe('ligação com a marcação da 1.4: o aviso de 3 dias acompanha os iten
     for (const id of resto) marcacao.tocar(id, 'carro');
     await esperar(() => corpoDe3Dias() === undefined);
     expect(await contarItensASeparar(ctx, tripId)).toBe(0);
-    expect(s.ids()).toEqual([`${tripId}:eve_reminder`]);
+    expect(s.ids()).toEqual([`${tripId}:eve_reminder`, `${tripId}:return_checklist`]);
     expect(passadas - antes).toBeLessThan(resto.length);
   });
 });
@@ -576,7 +583,7 @@ describe('permissão: explicação antes do pedido (RET-03), negada e alarme exa
     expect(await permitirAvisos(deps)).toBe('negada');
     // Se a pessoa ligar os avisos depois, nas configurações, os lembretes já estão lá.
     await reagendarLembretesDaViagem({ ...deps, agora: () => ANTES }, tripId);
-    expect(s.ids()).toHaveLength(2);
+    expect(s.ids()).toHaveLength(3);
     // Negada de antes (o sistema não pergunta mais): a explicação abre direto no estado negado.
     const { ctx: ctx2 } = await novoBancoDeTeste();
     const negadaAntes = imitacao({ permissao: 'negada' });

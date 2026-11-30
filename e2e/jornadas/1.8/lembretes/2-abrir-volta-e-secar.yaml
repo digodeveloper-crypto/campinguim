@@ -1,0 +1,28 @@
+# 1.8, lembretes, parte 2 (pelo lembretes.mjs): com o relógio no último dia da viagem, abre o checklist da volta
+# pela tela da viagem e marca a barraca para "secar ou lavar em casa": aparece "Lembrete em 2 dias" e o
+# executor confere o alarme no sistema, com o app em primeiro plano.
+# Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml.
+appId: "{{pacote}}"
+---
+- evalScript: '${output.lembrete = "{{textos.mensagens.lembrete}}".split("{dias}").join("2")}'
+- tapOn:
+    id: abrir-volta
+- extendedWaitUntil:
+    visible:
+      id: volta
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: volta-item-barraca-secar
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-item-barraca-secar
+- assertVisible: "Barraca com sobreteto, 1, {{textos.estados.secar}}"
+- scrollUntilVisible:
+    element:
+      text: '${output.lembrete}'
+    direction: DOWN
+    timeout: 60000
+- assertVisible: '${output.lembrete}'
+- takeScreenshot: 1.8-24-secar-lembrete-em-2-dias
