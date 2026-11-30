@@ -1,0 +1,63 @@
+{
+  "serial": "emulator-5554",
+  "passos": [
+    {
+      "nome": "roteiro 1-criar-e-sair",
+      "s": 62
+    },
+    {
+      "nome": "alarme antes-de-sair no sistema, app em primeiro plano",
+      "instante": "2026-12-06T11:00:00.000Z",
+      "todos": [
+        "2026-12-06T11:00:00.000Z"
+      ]
+    },
+    {
+      "nome": "chegou \"Antes de sair\" em modo avião",
+      "modoAviao": true
+    },
+    {
+      "nome": "roteiro 3-tocar-no-aviso",
+      "s": 18
+    },
+    {
+      "nome": "roteiro 2-abrir-volta-e-secar",
+      "s": 29
+    },
+    {
+      "nome": "alarme ja-secou no sistema, app em primeiro plano",
+      "instante": "2026-12-08T21:00:00.000Z",
+      "todos": [
+        "2026-12-08T21:00:00.000Z"
+      ]
+    },
+    {
+      "nome": "roteiro 2b-desmarcar-secar",
+      "s": 17
+    },
+    {
+      "nome": "alarme ja-secou-desmarcado fora do sistema",
+      "instante": "2026-12-08T21:00:00.000Z",
+      "todos": []
+    },
+    {
+      "nome": "roteiro 2c-marcar-secar",
+      "s": 16
+    },
+    {
+      "nome": "alarme ja-secou-de-novo no sistema, app em primeiro plano",
+      "instante": "2026-12-08T21:00:00.000Z",
+      "todos": [
+        "2026-12-08T21:00:00.000Z"
+      ]
+    },
+    {
+      "nome": "chegou \"A barraca já secou?\" em modo avião",
+      "modoAviao": true
+    },
+    {
+      "nome": "roteiro 3-tocar-no-aviso",
+      "s": 18
+    }
+  ]
+}

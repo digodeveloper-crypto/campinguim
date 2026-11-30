@@ -53,6 +53,8 @@ const menosDias = (d, n) => {
   const x = new Date(Date.UTC(d.ano, d.mes - 1, d.dia - n));
   return { ano: x.getUTCFullYear(), mes: x.getUTCMonth() + 1, dia: x.getUTCDate() };
 };
+// 1.8 (E1-10): a viagem com data tem um terceiro aviso, "Antes de sair", no último dia (a ida mais as noites da viagem de referência: 2), às 8h.
+const NOITES = 2;
 const escaparRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Roda a jornada e devolve a pasta de saída. */
@@ -110,15 +112,15 @@ export async function rodarLembretes(serialDado = EMULADORES.a.serial) {
     const ida = dataDoAparelho(serial, 4);
     await roteiro('1-criar-com-data', { DATA_DE_IDA: digitada(ida) });
 
-    // 2. A lista nasceu na tela: os dois avisos já estão no sistema, sem o app sair do primeiro plano.
-    await conferirAlarmes([instanteLocal(serial, menosDias(ida, 3), 19), instanteLocal(serial, menosDias(ida, 1), 18)], 'data-inicial');
+    // 2. A lista nasceu na tela: os avisos já estão no sistema, sem o app sair do primeiro plano.
+    await conferirAlarmes([instanteLocal(serial, menosDias(ida, 3), 19), instanteLocal(serial, menosDias(ida, 1), 18), instanteLocal(serial, menosDias(ida, -NOITES), 8)], 'data-inicial');
 
     // 3. Mudar a data reagenda tudo; nada da data antiga fica.
     const novaIda = dataDoAparelho(serial, 6);
     await roteiro('2-mudar-data', { NOVA_DATA: digitada(novaIda) });
     const faltam = instanteLocal(serial, menosDias(novaIda, 3), 19);
     const vespera = instanteLocal(serial, menosDias(novaIda, 1), 18);
-    await conferirAlarmes([faltam, vespera], 'data-mudada');
+    await conferirAlarmes([faltam, vespera, instanteLocal(serial, menosDias(novaIda, -NOITES), 8)], 'data-mudada');
 
     guardar('dumpsys-package.txt', String(adb(serial, ['shell', 'dumpsys', 'package', PACOTE]).stdout));
     guardar('appops.txt', String(adb(serial, ['shell', 'cmd', 'appops', 'get', '--uid', PACOTE, 'SCHEDULE_EXACT_ALARM']).stdout));

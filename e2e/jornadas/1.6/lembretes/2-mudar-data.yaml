@@ -8,10 +8,11 @@ appId: "{{pacote}}"
     visible:
       id: viagem
     timeout: 30000
+# o botão fica na barra da lista (1.3), logo abaixo dos filtros
 - scrollUntilVisible:
     element:
       id: editar-respostas
-    direction: UP
+    direction: DOWN
     timeout: 30000
 - tapOn:
     id: editar-respostas

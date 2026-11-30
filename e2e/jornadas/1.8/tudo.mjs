@@ -9,6 +9,8 @@
 //   node e2e/jornadas/1.8/tudo.mjs [--serial emulator-5554]
 //   node e2e/jornadas/1.8/tudo.mjs --so-lembretes        só os lembretes com relógio adiantado
 //   node e2e/jornadas/1.8/tudo.mjs --sem-lembretes       só os roteiros e as capturas
+//   node e2e/jornadas/1.8/tudo.mjs --roteiros volta-completa   só esse roteiro (nas condições escolhidas)
+//   node e2e/jornadas/1.8/tudo.mjs --condicoes claro-100,escuro-100   só essas condições (em levas, para poupar memória)
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -65,17 +67,18 @@ function node(args) {
 }
 
 /** Roda os roteiros do checklist da volta em cada condição e copia as capturas. */
-async function rodarRoteiros(serial) {
+async function rodarRoteiros(serial, escolhidas, soRoteiros) {
   const carimbo = new Date().toISOString().replace(/[:.]/g, '-');
   const saida = path.join(RAIZ, 'test-results', 'jornadas', carimbo, '1.8');
   console.log(`[1.8] roteiros em ${serial}; saída em ${path.relative(RAIZ, saida)}`);
   try {
-    for (const c of CONDICOES) {
+    for (const c of CONDICOES.filter((x) => !escolhidas || escolhidas.includes(x.nome))) {
       adb(serial, ['shell', 'cmd', 'uimode', 'night', c.noite]);
       adb(serial, ['shell', 'settings', 'put', 'system', 'font_scale', c.letra]);
       await dormir(3000);
       // Em claro e letra 100 % rodam os três roteiros; nas outras cinco condições, o principal.
-      const roteiros = c.nome === 'claro-100' ? ['volta', 'volta-sem-internet', 'volta-completa'] : ['volta'];
+      const todos = c.nome === 'claro-100' ? ['volta', 'volta-sem-internet', 'volta-completa'] : ['volta'];
+      const roteiros = soRoteiros ? todos.filter((x) => soRoteiros.includes(x)) : todos;
       for (const nome of roteiros) {
         permissoesDeAparelhoNovo(serial);
         const r = await rodarRoteiro(serial, path.join(AQUI, `${nome}.yaml`), { saida: path.join(saida, c.nome, nome) });
@@ -99,7 +102,10 @@ async function principal() {
   if (!ligado(serial)) throw new Error(`o emulador ${serial} não está ligado`);
 
   node(['scripts/app.mjs', 'instalar', '--serial', serial]);
-  if (!args.includes('--so-lembretes')) await rodarRoteiros(serial);
+  const j = args.indexOf('--condicoes');
+  const k = args.indexOf('--roteiros');
+  const escolhidas = j >= 0 ? (args[j + 1] ?? '').split(',') : null;
+  if (!args.includes('--so-lembretes')) await rodarRoteiros(serial, escolhidas, k >= 0 ? (args[k + 1] ?? '').split(',') : null);
   if (!args.includes('--sem-lembretes')) {
     const lembretes = await rodarLembretes(serial);
     copiarPng(lembretes, path.join(EVIDENCIAS, 'lembretes'));

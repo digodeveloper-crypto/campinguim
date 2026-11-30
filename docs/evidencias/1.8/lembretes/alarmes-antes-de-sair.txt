@@ -1,0 +1,4 @@
+    RTC_WAKEUP #37: Alarm{5eb8184 type 0 origWhen 1796554800000 whenElapsed 530542688 com.campinguim.prova}
+      tag=*walarm*:expo.modules.notifications.NOTIFICATION_EVENT
+      operation=PendingIntent{6d48d6d: PendingIntentRecord{ae59da2 com.campinguim.prova broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=2, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]

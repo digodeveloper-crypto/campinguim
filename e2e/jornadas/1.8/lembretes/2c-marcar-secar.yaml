@@ -6,4 +6,9 @@ appId: "{{pacote}}"
 - tapOn:
     id: volta-item-barraca-secar
 - assertVisible: "Barraca com sobreteto, 1, {{textos.estados.secar}}"
+- scrollUntilVisible:
+    element:
+      text: '${output.lembrete}'
+    direction: DOWN
+    timeout: 60000
 - assertVisible: '${output.lembrete}'

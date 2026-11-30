@@ -91,6 +91,11 @@ appId: "{{pacote}}"
     timeout: 60000
 - tapOn:
     id: volta-item-kit_reparo-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-categoria-dormir
+    direction: DOWN
+    timeout: 60000
 - tapOn: '${output.categoria("{{textos.categorias.dormir}}", 0, 3)}'
 - scrollUntilVisible:
     element:
@@ -113,6 +118,11 @@ appId: "{{pacote}}"
     timeout: 60000
 - tapOn:
     id: volta-item-travesseiro-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-categoria-cozinha
+    direction: DOWN
+    timeout: 60000
 - tapOn: '${output.categoria("{{textos.categorias.cozinha}}", 0, 11)}'
 - scrollUntilVisible:
     element:
@@ -191,6 +201,11 @@ appId: "{{pacote}}"
     timeout: 60000
 - tapOn:
     id: volta-item-papel_toalha-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-categoria-comida_bebida
+    direction: DOWN
+    timeout: 60000
 - tapOn: '${output.categoria("{{textos.categorias.comida_bebida}}", 0, 4)}'
 - scrollUntilVisible:
     element:
@@ -220,6 +235,11 @@ appId: "{{pacote}}"
     timeout: 60000
 - tapOn:
     id: volta-item-lanches-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-categoria-roupa
+    direction: DOWN
+    timeout: 60000
 - tapOn: '${output.categoria("{{textos.categorias.roupa}}", 0, 6)}'
 - scrollUntilVisible:
     element:
@@ -263,6 +283,11 @@ appId: "{{pacote}}"
     timeout: 60000
 - tapOn:
     id: volta-item-chapeu-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-categoria-higiene
+    direction: DOWN
+    timeout: 60000
 - tapOn: '${output.categoria("{{textos.categorias.higiene}}", 0, 6)}'
 - scrollUntilVisible:
     element:
@@ -306,6 +331,11 @@ appId: "{{pacote}}"
     timeout: 60000
 - tapOn:
     id: volta-item-ducha-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-categoria-socorros_seguranca
+    direction: DOWN
+    timeout: 60000
 - tapOn: '${output.categoria("{{textos.categorias.socorros_seguranca}}", 0, 5)}'
 - scrollUntilVisible:
     element:
@@ -342,6 +372,11 @@ appId: "{{pacote}}"
     timeout: 60000
 - tapOn:
     id: volta-item-bateria_portatil-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-categoria-ferramentas_energia
+    direction: DOWN
+    timeout: 60000
 - tapOn: '${output.categoria("{{textos.categorias.ferramentas_energia}}", 0, 6)}'
 - scrollUntilVisible:
     element:
@@ -385,6 +420,11 @@ appId: "{{pacote}}"
     timeout: 60000
 - tapOn:
     id: volta-item-carregadores-conferido
+- scrollUntilVisible:
+    element:
+      id: volta-categoria-lazer_documentos
+    direction: DOWN
+    timeout: 60000
 - tapOn: '${output.categoria("{{textos.categorias.lazer_documentos}}", 0, 1)}'
 - scrollUntilVisible:
     element:
@@ -396,12 +436,27 @@ appId: "{{pacote}}"
 # ---- As quatro tarefas da lista (itens-tarefa), com "feito" -----------------------------------------
 - scrollUntilVisible:
     element:
-      id: volta-tarefas
-    direction: DOWN
+      id: volta-item-refeicoes
+    direction: UP
     timeout: 60000
 - tapOn: "Comida das refeições.*: {{textos.estados.feito}}"
+- scrollUntilVisible:
+    element:
+      id: volta-item-remedios
+    direction: DOWN
+    timeout: 60000
 - tapOn: "Remédios de uso contínuo.*: {{textos.estados.feito}}"
+- scrollUntilVisible:
+    element:
+      id: volta-item-documentos
+    direction: DOWN
+    timeout: 60000
 - tapOn: "Documentos e carteira.*: {{textos.estados.feito}}"
+- scrollUntilVisible:
+    element:
+      id: volta-item-dinheiro
+    direction: DOWN
+    timeout: 60000
 - tapOn: "Dinheiro em espécie.*: {{textos.estados.feito}}"
 - scrollUntilVisible:
     element:

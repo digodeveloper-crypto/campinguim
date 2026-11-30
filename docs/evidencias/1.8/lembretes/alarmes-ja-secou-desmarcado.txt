@@ -1,0 +1,2 @@
+  u0a216:com.campinguim.prova +28ms running, 1 wakeups:
+    +28ms 1 wakes 1 alarms, last -1m13s202ms:

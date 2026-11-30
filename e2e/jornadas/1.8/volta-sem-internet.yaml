@@ -76,8 +76,6 @@ appId: "{{pacote}}"
 # ---- Estado inicial: 69 itens, todos não conferidos e destacados ---------------------------------
 - assertVisible: '${output.progresso(0, 69)}'
 - assertVisible: "{{textos.volta.titulo}}"
-- assertVisible: "Barraca com sobreteto, 1, {{textos.estados.naoConferido}}"
-- assertVisible: '${output.categoria("{{textos.categorias.abrigo}}", 0, 6)}'
 
 # ---- Tarefas da volta: 4 de desmontagem com "feito" e 2 "em casa" ---------------------------------
 - scrollUntilVisible:
@@ -86,8 +84,23 @@ appId: "{{pacote}}"
     direction: DOWN
     timeout: 60000
 - assertVisible: "Contar os espeques."
+- scrollUntilVisible:
+    element:
+      id: volta-tarefa-fogo
+    direction: DOWN
+    timeout: 60000
 - assertVisible: "Apagar o fogo até esfriar."
+- scrollUntilVisible:
+    element:
+      id: volta-tarefa-lixo
+    direction: DOWN
+    timeout: 60000
 - assertVisible: "Recolher todo o lixo."
+- scrollUntilVisible:
+    element:
+      id: volta-tarefa-chao
+    direction: DOWN
+    timeout: 60000
 - assertVisible: "Olhar o chão em volta da barraca antes de sair."
 - scrollUntilVisible:
     element:
@@ -102,6 +115,11 @@ appId: "{{pacote}}"
     direction: UP
     timeout: 60000
 - tapOn: "Contar os espeques.*: {{textos.estados.feito}}"
+- scrollUntilVisible:
+    element:
+      id: volta-tarefa-lixo
+    direction: DOWN
+    timeout: 60000
 - tapOn: "Recolher todo o lixo.*: {{textos.estados.feito}}"
 # as tarefas não entram na régua dos itens
 - scrollUntilVisible:
@@ -111,13 +129,18 @@ appId: "{{pacote}}"
     timeout: 60000
 - assertVisible: '${output.progresso(0, 69)}'
 
-# ---- Item-tarefa ("Documentos e carteira") entra como tarefa e conta no progresso ----------------
+# ---- Item-tarefa ("Comida das refeições") entra como tarefa e conta no progresso ----------------
 - scrollUntilVisible:
     element:
       id: volta-tarefas
     direction: DOWN
     timeout: 60000
-- tapOn: "Documentos e carteira.*: {{textos.estados.feito}}"
+- scrollUntilVisible:
+    element:
+      id: volta-item-refeicoes
+    direction: DOWN
+    timeout: 60000
+- tapOn: "Comida das refeições.*: {{textos.estados.feito}}"
 - scrollUntilVisible:
     element:
       id: volta-progresso
@@ -131,6 +154,8 @@ appId: "{{pacote}}"
       id: volta-item-barraca-conferido
     direction: DOWN
     timeout: 60000
+- assertVisible: "Barraca com sobreteto, 1, {{textos.estados.naoConferido}}"
+- assertVisible: '${output.categoria("{{textos.categorias.abrigo}}", 0, 6)}'
 - tapOn:
     id: volta-item-barraca-conferido
 - assertVisible: "Barraca com sobreteto, 1, {{textos.estados.conferido}}"
@@ -141,25 +166,35 @@ appId: "{{pacote}}"
     timeout: 60000
 - tapOn:
     id: volta-item-espeques-secar
-- assertVisible: "Espeques e cordas extras, 1, {{textos.estados.secar}}"
+- assertVisible: "Espeques e cordas extras, 1 jogo, {{textos.estados.secar}}"
+- scrollUntilVisible:
+    element:
+      text: '${output.lembrete}'
+    direction: DOWN
+    timeout: 60000
 - assertVisible: '${output.lembrete}'
 - assertVisible: '${output.categoria("{{textos.categorias.abrigo}}", 2, 6)}'
 # desligar "secar ou lavar em casa" volta a conferido e o lembrete some
 - tapOn:
     id: volta-item-espeques-secar
-- assertVisible: "Espeques e cordas extras, 1, {{textos.estados.conferido}}"
+- assertVisible: "Espeques e cordas extras, 1 jogo, {{textos.estados.conferido}}"
 - assertNotVisible: '${output.lembrete}'
 - tapOn:
     id: volta-item-espeques-secar
-- assertVisible: "Espeques e cordas extras, 1, {{textos.estados.secar}}"
+- assertVisible: "Espeques e cordas extras, 1 jogo, {{textos.estados.secar}}"
 # "conferido" e "secar ou lavar em casa" são exclusivos: o toque em "conferido" tira o sinal
 - tapOn:
     id: volta-item-espeques-conferido
-- assertVisible: "Espeques e cordas extras, 1, {{textos.estados.conferido}}"
+- assertVisible: "Espeques e cordas extras, 1 jogo, {{textos.estados.conferido}}"
 - tapOn:
     id: volta-item-espeques-secar
-- assertVisible: "Espeques e cordas extras, 1, {{textos.estados.secar}}"
+- assertVisible: "Espeques e cordas extras, 1 jogo, {{textos.estados.secar}}"
 # outra categoria: abre pelo cabeçalho e marca o saco de dormir para secar
+- scrollUntilVisible:
+    element:
+      id: volta-categoria-dormir
+    direction: DOWN
+    timeout: 60000
 - tapOn: '${output.categoria("{{textos.categorias.dormir}}", 0, 4)}'
 - scrollUntilVisible:
     element:
@@ -231,8 +266,22 @@ appId: "{{pacote}}"
       id: volta-item-espeques-secar
     direction: DOWN
     timeout: 60000
-- assertVisible: "Espeques e cordas extras, 1, {{textos.estados.secar}}"
+- assertVisible: "Espeques e cordas extras, 1 jogo, {{textos.estados.secar}}"
+# o aviso fica logo abaixo do botão, atrás do rodapé: rola até ele
+- scrollUntilVisible:
+    element:
+      text: '${output.lembrete}'
+    direction: DOWN
+    timeout: 60000
 - assertVisible: '${output.lembrete}'
+# as categorias reabrem fechadas (só a primeira abre): abre a dos itens de segurança
+- scrollUntilVisible:
+    element:
+      id: volta-categoria-socorros_seguranca
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: volta-categoria-socorros_seguranca
 - scrollUntilVisible:
     element:
       id: volta-item-lanterna-conferido
