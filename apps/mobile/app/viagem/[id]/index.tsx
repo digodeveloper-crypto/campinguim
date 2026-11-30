@@ -2,6 +2,8 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Fragment, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { FaixaDoQueMudou } from '../../../src/aprendizado/FaixaDoQueMudou';
+import { useAprendizadoNaLista, useEmCasaDisponivel } from '../../../src/aprendizado/ganchos';
 import { Botao, CabecalhoEtapa, Categoria, Divisoria, FaixaTarefa, Folha, marcaDaEtapa, Mensagem, MensagemErro, Rodape, Rota, Tela, Texto, Vazio } from '../../../src/componentes';
 import { jaSaiu } from '../../../src/estadia/disponibilidade';
 import { AcoesDaLista } from '../../../src/lista/AcoesDaLista';
@@ -31,6 +33,9 @@ import { subtituloDaViagem } from '../../../src/viagens/descricao';
 // Editar a lista (1.3): "Adicionar item" na barra do alto, o item que abre a própria tela e, no fim, a seção
 // "Removidos" com "Restaurar".
 // "Faltou algo" (1.7) é o ponto de entrada da estadia e só aparece depois da saída (P37: a barra tem sempre duas ações).
+// Aprendizado (1.9): na primeira abertura da lista nova, a faixa "O que mudou pela última viagem" no alto,
+// com "Desfazer" por item; a marca fica na linha do item. Em `returning`, com a volta concluída, a ação
+// principal do rodapé passa a "Em casa" (P33).
 // "Voltar" leva ao Início (também quando o app abriu direto nesta viagem; decisão P1).
 // Um mascote nesta tela: o da parada atual na rota.
 export default function TelaDaLista() {
@@ -40,6 +45,9 @@ export default function TelaDaLista() {
   const [filtro, setFiltro] = useState<Filtro>('todos');
   const [avisoDaEdicao] = useAvisoDaEdicao(id);
   const voltar = () => (router.canGoBack() ? router.back() : router.replace('/inicio'));
+  const dadosProntos = leitura.estado === 'pronto' ? leitura.dados : null;
+  const emCasa = useEmCasaDisponivel(dadosProntos?.viagem ?? null);
+  const aprendizado = useAprendizadoNaLista(id, dadosProntos ? itensDasSecoes(dadosProntos.secoes) : null, reler);
 
   if (leitura.estado === 'carregando') {
     return (
@@ -80,8 +88,11 @@ export default function TelaDaLista() {
       rodape={
         <Rodape
           acoes={
-            // Uma ação principal por etapa (P33): "Vou sair" em `packing` (1.5); depois da saída, "Checklist da volta" (1.8; P16, P30).
-            viagem.status === 'traveling' || viagem.status === 'returning' ? (
+            // Uma ação principal por etapa (P33): "Vou sair" em `packing` (1.5); depois da saída, "Checklist da volta" (1.8; P16, P30);
+            // com a volta concluída, "Em casa" (1.9); fechada, nenhuma.
+            viagem.status === 'closed' ? null : emCasa ? (
+              <Botao texto={textos.emCasa.emCasa} aoTocar={() => router.push(`/viagem/${viagem.id}/em-casa`)} testID="abrir-em-casa" />
+            ) : viagem.status === 'traveling' || viagem.status === 'returning' ? (
               <Botao texto={textos.volta.titulo} aoTocar={() => router.push(`/viagem/${viagem.id}/volta`)} testID="abrir-volta" />
             ) : (
               <BotaoVouSair dados={dados} aoConfirmar={recarregar} />
@@ -92,6 +103,7 @@ export default function TelaDaLista() {
               <MudancaDaResposta mudanca={mudanca} />
               <Mensagem texto={avisoDaEdicao} testID="lista-aviso" />
               <SaidaConfirmada status={viagem.status} />
+              <Mensagem texto={aprendizado.mensagem} testID="aprendizado-mensagem" />
             </>
           }
         />
@@ -109,6 +121,8 @@ export default function TelaDaLista() {
         />
       </BarraDaLista>
 
+      {aprendizado.resumo && aprendizado.resumo.length > 0 ? <FaixaDoQueMudou itens={aprendizado.resumo} aoDesfazer={(item) => void aprendizado.aoDesfazer(item)} /> : null}
+
       <View style={estilos.bloco} testID="lista-categorias">
         {secoes.length === 0 ? <Vazio texto={textos.lista.vazia} testID="lista-vazia" /> : null}
         {secoes.length > 0 && secoesVisiveis.length === 0 ? <Vazio texto={textos.lista.filtroVazio} testID="filtro-vazio" /> : null}
@@ -119,7 +133,12 @@ export default function TelaDaLista() {
               {secao.itens.map((item, i) => (
                 <Fragment key={item.id}>
                   {i > 0 ? <Divisoria /> : null}
-                  <LinhaDoItem item={item} aoMudar={(novo) => marcacao.mudarEstado(item.id, novo)} aoAbrir={() => router.push(`/viagem/${viagem.id}/item/${item.id}`)} />
+                  <LinhaDoItem
+                    item={item}
+                    aoMudar={(novo) => marcacao.mudarEstado(item.id, novo)}
+                    aoAbrir={() => router.push(`/viagem/${viagem.id}/item/${item.id}`)}
+                    aoDesfazer={() => void aprendizado.aoDesfazer(item)}
+                  />
                 </Fragment>
               ))}
             </Folha>
