@@ -118,3 +118,7 @@ Nenhuma migração: o "feito" das tarefas usa `tarefa_da_viagem` e o estado da v
 | `e2e/jornadas/1.8/tudo.mjs` | Tudo de uma vez: instala o APK, roda os roteiros em claro e escuro, letra 100, 130 e 200 %, os lembretes, e copia as capturas para `docs/evidencias/1.8/` |
 
 Capturas (só telas do app), nos temas claro e escuro e na letra 100, 130 e 200 %: `docs/evidencias/1.8/`.
+
+Resultado das provas no emulador (30/11/2026, Android 15 de teste, `emulator-5554`): o roteiro principal passou nas seis condições (claro e escuro, letra 100, 130 e 200 %); em claro e letra 100 passaram também o sem internet e a volta completa (51 itens da mochila); a jornada dos lembretes passou (12 passos: alarme "Antes de sair" no sistema, aviso em modo avião, "Já secou?" ao marcar, cancelar ao desmarcar e voltar ao marcar, aviso em modo avião). As jornadas da 1.5 (três roteiros, claro e letra 100) e dos lembretes da 1.6 também passaram depois do rebase. Suíte completa: 7 de 7 etapas (1087 unitários, 137 do servidor, 32 da web).
+
+Ajustes em roteiros de outras features, consequência da 1.8 e da 1.3: `e2e/jornadas/1.6/lembretes.mjs` espera agora três alarmes por viagem com data (o terceiro é o "Antes de sair" do último dia, às 8h), e `e2e/jornadas/1.6/lembretes/2-mudar-data.yaml` procura "Editar respostas" para baixo (o botão foi para a barra da lista, abaixo dos filtros, na 1.3).
