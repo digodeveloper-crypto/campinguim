@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import { lerEstado } from '../dados/acesso/local';
 import { listarItens, marcarSeparacao } from '../dados/acesso/itens';
-import { alterarViagem, apagarViagem } from '../dados/acesso/viagens';
+import { alterarViagem, apagarViagem, obterViagem } from '../dados/acesso/viagens';
 import { novoBancoDeTeste } from '../dados/__testes__/bancoDeTeste';
 import { contarItensASeparar, garantirLista, lerItens } from '../lista/gravar';
 import { lerDadosDaLista } from '../lista/leitura';
 import { criarMarcacao } from '../lista/marcacao/ganchos';
 import { secoesDaLista, type SecaoDaLista } from '../lista/modelo';
 import { salvarRespostas } from '../lista/respostas';
+import { confirmarSaida } from '../lista/saida/confirmar';
 import { criarMedicaoDoApp } from '../medicao';
 import { textos } from '../textos';
 import { RESPOSTAS_PADRAO } from '../viagens/formulario';
@@ -170,6 +171,15 @@ describe('regras: quando e com que texto (SPEC §10)', () => {
     expect(planejarLembretes({ viagem, itensASeparar: 5, ligados: true }, hora(2026, 12, 17, 17, 59)).map((l) => l.tipo)).toEqual(['eve_reminder']);
   });
 
+  it('viagem que já saiu não tem avisos de antes da viagem, nem o de 3 dias nem a véspera (1.5, P33)', () => {
+    const com = (status: string | null | undefined) =>
+      planejarLembretes({ viagem: status === undefined ? viagem : { ...viagem, status }, itensASeparar: 5, ligados: true }, ANTES).map((l) => l.tipo);
+    // Antes da saída (e sem estado, como nos dados antigos): os dois avisos.
+    for (const status of ['planning', 'packing', null, undefined]) expect(com(status), String(status)).toEqual(['pack_reminder', 'eve_reminder']);
+    // Da saída em diante: nenhum.
+    for (const status of ['traveling', 'returning', 'closed']) expect(com(status), status).toEqual([]);
+  });
+
   it('data inválida não agenda nada', () => {
     expect(instanteAntesDe('2026-02-30', 1, 18, 0)).toBeNull();
     expect(instanteAntesDe('18/12/2026', 1, 18, 0)).toBeNull();
@@ -251,6 +261,32 @@ describe('motor: agenda, reagenda e cancela no sistema do aparelho', () => {
     const r = await reagendarLembretesDaViagem(deps, tripId);
     expect(r.cancelados.sort()).toEqual([`${tripId}:eve_reminder`, `${tripId}:pack_reminder`]);
     expect(s.ids()).toEqual([]);
+  });
+
+  it('confirmar a saída cancela os avisos de antes da viagem (1.5, P33), e só da viagem que saiu', async () => {
+    const { ctx, tripId } = await viagemComLista();
+    const outra = await gravarNovaViagem(ctx, { ...RESPOSTAS_PADRAO, tipo: 'tent_car', noites: 2, dataDeIda: '20/12/2026' }, { aoCriarViagemComData: () => undefined });
+    if (!outra.ok) throw new Error('não gravou');
+    await garantirLista(ctx, outra.viagem.tripId);
+    const s = imitacao();
+    const deps = { ctx, sistema: s.sistema, agora: () => ANTES };
+    await reagendarTodosOsLembretes(deps);
+    expect(s.ids().sort()).toEqual([`${tripId}:eve_reminder`, `${tripId}:pack_reminder`, `${outra.viagem.tripId}:eve_reminder`, `${outra.viagem.tripId}:pack_reminder`].sort());
+    const r = await confirmarSaida(ctx, tripId, undefined, undefined, { sistema: s.sistema, agora: () => ANTES });
+    expect(r.confirmou).toBe(true);
+    expect(s.ids().sort()).toEqual([`${outra.viagem.tripId}:eve_reminder`, `${outra.viagem.tripId}:pack_reminder`].sort());
+    // Uma passada geral depois (abrir o app) não traz os avisos de volta.
+    await reagendarTodosOsLembretes(deps);
+    expect(s.ids().filter((id) => id.startsWith(tripId))).toEqual([]);
+  });
+
+  it('um erro do sistema de avisos não desfaz a saída', async () => {
+    const { ctx, tripId } = await viagemComLista();
+    const s = imitacao();
+    const quebrado = { ...s.sistema, listarAgendados: () => Promise.reject(new Error('sistema fora')) };
+    const r = await confirmarSaida(ctx, tripId, undefined, undefined, { sistema: quebrado });
+    expect(r.confirmou).toBe(true);
+    expect((await obterViagem(ctx, tripId))?.status).toBe('traveling');
   });
 
   it('apagar a viagem cancela todos os avisos dela, e só dela', async () => {

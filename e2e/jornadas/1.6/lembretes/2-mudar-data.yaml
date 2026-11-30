@@ -11,7 +11,7 @@ appId: "{{pacote}}"
 - scrollUntilVisible:
     element:
       id: editar-respostas
-    direction: DOWN
+    direction: UP
     timeout: 30000
 - tapOn:
     id: editar-respostas

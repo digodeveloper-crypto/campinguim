@@ -12,6 +12,7 @@ import { LinhaDoItem } from '../../../src/lista/LinhaDoItem';
 import { contarPorFiltro, secoesNoFiltro, type Filtro } from '../../../src/lista/marcacao/filtros';
 import { PainelDaMarcacao } from '../../../src/lista/marcacao/PainelDaMarcacao';
 import { itensDasSecoes, progressoDaLista } from '../../../src/lista/marcacao/progresso';
+import { BotaoVouSair, SaidaConfirmada } from '../../../src/lista/saida/BotaoVouSair';
 import { textos } from '../../../src/textos';
 import { subtituloDaViagem } from '../../../src/viagens/descricao';
 
@@ -19,10 +20,11 @@ import { subtituloDaViagem } from '../../../src/viagens/descricao';
 // Na primeira abertura a lista é gerada das respostas e gravada no aparelho, sem pedir conta (E1-01);
 // a viagem passa a `packing` (P6). Mudar uma resposta ("Editar respostas", na barra do alto) recalcula e o
 // rodapé anuncia "N entraram, M saíram".
-// Pontos de extensão (cartão 1.2, item 10): a linha do item (`LinhaDoItem`: marcação da 1.4; tocar no
-// nome abre a tela do item, 1.3) e a barra do alto (`BarraDaLista`: progresso e filtros da 1.4); o
-// "Vou sair" da 1.5 entra no rodapé (a ação principal da etapa; "Adicionar item" e "Editar respostas"
-// ficam na barra do alto, P33). Sem alertas do camping na etapa 1 (a tela 3 do protótipo é da 3.3).
+// Pontos de extensão (cartão 1.2, item 10): a linha do item (`LinhaDoItem`: marcação da 1.4, abrir
+// item da 1.3) e a barra do alto (`BarraDaLista`: progresso e filtros da 1.4, "Adicionar item" e "Editar
+// respostas" em `AcoesDaLista`, 1.3); o "Vou sair" da 1.5 (`BotaoVouSair`) é a única ação principal do
+// rodapé (uma por etapa, P33): abre o aviso de saída ou, sem pendência, confirma direto. Sem alertas
+// do camping na etapa 1 (a tela 3 do protótipo é da 3.3).
 // As tarefas de véspera (P10) vêm depois das categorias: são seis, e no alto empurravam a lista
 // inteira para fora da primeira tela.
 // Editar a lista (1.3): "Adicionar item" na barra do alto, o item que abre a própria tela e, no fim, a seção
@@ -69,19 +71,19 @@ export default function TelaDaLista() {
   return (
     <Tela
       testID="viagem"
-      // O rodapé é da ação principal da etapa (1.5, P33): enquanto ela não existe, só aparece quando há
-      // mensagem ("N entraram, M saíram"; "Item adicionado."), para não cobrir a lista com uma faixa vazia.
+      // O rodapé é só da ação principal da etapa ("Vou sair", 1.5, P33) e das mensagens ("N entraram, M saíram";
+      // "Item adicionado."; "Saída confirmada."); "Editar respostas" e "Adicionar item" ficam na barra do alto (1.3).
       rodape={
-        mudanca || avisoDaEdicao ? (
-          <Rodape
-            discreto={
-              <>
-                <MudancaDaResposta mudanca={mudanca} />
-                <Mensagem texto={avisoDaEdicao} testID="lista-aviso" />
-              </>
-            }
-          />
-        ) : undefined
+        <Rodape
+          acoes={<BotaoVouSair dados={dados} aoConfirmar={recarregar} />}
+          discreto={
+            <>
+              <MudancaDaResposta mudanca={mudanca} />
+              <Mensagem texto={avisoDaEdicao} testID="lista-aviso" />
+              <SaidaConfirmada status={viagem.status} />
+            </>
+          }
+        />
       }
     >
       <Rota atual="carregar" />

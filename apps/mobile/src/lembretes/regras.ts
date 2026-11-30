@@ -18,6 +18,8 @@ export type ViagemDoLembrete = {
   name: string | null;
   start_date: string | null;
   deleted_at: string | null;
+  /** `trip.status`. Depois da saída (`traveling` em diante) os avisos de antes da viagem somem (1.5). */
+  status?: string | null;
 };
 
 export type SituacaoDaViagem = {
@@ -65,9 +67,14 @@ export function instanteAntesDe(data: string, dias: number, hora: number, minuto
   return new Date(ano, mes - 1, dia - dias, hora, minuto, 0, 0).getTime();
 }
 
+/** Os estados em que a viagem ainda não saiu: só neles valem os avisos de antes da viagem. */
+const ANTES_DA_SAIDA: readonly string[] = ['planning', 'packing'];
+
 /**
  * Os avisos que a viagem deve ter agora, em ordem de disparo.
  *   - sem data, apagada ou com os lembretes desligados: nenhum (RET-02, NF-06);
+ *   - viagem que já saiu (`trip.status` diferente de `planning` e `packing`): nenhum aviso de antes da
+ *     viagem, nem o de 3 dias nem a véspera (1.5, decisão P33);
  *   - "Faltam 3 dias": 3 dias antes, às 19h, só com itens a separar (RET-04);
  *   - véspera: dia anterior, às 18h (E1-08);
  *   - horário que já passou não entra, sem aviso (decisão P19).
@@ -75,6 +82,7 @@ export function instanteAntesDe(data: string, dias: number, hora: number, minuto
 export function planejarLembretes(situacao: SituacaoDaViagem, agora: number): LembretePlanejado[] {
   const { viagem, itensASeparar, ligados } = situacao;
   if (!ligados || viagem.deleted_at !== null || !viagem.start_date) return [];
+  if (viagem.status && !ANTES_DA_SAIDA.includes(viagem.status)) return [];
   const titulo = viagem.name?.trim() || textos.app.nome;
   const url = `/viagem/${viagem.id}`;
   const planejados: LembretePlanejado[] = [];

@@ -6,6 +6,7 @@ Roteiros de tela das jornadas da SPEC, seção 13 (GIT-14). Cada jornada tem a p
 | --- | --- | --- |
 | `fumaca/` | Abre o app a frio e confere a primeira tela (a abertura, desde a 1.1) e a galeria dos componentes (B2) | base |
 | `1.1/` | Criar viagem, com e sem data e com e sem destino; trecho "criar a viagem de referência" da J1 | 1 |
+| `1.5/` | Aviso de saída: "Vou sair" abre as duas listas, itens ao carro ali mesmo, "Sair assim mesmo" e "Confirmar saída", confirmação direta sem pendência e em modo avião (1.5) | 1 |
 | `fumaca-banco/` | Banco local cifrado: abre a frio, verifica a camada de acesso num banco descartável, reabre (B4) | base |
 | `1.11/` | Seção "em breve" no Início: tocar em inventário e cardápio, mensagem curta e eventos contados no aparelho (1.11) | 1 |
 | `J1-familia/` | Família: criar viagem, quantidades, marcações, aviso de saída, "faltou", volta, "sobrou", repetir | 1 |

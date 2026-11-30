@@ -1,0 +1,96 @@
+# Feature 1.5: "Sair assim mesmo" (E1-06; decisões P14 e P30). Com a lista toda por fazer, a pessoa abre
+# o aviso, vê o que ficou, volta sem confirmar (nada muda) e depois sai assim mesmo: a viagem passa a
+# ter saído e o aparelho conta uma saída (o número de itens que ficaram vai no evento; o teste unitário
+# confere o valor).
+# Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml.
+appId: "{{pacote}}"
+---
+- setAirplaneMode: disabled
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 30000
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: pets-mais
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: pets-mais
+- scrollUntilVisible:
+    element:
+      id: clima-cold
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: clima-cold
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- tapOn:
+    id: vou-sair
+- extendedWaitUntil:
+    visible:
+      id: saida
+    timeout: 15000
+- assertVisible: "{{textos.acoes.sairAssimMesmo}}"
+# Voltar do aviso sem confirmar não muda nada: a lista segue com "Vou sair"
+- tapOn:
+    id: voltar
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- assertVisible:
+    id: vou-sair
+- assertNotVisible: "{{textos.avisoDeSaida.saidaConfirmada}}"
+- tapOn:
+    id: vou-sair
+- extendedWaitUntil:
+    visible:
+      id: saida
+    timeout: 15000
+- tapOn:
+    id: confirmar-saida
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- assertVisible: "{{textos.avisoDeSaida.saidaConfirmada}}"
+- assertNotVisible:
+    id: vou-sair
+- takeScreenshot: 1.5-11-sair-assim-mesmo
+- openLink: "campinguim://?verificar-medicao=1"
+- extendedWaitUntil:
+    visible:
+      id: verificacao-medicao
+    timeout: 30000
+- assertVisible:
+    id: medicao-departure_checked
+    text: "departure_checked=1"
