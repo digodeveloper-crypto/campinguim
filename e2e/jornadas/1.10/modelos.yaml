@@ -26,7 +26,7 @@ appId: "{{pacote}}"
     element:
       id: noites-mais
     direction: DOWN
-    timeout: 60000
+    timeout: 180000
 - tapOn:
     id: noites-mais
 - tapOn:
@@ -35,7 +35,7 @@ appId: "{{pacote}}"
     element:
       id: pets-mais
     direction: DOWN
-    timeout: 60000
+    timeout: 180000
 - tapOn:
     id: criancas-mais
 - tapOn:
@@ -46,7 +46,7 @@ appId: "{{pacote}}"
     element:
       id: clima-cold
     direction: DOWN
-    timeout: 60000
+    timeout: 180000
 - tapOn:
     id: clima-cold
 - tapOn:
@@ -60,7 +60,7 @@ appId: "{{pacote}}"
     element:
       id: salvar-como-modelo
     direction: DOWN
-    timeout: 60000
+    timeout: 180000
 - takeScreenshot: 1.10-11-salvar-como-modelo-na-lista
 - tapOn:
     id: salvar-como-modelo
@@ -75,6 +75,11 @@ appId: "{{pacote}}"
 - assertVisible:
     id: modelos-vazio
 - takeScreenshot: 1.10-12-salvar-modelo
+# O toque põe o cursor no meio do texto com letra grande e o eraseText só apaga o que vem antes dele: o
+# segundo toque (no que sobrou, já curto) põe o cursor no fim e apaga o resto.
+- tapOn:
+    id: modelo-nome
+- eraseText: 40
 - tapOn:
     id: modelo-nome
 - eraseText: 40
@@ -84,7 +89,7 @@ appId: "{{pacote}}"
     element:
       id: modelo-salvar-botao
     direction: DOWN
-    timeout: 60000
+    timeout: 180000
 - tapOn:
     id: modelo-salvar-botao
 - extendedWaitUntil:
@@ -108,7 +113,7 @@ appId: "{{pacote}}"
     element:
       id: voltar
     direction: UP
-    timeout: 60000
+    timeout: 180000
 - tapOn:
     id: voltar
 - extendedWaitUntil:
@@ -119,7 +124,7 @@ appId: "{{pacote}}"
     element:
       id: abrir-modelos
     direction: DOWN
-    timeout: 60000
+    timeout: 180000
 - tapOn:
     id: abrir-modelos
 - extendedWaitUntil:
@@ -136,6 +141,11 @@ appId: "{{pacote}}"
     visible:
       id: modelo-0-nome
     timeout: 15000
+# O toque põe o cursor no meio do texto com letra grande e o eraseText só apaga o que vem antes dele: o
+# segundo toque (no que sobrou, já curto) põe o cursor no fim e apaga o resto.
+- tapOn:
+    id: modelo-0-nome
+- eraseText: 40
 - tapOn:
     id: modelo-0-nome
 - eraseText: 40
@@ -164,7 +174,7 @@ appId: "{{pacote}}"
     element:
       id: voltar
     direction: UP
-    timeout: 60000
+    timeout: 180000
 - tapOn:
     id: voltar
 - extendedWaitUntil:

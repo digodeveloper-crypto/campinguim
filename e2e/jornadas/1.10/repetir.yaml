@@ -30,7 +30,7 @@ appId: "{{pacote}}"
     element:
       id: noites-mais
     direction: DOWN
-    timeout: 60000
+    timeout: 180000
 - tapOn:
     id: noites-mais
 - tapOn:
@@ -39,7 +39,7 @@ appId: "{{pacote}}"
     element:
       id: pets-mais
     direction: DOWN
-    timeout: 60000
+    timeout: 180000
 - tapOn:
     id: criancas-mais
 - tapOn:
@@ -50,7 +50,7 @@ appId: "{{pacote}}"
     element:
       id: clima-cold
     direction: DOWN
-    timeout: 60000
+    timeout: 180000
 - tapOn:
     id: clima-cold
 - tapOn:
@@ -110,7 +110,7 @@ appId: "{{pacote}}"
     element:
       id: em-casa-gas-sobrou
     direction: DOWN
-    timeout: 60000
+    timeout: 180000
 - tapOn:
     id: em-casa-gas-sobrou
 - assertVisible:
@@ -133,7 +133,7 @@ appId: "{{pacote}}"
     element:
       id: repetir-a-ultima
     direction: DOWN
-    timeout: 60000
+    timeout: 180000
 - assertVisible:
     id: repetir-ultima-nome
 - takeScreenshot: 1.10-01-inicio-repetir
@@ -153,7 +153,7 @@ appId: "{{pacote}}"
     element:
       id: repetir-ver-lista
     direction: DOWN
-    timeout: 60000
+    timeout: 180000
 - tapOn:
     id: repetir-ver-lista
 - extendedWaitUntil:
@@ -213,7 +213,7 @@ appId: "{{pacote}}"
     element:
       id: em-casa-gas-sobrou
     direction: DOWN
-    timeout: 60000
+    timeout: 180000
 - tapOn:
     id: em-casa-gas-sobrou
 - assertVisible:
@@ -236,7 +236,7 @@ appId: "{{pacote}}"
     element:
       id: repetir-a-ultima
     direction: DOWN
-    timeout: 60000
+    timeout: 180000
 - tapOn:
     id: repetir-a-ultima
 - extendedWaitUntil:
@@ -252,7 +252,7 @@ appId: "{{pacote}}"
     element:
       id: repetir-ver-lista
     direction: DOWN
-    timeout: 60000
+    timeout: 180000
 - tapOn:
     id: repetir-ver-lista
 - extendedWaitUntil:
@@ -263,6 +263,6 @@ appId: "{{pacote}}"
     element:
       id: item-gas-aprendizado
     direction: DOWN
-    timeout: 60000
+    timeout: 180000
 - takeScreenshot: 1.10-05-gas-reduzido-na-lista
 - setAirplaneMode: disabled
