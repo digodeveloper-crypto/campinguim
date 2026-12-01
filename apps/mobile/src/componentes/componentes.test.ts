@@ -215,3 +215,12 @@ describe('contraste de cada estado dos controles (D-2; pressão e desativado sã
     }
   });
 });
+
+describe('botão sem corte da última palavra no Android (decisão P46)', () => {
+  it('sem ícone, o texto do Botao ocupa a largura do botão, centrado; com ícone, fica junto do ícone', () => {
+    const fonte = fs.readFileSync(path.join(__dirname, 'Botoes.tsx'), 'utf8');
+    const botao = /export function Botao\(([\s\S]*?)\r?\n}\r?\n/.exec(fonte)?.[1] ?? '';
+    expect(botao).toMatch(/<Texto uso="botao"[^>]*style=\{icone \? estilos\.centro : estilos\.centroLargo\}/);
+    expect(fonte).toMatch(/centroLargo: \{ textAlign: 'center', flexShrink: 1, flexGrow: 1 \}/);
+  });
+});

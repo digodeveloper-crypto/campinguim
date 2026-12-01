@@ -61,6 +61,7 @@ O `list_generated` é o mesmo de toda lista gerada (1.2): a lista da viagem nova
 | `apps/mobile/src/repetir/SecaoRepetir.tsx`, `LinhaDoModelo.tsx` | Bloco do Início e linha do modelo |
 | `apps/mobile/app/viagem/repetir.tsx`, `app/modelos.tsx` | As duas telas novas |
 | `apps/mobile/app/inicio.tsx`, `app/viagem/[id]/index.tsx` | Toque mínimo: o bloco no Início e "Salvar como modelo" no fim da lista |
+| `apps/mobile/src/componentes/Botoes.tsx` (compartilhado, P46) | O texto do `Botao` sem ícone ocupa a largura do botão: com letra em 100 %, o Android cortava a última palavra ("Ver a" no lugar de "Ver a lista") |
 
 ## 6. Pendências e pontos para o responsável
 
