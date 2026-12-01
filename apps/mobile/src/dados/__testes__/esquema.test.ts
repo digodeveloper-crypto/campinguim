@@ -55,6 +55,7 @@ const CAMPOS_DA_SPEC: Record<string, string[]> = {
     'learning_kind',
     'learning_qty_before',
     'learning_percent',
+    'learning_steps', // 1.9 (P42): só no aparelho até a 2.2/B5
   ],
   item_claim: ['trip_id', 'item_id', 'family_id'], // trip_id: B5
   trip_camping_snapshot: ['trip_id', 'camping_id', 'facts', 'alerts', 'adjustments', 'rules_ack_at', 'fetched_at', 'undone_adjustment_ids'], // último: B3
@@ -112,6 +113,7 @@ describe('esquema local = SPEC, seção 3 (viagem e lista, gastos)', () => {
       ['trip_item', 'detail_qty'],
       ['trip_item', 'learning_qty_before'],
       ['trip_item', 'learning_percent'],
+      ['trip_item', 'learning_steps'],
     ] as const) {
       expect(tipoDe(t, c), `${t}.${c}`).toBe('INTEGER');
     }

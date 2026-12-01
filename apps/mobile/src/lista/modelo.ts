@@ -41,7 +41,8 @@ function textoDaTarefa(item: ItemDaLista): string {
 export function quantidadeDoItem(item: ItemDaLista, catalogo: Catalogo = carregarCatalogo()): string {
   if (item.qty === null) return item.tarefa ? textoDaTarefa(item) : '';
   const base = comUnidade(catalogo, item.qty, item.unidade);
-  if (item.qtyEditada) return base;
+  // A quantidade reduzida por "sobrou" (1.9) também mostra só o número: o detalhe era da quantidade cheia.
+  if (item.qtyEditada || item.aprendizado?.tipo === 'reduzido') return base;
   if (item.detalhe) {
     const detalhe = comUnidade(catalogo, item.detalhe.qty, item.detalhe.unidade);
     return item.detalhe.unidade === 'litro'

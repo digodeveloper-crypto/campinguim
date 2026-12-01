@@ -27,7 +27,7 @@ function aprendizadoParaLinha(a: AprendizadoDoMotor | null): Aprendizado | null 
   if (!a) return null;
   if (a.tipo === 'faltou') return { kind: 'missing' };
   if (a.tipo === 'sinalizado') return { kind: 'flagged' };
-  return { kind: 'reduced', qty_before: a.qtyAnterior, percent: a.percentual };
+  return { kind: 'reduced', qty_before: a.qtyAnterior, percent: a.percentual, steps: a.reducoes };
 }
 
 /** O item do motor como linha nova de `trip_item` (para `inserirItens`). */
@@ -70,8 +70,8 @@ function aprendizadoDaLinha(linha: Item): AprendizadoDoMotor | null {
       tipo: 'reduzido',
       qtyAnterior: linha.learning_qty_before ?? linha.qty ?? 0,
       percentual: linha.learning_percent ?? 0,
-      // O banco local ainda não tem `learning_steps` (regras.md, seção 6): uma redução, até a 1.9.
-      reducoes: 1,
+      // `learning_steps` (1.9, P42): a redução acumula; linha sem o valor vale uma.
+      reducoes: linha.learning_steps ?? 1,
     };
   }
   return null;

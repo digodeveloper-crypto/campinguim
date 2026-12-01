@@ -144,6 +144,10 @@ const trip_item = new Table(
     learning_kind: column.text,
     learning_qty_before: column.integer,
     learning_percent: column.integer,
+    // 1.9 (decisão P42, 30/11/2026): quantas reduções seguidas valem (`docs/regras.md` §6, `learning_steps`).
+    // Tabela do PowerSync: a coluna nova aparece vazia, sem migração local. O servidor ainda não tem a
+    // coluna (a função de aplicar a fila ignora o campo): a migração do servidor e o sync são da 2.2/B5.
+    learning_steps: column.integer,
     ...controle,
   },
   {

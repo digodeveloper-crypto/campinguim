@@ -1,0 +1,296 @@
+# Feature 1.9: duas viagens seguidas com sobra (SPEC §5 e §9 "Sobras"; cartão 1.9, item 5). Três viagens
+# padrão (barraca com carro, 2 noites, 2 adultos: 2 cartuchos de gás). Nas duas primeiras, Em casa marca
+# "sobrou" no gás; a segunda nasce sem mudança (uma sobra só); a terceira nasce com o gás reduzido de 2 para 1
+# ("2 vai a 1 na segunda sobra"), com a faixa e a marca "sobrou da última vez, de 2 para 1"; "Desfazer" na faixa
+# volta a 2.
+# Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml. Os nomes dos itens ("Ração", "Cartucho de gás") e
+# o aviso "sobrou da última vez" vêm do catálogo (packages/content), como as tarefas nas jornadas da 1.8.
+appId: "{{pacote}}"
+---
+- evalScript: '${output.m = function (modelo, valores) { var r = modelo; for (var k in valores) { r = r.split("{" + k + "}").join(String(valores[k])); } return r; }; output.linha = function (nome, marca) { return output.m("{{textos.aprendizado.linha}}", { nome: nome, marca: marca }); }; output.reduzido = function (de, para) { return output.m("{{textos.aprendizado.reduzido}}", { sobrou: "sobrou da última vez", de: de, para: para }); }; output.mudaram = function (n) { return output.m(n === 1 ? "{{textos.aprendizado.mudaram_um}}" : "{{textos.aprendizado.mudaram}}", { n: n }); }; output.desfeito = function (nome) { return output.m("{{textos.aprendizado.desfeito}}", { nome: nome }); }; output.levado = function (q) { return output.m("{{textos.emCasa.levado}}", { q: q }); }}'
+- setAirplaneMode: disabled
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 30000
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    centerElement: true
+    timeout: 300000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+# ---- Saída confirmada (1.5), volta concluída (1.8): a ação principal passa a "Em casa" (P33) ---------
+- tapOn:
+    id: vou-sair
+- extendedWaitUntil:
+    visible:
+      id: saida
+    timeout: 15000
+- tapOn:
+    id: confirmar-saida
+- extendedWaitUntil:
+    visible:
+      id: abrir-volta
+    timeout: 15000
+- tapOn:
+    id: abrir-volta
+- extendedWaitUntil:
+    visible:
+      id: volta
+    timeout: 15000
+- tapOn:
+    id: volta-concluir
+- extendedWaitUntil:
+    visible:
+      id: volta-concluir-assim-mesmo
+    timeout: 15000
+- tapOn:
+    id: volta-concluir-assim-mesmo
+- extendedWaitUntil:
+    visible:
+      id: volta-concluida
+    timeout: 15000
+- tapOn:
+    id: volta-voltar-a-viagem
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: abrir-em-casa
+    timeout: 15000
+- assertNotVisible:
+    id: abrir-volta
+- tapOn:
+    id: abrir-em-casa
+- extendedWaitUntil:
+    visible:
+      id: em-casa
+    timeout: 15000
+- assertVisible: "{{textos.emCasa.titulo}}"
+- assertVisible: "{{textos.emCasa.sobrouEFaltou}}"
+- scrollUntilVisible:
+    element:
+      id: em-casa-gas-sobrou
+    direction: DOWN
+    centerElement: true
+    timeout: 300000
+- tapOn:
+    id: em-casa-gas-sobrou
+- assertVisible:
+    id: em-casa-gas-sobrou
+    checked: true
+- tapOn:
+    id: em-casa-proxima
+- extendedWaitUntil:
+    visible:
+      id: em-casa-fim
+    timeout: 15000
+- assertVisible: "{{textos.emCasa.fim}}"
+- tapOn:
+    id: em-casa-ver-viagens
+- extendedWaitUntil:
+    visible:
+      id: inicio
+    timeout: 15000
+# ---- Segunda viagem: uma sobra só não reduz -----------------------------------------------------------
+- tapOn:
+    id: nova-viagem-botao
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    centerElement: true
+    timeout: 300000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: lista-categorias
+    direction: DOWN
+    visibilityPercentage: 5
+    timeout: 120000
+- assertNotVisible:
+    id: aprendizado-resumo
+- scrollUntilVisible:
+    element:
+      id: item-gas
+    direction: DOWN
+    centerElement: true
+    timeout: 300000
+- assertNotVisible:
+    id: item-gas-aprendizado
+# ---- Saída confirmada (1.5), volta concluída (1.8): a ação principal passa a "Em casa" (P33) ---------
+- tapOn:
+    id: vou-sair
+- extendedWaitUntil:
+    visible:
+      id: saida
+    timeout: 15000
+- tapOn:
+    id: confirmar-saida
+- extendedWaitUntil:
+    visible:
+      id: abrir-volta
+    timeout: 15000
+- tapOn:
+    id: abrir-volta
+- extendedWaitUntil:
+    visible:
+      id: volta
+    timeout: 15000
+- tapOn:
+    id: volta-concluir
+- extendedWaitUntil:
+    visible:
+      id: volta-concluir-assim-mesmo
+    timeout: 15000
+- tapOn:
+    id: volta-concluir-assim-mesmo
+- extendedWaitUntil:
+    visible:
+      id: volta-concluida
+    timeout: 15000
+- tapOn:
+    id: volta-voltar-a-viagem
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: abrir-em-casa
+    timeout: 15000
+- assertNotVisible:
+    id: abrir-volta
+- tapOn:
+    id: abrir-em-casa
+- extendedWaitUntil:
+    visible:
+      id: em-casa
+    timeout: 15000
+- assertVisible: "{{textos.emCasa.titulo}}"
+- assertVisible: "{{textos.emCasa.sobrouEFaltou}}"
+- scrollUntilVisible:
+    element:
+      id: em-casa-gas-sobrou
+    direction: DOWN
+    centerElement: true
+    timeout: 300000
+- tapOn:
+    id: em-casa-gas-sobrou
+- assertVisible:
+    id: em-casa-gas-sobrou
+    checked: true
+- tapOn:
+    id: em-casa-proxima
+- extendedWaitUntil:
+    visible:
+      id: em-casa-fim
+    timeout: 15000
+- assertVisible: "{{textos.emCasa.fim}}"
+- tapOn:
+    id: em-casa-ver-viagens
+- extendedWaitUntil:
+    visible:
+      id: inicio
+    timeout: 15000
+# ---- Terceira viagem: duas seguidas reduzem, com aviso ------------------------------------------------
+- tapOn:
+    id: nova-viagem-botao
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    centerElement: true
+    timeout: 300000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: aprendizado-resumo
+    direction: DOWN
+    centerElement: true
+    timeout: 300000
+- assertVisible: '${output.linha("Cartucho de gás", output.reduzido("2", "1"))}'
+- takeScreenshot: 1.9-08-duas-sobras-o-que-mudou
+- scrollUntilVisible:
+    element:
+      id: item-gas-aprendizado-desfazer
+    direction: DOWN
+    visibilityPercentage: 80
+    centerElement: true
+    timeout: 300000
+- assertVisible: '${output.reduzido("2", "1")}'
+- takeScreenshot: 1.9-09-gas-reduzido
+- scrollUntilVisible:
+    element:
+      id: aprendizado-resumo
+    direction: UP
+    centerElement: true
+    timeout: 300000
+- tapOn:
+    id: aprendizado-resumo-gas-ciente
+- extendedWaitUntil:
+    visible: '${output.desfeito("Cartucho de gás")}'
+    timeout: 10000
+- assertNotVisible:
+    id: aprendizado-resumo
+- scrollUntilVisible:
+    element:
+      id: item-gas
+    direction: DOWN
+    centerElement: true
+    timeout: 300000
+- assertNotVisible:
+    id: item-gas-aprendizado
+- takeScreenshot: 1.9-10-reducao-desfeita

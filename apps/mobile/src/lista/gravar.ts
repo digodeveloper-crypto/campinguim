@@ -12,8 +12,9 @@
 // Gravar a lista e mudar o estado são duas transações da B4. Se a segunda falhar, a próxima abertura
 // acha a viagem em `planning` com itens e só muda o estado (`garantirLista`); o recálculo também
 // converge: rodar de novo com as mesmas respostas não muda mais nada.
-import { carregarCatalogo, gerarLista, recalcularLista, type Catalogo, type ItemDaLista } from '@campinguim/core';
+import { aplicarAprendizado, carregarCatalogo, gerarLista, recalcularLista, type Catalogo, type ItemDaLista } from '@campinguim/core';
 
+import { historicoDoAparelho } from '../aprendizado/historico';
 import type { ContextoDeAcesso } from '../dados/acesso/contexto';
 import { alterarItem, apagarItens, inserirItens, listarItens } from '../dados/acesso/itens';
 import { alterarViagem } from '../dados/acesso/viagens';
@@ -55,13 +56,16 @@ export async function lerItens(ctx: ContextoDeAcesso, tripId: string, catalogo: 
 export type ResultadoDaGeracao = { gerada: boolean; itens: number };
 
 /**
- * Gera a lista da viagem e grava (E1-02, E1-03). Só para viagem sem itens; a viagem passa a
- * `packing` (P6). Devolve quantos itens entraram.
+ * Gera a lista da viagem e grava (E1-02, E1-03), com o aprendizado das viagens anteriores (E1-11). Só
+ * para viagem sem itens; a viagem passa a `packing` (P6). Devolve quantos itens entraram.
  */
 export async function gerarEGravar(ctx: ContextoDeAcesso, tripId: string, opcoes: OpcoesDaLista = {}): Promise<ResultadoDaGeracao> {
   const catalogo = opcoes.catalogo ?? carregarCatalogo();
-  const { entrada } = await lerOuFalhar(ctx, tripId);
-  const lista = gerarLista(entrada, catalogo);
+  const { entrada, familias } = await lerOuFalhar(ctx, tripId);
+  // Aprendizado das viagens anteriores deste aparelho (1.9; E1-11, P40 D6): o que faltou entra e o que
+  // sobrou em viagens seguidas vem reduzido, com a marca na linha para a pessoa ver e desfazer.
+  const historico = await historicoDoAparelho(ctx, familias, { excluir: tripId, catalogo });
+  const { lista } = aplicarAprendizado(gerarLista(entrada, catalogo), historico, catalogo);
   await inserirItens(ctx, tripId, lista.map(paraNovoItem));
   await alterarViagem(ctx, tripId, { status: 'packing' });
   await medir(opcoes, lista.length, 0);

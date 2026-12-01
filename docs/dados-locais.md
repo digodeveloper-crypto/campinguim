@@ -85,7 +85,7 @@ A pedido do orquestrador (26/11/2026), o esquema local inclui os campos que a B3
 | `trip_item` | `qty_edited` | 0 ou 1, padrão 0 | `alterarItem` aceita; quem decide marcar é a feature 1.3 |
 | `trip_item` | `qty_per_person` | inteiro, nulo | inteiro não negativo |
 | `trip_item` | `detail_qty`, `detail_unit` | inteiro e `litro`/`metro`, os dois nulos ou os dois preenchidos | gravados juntos pelo campo `detalhe` (`{ qty, unit }` ou nulo) |
-| `trip_item` | `learning_kind`, `learning_qty_before`, `learning_percent` | `missing`/`reduced`/`flagged`; inteiros | gravados juntos pelo campo `aprendizado`; quantidade anterior e percentual (1 a 99) só e sempre com `reduced` |
+| `trip_item` | `learning_kind`, `learning_qty_before`, `learning_percent`, `learning_steps` | `missing`/`reduced`/`flagged`; inteiros | gravados juntos pelo campo `aprendizado`; quantidade anterior e percentual (1 a 99) só e sempre com `reduced`; `learning_steps` (1 ou mais, padrão 1; feature 1.9, P42) só com `reduced` e só no aparelho até a 2.2/B5 |
 | `trip_camping_snapshot` | `undone_adjustment_ids` | texto com a lista em JSON (no Postgres é `text[]`; o PowerSync entrega listas como JSON) | a camada da B4 não escreve; a 3.3 trata |
 
 Campos que já existiam e mudaram de regra pela B3: `trip_item.qty` aceita nulo (item que é tarefa); `trip_item.unit` e `trip_item.category` são chaves do catálogo (`packages/content`), conferidas pelo motor, não pela camada; `trip_family.pets` é sempre preenchido (a camada já exigia inteiro não negativo). Os índices locais de `trip_item` incluem (`trip_id`, `item_ref`) para o recálculo achar o item.

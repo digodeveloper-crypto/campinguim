@@ -246,12 +246,19 @@ appId: "{{pacote}}"
     visible:
       id: viagem
     timeout: 120000
+# com a volta concluída, o rodapé já é "Em casa" (1.9) e o checklist reabre pela barra da lista (P45)
 - extendedWaitUntil:
     visible:
-      id: abrir-volta
+      id: abrir-em-casa
     timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: checklist-volta-lista
+    direction: DOWN
+    centerElement: true
+    timeout: 120000
 - tapOn:
-    id: abrir-volta
+    id: checklist-volta-lista
 - extendedWaitUntil:
     visible:
       id: volta

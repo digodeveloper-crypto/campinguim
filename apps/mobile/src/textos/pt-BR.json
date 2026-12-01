@@ -216,6 +216,7 @@
     "faltam_um": "Falta {n} para o carro.",
     "completo": "Tudo no carro. Parada 2 concluída.",
     "naEstadia": "Viagem em andamento. Toque em “Faltou algo” se precisar.",
+    "voltaConcluida": "Volta concluída. Toque em “Em casa” para fechar a viagem.",
     "mostrar": "Mostrar",
     "filtro": "{filtro} · {n}",
     "filtroVazio": "Nenhum item neste filtro.",
@@ -388,13 +389,29 @@
     "sugestao": "Sugestão",
     "passo": "Passo {n} de {total}",
     "levado": "Levado: {q}",
-    "opcaoAria": "{nome}: {opcao}",
-    "fim": "Registro da viagem fechado."
+    "opcaoAria": "{nome}: {opcao}.",
+    "fim": "Registro da viagem fechado.",
+    "intro": "O que sobrou e o que faltou ajusta a próxima lista.",
+    "vazio": "Nenhum consumível na lista para perguntar.",
+    "antesDaVolta": "Em casa abre depois de concluir o checklist da volta.",
+    "erroAoGravar": "Não deu para gravar agora. Tente de novo.",
+    "carregando": "Abrindo Em casa.",
+    "semResposta": "sem resposta"
+  },
+  "aprendizado": {
+    "faltouNaUltima": "faltou na última viagem",
+    "reduzido": "{sobrou}, de {de} para {para}",
+    "linha": "{nome}: {marca}.",
+    "mudaram": "{n} itens mudaram pela última viagem.",
+    "mudaram_um": "{n} item mudou pela última viagem.",
+    "desfazerAria": "Desfazer: {texto}",
+    "desfeito": "{nome}: mudança desfeita.",
+    "erroAoDesfazer": "Não deu para desfazer agora. Tente de novo."
   },
   "novaViagem": {
     "repetirAUltima": "[PENDENTE] Ação de repetir a última viagem (E1-12)",
     "modelosSalvos": "[PENDENTE] Título dos modelos salvos (E1-12)",
-    "oQueMudou": "[PENDENTE] Frase do que mudou por aprendizado da viagem anterior (E1-12)"
+    "oQueMudou": "O que mudou pela última viagem"
   },
   "emBreve": {
     "titulo": "Em breve",

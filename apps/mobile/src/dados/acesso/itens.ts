@@ -38,7 +38,8 @@ export type Item = TiposDoBanco['trip_item'];
 
 export type Aprendizado =
   | { kind: 'missing' | 'flagged' }
-  | { kind: 'reduced'; qty_before: number; percent: number };
+  /** `steps`: quantas reduções seguidas valem (1.9, P42); sem ele, uma. */
+  | { kind: 'reduced'; qty_before: number; percent: number; steps?: number };
 
 export type NovoItem = {
   /** `null` é item do grupo (seção 3). */
@@ -80,15 +81,17 @@ function camposDoDetalhe(campo: string, d: NovoItem['detalhe']) {
 }
 
 function camposDoAprendizado(campo: string, a: Aprendizado | null | undefined) {
-  if (a === null || a === undefined) return { learning_kind: null, learning_qty_before: null, learning_percent: null };
+  if (a === null || a === undefined) return { learning_kind: null, learning_qty_before: null, learning_percent: null, learning_steps: null };
   const kind: TipoDeAprendizado = umDe(`${campo}.kind`, a.kind, TIPOS_DE_APRENDIZADO);
-  if (kind !== 'reduced') return { learning_kind: kind, learning_qty_before: null, learning_percent: null };
+  if (kind !== 'reduced') return { learning_kind: kind, learning_qty_before: null, learning_percent: null, learning_steps: null };
   const r = a as Extract<Aprendizado, { kind: 'reduced' }>;
   const percentual = inteiroOpcional(`${campo}.percent`, r.percent);
   if (percentual === null || percentual < 1 || percentual > 99) throw new ValorInvalido(`${campo}.percent`, 'esperado inteiro de 1 a 99');
   const antes = inteiroOpcional(`${campo}.qty_before`, r.qty_before);
   if (antes === null) throw new ValorInvalido(`${campo}.qty_before`, 'obrigatório na redução');
-  return { learning_kind: kind, learning_qty_before: antes, learning_percent: percentual };
+  const passos = inteiroOpcional(`${campo}.steps`, r.steps) ?? 1;
+  if (passos < 1) throw new ValorInvalido(`${campo}.steps`, 'esperado inteiro de 1 ou mais');
+  return { learning_kind: kind, learning_qty_before: antes, learning_percent: percentual, learning_steps: passos };
 }
 
 function linhaDoItem(tripId: string, item: NovoItem, i: number, id: string) {

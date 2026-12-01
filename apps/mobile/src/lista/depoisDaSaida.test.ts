@@ -36,6 +36,23 @@ describe('a Lista depois da saída (P41)', () => {
     }
   });
 
+  it('com a volta concluída (returning), a frase é a da volta e leva a "Em casa" (P45)', () => {
+    for (const p of [aberta, fechada]) {
+      const frase = textoDoQueFalta(p, 'returning', true);
+      expect(frase).toBe('Volta concluída. Toque em “Em casa” para fechar a viagem.');
+      expect(frase).not.toMatch(/Faltou algo|para o carro/);
+    }
+    // Sem a volta concluída, ou fora de returning, nada muda.
+    expect(textoDoQueFalta(aberta, 'returning', false)).toBe('Viagem em andamento. Toque em “Faltou algo” se precisar.');
+    expect(textoDoQueFalta(aberta, 'traveling', true)).toBe('Viagem em andamento. Toque em “Faltou algo” se precisar.');
+    expect(progressoFalado(aberta, 'returning', true)).toBe('Progresso da lista: 3 de 6 no carro. Volta concluída. Toque em “Em casa” para fechar a viagem.');
+  });
+
+  it('a marca do cabeçalho da parada da Volta diz "Volta" (P45)', () => {
+    expect(marcaDaEtapa({ parada: 'volta' })).toMatch(/Volta/);
+    expect(marcaDaEtapa({ parada: 'volta' })).not.toMatch(/No camping|Carregar/);
+  });
+
   it('o nome falado do progresso usa a mesma frase', () => {
     expect(progressoFalado(aberta, 'traveling')).toBe('Progresso da lista: 3 de 6 no carro. Viagem em andamento. Toque em “Faltou algo” se precisar.');
     expect(progressoFalado(aberta, 'packing')).toBe('Progresso da lista: 3 de 6 no carro. Faltam 3 para o carro.');
@@ -48,9 +65,12 @@ describe('a Lista depois da saída (P41)', () => {
 
   it('a tela da Lista escolhe a parada pelo estado da viagem e passa o estado ao painel do progresso', () => {
     const tela = fs.readFileSync(path.join(aqui, '../../app/viagem/[id]/index.tsx'), 'utf8');
-    expect(tela).toMatch(/const parada = jaSaiu\(viagem\.status\) \? 'camping' : 'carregar'/);
+    // Com a volta concluída (`emCasa`), a parada é a da Volta (P45).
+    expect(tela).toMatch(/const parada = emCasa \? 'volta' : jaSaiu\(viagem\.status\) \? 'camping' : 'carregar'/);
+    expect(tela).toMatch(/const emCasa = useEmCasaDisponivel\(/);
     expect(tela).toContain('<Rota atual={parada} />');
     expect(tela).toContain('marcaDaEtapa({ parada })');
     expect(tela).toMatch(/<PainelDaMarcacao[^>]*status=\{viagem\.status\}/);
+    expect(tela).toMatch(/<PainelDaMarcacao[^>]*voltaConcluida=\{emCasa\}/);
   });
 });

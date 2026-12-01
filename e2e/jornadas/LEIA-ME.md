@@ -10,6 +10,7 @@ Roteiros de tela das jornadas da SPEC, seção 13 (GIT-14). Cada jornada tem a p
 | `fumaca-banco/` | Banco local cifrado: abre a frio, verifica a camada de acesso num banco descartável, reabre (B4) | base |
 | `1.11/` | Seção "em breve" no Início: tocar em inventário e cardápio, mensagem curta e eventos contados no aparelho (1.11) | 1 |
 | `1.8/` | Checklist da volta: conferir, "secar ou lavar em casa", tarefas e concluir (com e sem rede, com e sem itens pendentes), e os dois lembretes da volta com o relógio adiantado (`lembretes.mjs`); `tudo.mjs` roda tudo e junta as capturas | 1 |
+| `1.9/` | "Sobrou e faltou" e aprendizado: Em casa depois da volta, respostas excludentes, sair e voltar, registro fechado, viagem seguinte com o "faltou" entrando, a faixa da primeira abertura e o desfazer (com rede e em modo avião) e duas viagens seguidas com sobra reduzindo o gás; `capturas.mjs` roda nas seis condições de tema e letra | 1 |
 | `J1-familia/` | Família: criar viagem, quantidades, marcações, aviso de saída, "faltou", volta, "sobrou", repetir | 1 |
 | `J2-aviao/` | J1 inteira em modo avião, fechando e reabrindo o app | 1 |
 | `J3-lembretes/` | Lembretes de 3 dias, véspera e volta sem internet, com o relógio adiantado | 1 |
