@@ -102,6 +102,8 @@ Não sincronizam e não estão no esquema do PowerSync. São tabelas comuns do S
 | --- | --- | --- |
 | 1 | `estado_local (chave, valor, atualizado_em)` | Estado do app neste aparelho: `install_id` (seção 11), marcas de primeira vez. Nunca segredo (segredo vai para o cofre) |
 | 2 | `evento_local (id, name, props, at, install_id, profile_id)` | Eventos de medição da seção 12, guardados até o envio em lote (`events_ingest`). Mesmos campos da tabela `event` do servidor, mais o `id` |
+| 3 | `tarefa_da_viagem (trip_id, task_key, done_at)` | O "feito" das tarefas do catálogo por viagem (feature 1.2, P10) |
+| 4 | `modelo (id, nome, respostas, itens, criado_em, atualizado_em)` | Modelos de lista salvos pela pessoa (feature 1.10, P18 e P44): respostas sem data e os ajustes da lista em JSON, sem estados; acesso em `acesso/modelos.ts`. Não sincroniza na 0.1.0 (pendência da 2.2) |
 
 `migracao_local (versao, nome, aplicada_em)` registra o que já foi aplicado.
 

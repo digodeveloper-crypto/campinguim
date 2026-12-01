@@ -13,6 +13,7 @@ const PUBLICADAS: Record<number, string> = {
   1: '196eed410861',
   2: 'c455f3f21dbd',
   3: '40498f61cfc5',
+  4: 'b2e9b9dcf2e2',
 };
 
 const resumo = (m: Migracao) => createHash('sha256').update(JSON.stringify([m.versao, m.nome, m.comandos])).digest('hex').slice(0, 12);
@@ -46,6 +47,7 @@ describe('migrações das tabelas só locais', () => {
     expect(colunas('estado_local')).toEqual(['chave', 'valor', 'atualizado_em']);
     expect(colunas('evento_local')).toEqual(['id', 'name', 'props', 'at', 'install_id', 'profile_id']);
     expect(colunas('tarefa_da_viagem')).toEqual(['trip_id', 'task_key', 'done_at']);
+    expect(colunas('modelo')).toEqual(['id', 'nome', 'respostas', 'itens', 'criado_em', 'atualizado_em']);
   });
 
   it('rodar de novo não muda nada (toda abertura do app chama)', async () => {

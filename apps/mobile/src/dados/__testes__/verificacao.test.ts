@@ -11,7 +11,7 @@ describe('verificação da camada de acesso', () => {
     expect(r.passos.filter((p) => !p.ok)).toEqual([]);
     expect(r.ok).toBe(true);
     expect(r.passos.length).toBeGreaterThanOrEqual(10);
-    expect(r.versaoLocal).toBe(3);
+    expect(r.versaoLocal).toBe(4);
   });
 
   it('acusa tabela proibida no aparelho', async () => {

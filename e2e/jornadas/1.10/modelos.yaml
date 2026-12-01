@@ -1,0 +1,202 @@
+# Feature 1.10: modelos salvos (PRD E1-12; decisões P18, P44 D1, D3 e D6). Em modo avião (SPEC §4).
+#   1. Viagem de referência; no fim da lista, "Salvar como modelo" abre os modelos com o nome da viagem.
+#   2. Trocar o nome e salvar: "Modelo salvo"; o modelo aparece na lista (sem limite na 0.1.0).
+#   3. Pelo Início, "Modelos salvos": renomear o modelo.
+#   4. Um toque no modelo cria a viagem nova e abre a lista dela.
+#   5. Apagar o modelo (confirmação na própria linha): a lista fica vazia.
+# Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml.
+appId: "{{pacote}}"
+---
+- setAirplaneMode: enabled
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 30000
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 180000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: pets-mais
+    direction: DOWN
+    timeout: 180000
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: pets-mais
+- scrollUntilVisible:
+    element:
+      id: clima-cold
+    direction: DOWN
+    timeout: 180000
+- tapOn:
+    id: clima-cold
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+# ---- Salvar como modelo ---------------------------------------------------------------------------------
+- scrollUntilVisible:
+    element:
+      id: salvar-como-modelo
+    direction: DOWN
+    timeout: 180000
+- takeScreenshot: 1.10-11-salvar-como-modelo-na-lista
+- tapOn:
+    id: salvar-como-modelo
+- extendedWaitUntil:
+    visible:
+      id: modelos
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: modelo-salvar
+    timeout: 15000
+- assertVisible:
+    id: modelos-vazio
+- takeScreenshot: 1.10-12-salvar-modelo
+# O toque põe o cursor no meio do texto com letra grande e o eraseText só apaga o que vem antes dele: o
+# segundo toque (no que sobrou, já curto) põe o cursor no fim e apaga o resto.
+- tapOn:
+    id: modelo-nome
+- eraseText: 40
+- tapOn:
+    id: modelo-nome
+- eraseText: 40
+- inputText: "Fim de semana"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: modelo-salvar-botao
+    direction: DOWN
+    timeout: 180000
+- tapOn:
+    id: modelo-salvar-botao
+- extendedWaitUntil:
+    visible:
+      id: modelo-0
+    timeout: 15000
+- assertNotVisible:
+    id: modelo-salvar
+- assertVisible: "Fim de semana"
+- assertVisible:
+    id: modelos-mensagem
+- takeScreenshot: 1.10-13-modelo-salvo
+# ---- Pelo Início: renomear ----------------------------------------------------------------------------
+- tapOn:
+    id: voltar
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: voltar
+    direction: UP
+    timeout: 180000
+- tapOn:
+    id: voltar
+- extendedWaitUntil:
+    visible:
+      id: inicio
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: abrir-modelos
+    direction: DOWN
+    timeout: 180000
+- tapOn:
+    id: abrir-modelos
+- extendedWaitUntil:
+    visible:
+      id: modelos
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: modelo-0
+    timeout: 15000
+- tapOn:
+    id: modelo-0-renomear-abrir
+- extendedWaitUntil:
+    visible:
+      id: modelo-0-nome
+    timeout: 15000
+# O toque põe o cursor no meio do texto com letra grande e o eraseText só apaga o que vem antes dele: o
+# segundo toque (no que sobrou, já curto) põe o cursor no fim e apaga o resto.
+- tapOn:
+    id: modelo-0-nome
+- eraseText: 40
+- tapOn:
+    id: modelo-0-nome
+- eraseText: 40
+- inputText: "Praia"
+- hideKeyboard
+- takeScreenshot: 1.10-14-renomear
+- tapOn:
+    id: modelo-0-salvar-nome
+- extendedWaitUntil:
+    visible:
+      id: modelo-0-usar
+    timeout: 15000
+- assertVisible: "Praia"
+- takeScreenshot: 1.10-15-renomeado
+# ---- Usar o modelo: viagem nova com a lista ----------------------------------------------------------
+- tapOn:
+    id: modelo-0-usar
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- assertVisible: "{{textos.viagem.nomeSemData}}"
+- takeScreenshot: 1.10-16-viagem-do-modelo
+# ---- Apagar o modelo ---------------------------------------------------------------------------------
+- scrollUntilVisible:
+    element:
+      id: voltar
+    direction: UP
+    timeout: 180000
+- tapOn:
+    id: voltar
+- extendedWaitUntil:
+    visible:
+      id: modelos
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: modelo-0
+    timeout: 15000
+- tapOn:
+    id: modelo-0-apagar
+- extendedWaitUntil:
+    visible:
+      id: modelo-0-confirmar
+    timeout: 15000
+- takeScreenshot: 1.10-17-confirmar-apagar
+- tapOn:
+    id: modelo-0-apagar-sim
+- extendedWaitUntil:
+    visible:
+      id: modelos-vazio
+    timeout: 15000
+- takeScreenshot: 1.10-18-sem-modelos
+- setAirplaneMode: disabled

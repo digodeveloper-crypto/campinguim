@@ -57,7 +57,10 @@ export function Botao({ texto, tipo = 'principal', icone, falado, desativado = f
         return (
           <>
             {icone ? <Icone nome={icone} cor={c.letra} recorte={c.fundo} /> : null}
-            <Texto uso="botao" cor={c.letra} semLeitura style={estilos.centro}>
+            {/* P46: sem ícone, o texto ocupa a largura do botão (centrado como antes). Medido na largura exata
+                da frase, o Android às vezes desce a última palavra para uma segunda linha que fica cortada
+                ("Ver a" no lugar de "Ver a lista"). */}
+            <Texto uso="botao" cor={c.letra} semLeitura style={icone ? estilos.centro : estilos.centroLargo}>
               {texto}
             </Texto>
           </>
@@ -262,6 +265,7 @@ const estilos = StyleSheet.create({
     borderWidth: BORDA,
   },
   centro: { textAlign: 'center', flexShrink: 1 },
+  centroLargo: { textAlign: 'center', flexShrink: 1, flexGrow: 1 },
   marca: {
     flexDirection: 'row',
     alignItems: 'center',

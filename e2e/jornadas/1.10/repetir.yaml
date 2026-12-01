@@ -1,0 +1,268 @@
+# Feature 1.10: repetir a última viagem (PRD E1-12; SPEC §7 "Nova viagem a partir da anterior", §13 J1 último
+# passo "repetir a viagem"; decisões P18 e P44). Tudo em modo avião (SPEC §4: a etapa 1 funciona sem rede).
+#   1. Viagem de referência da SPEC §9 (barraca com carro, 2 noites, 2 adultos, 2 crianças, 1 pet, frio), fechada
+#      em Em casa com "sobrou" no gás (1.5, 1.8, 1.9).
+#   2. Início: "Repetir a última" aparece (só com viagem concluída, P44 D5) e cria a viagem nova em um toque:
+#      sem data, mesmas respostas; uma sobra só não muda nada ("Nada mudou").
+#   3. A viagem repetida também é fechada com "sobrou" no gás; repetir de novo: o gás vem reduzido (duas viagens
+#      seguidas, E1-11), com o resumo "O que mudou pela última viagem" e a marca na linha do item (1.9).
+# Rode de novo com o aparelho em tema escuro e letra em 130 % e 200 % (capturas.mjs).
+# Marcadores {{...}}: veja e2e/jornadas/fumaca/abre-o-app.yaml.
+appId: "{{pacote}}"
+---
+- setAirplaneMode: enabled
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: abertura
+    timeout: 30000
+# ---- Viagem de referência ------------------------------------------------------------------------------
+- tapOn:
+    id: comecar
+- extendedWaitUntil:
+    visible:
+      id: nova-viagem
+    timeout: 15000
+- tapOn:
+    id: tipo-tent_car
+- scrollUntilVisible:
+    element:
+      id: noites-mais
+    direction: DOWN
+    timeout: 180000
+- tapOn:
+    id: noites-mais
+- tapOn:
+    id: noites-mais
+- scrollUntilVisible:
+    element:
+      id: pets-mais
+    direction: DOWN
+    timeout: 180000
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: criancas-mais
+- tapOn:
+    id: pets-mais
+- scrollUntilVisible:
+    element:
+      id: clima-cold
+    direction: DOWN
+    timeout: 180000
+- tapOn:
+    id: clima-cold
+- tapOn:
+    id: gerar-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+# ---- Primeira viagem: saída (1.5), volta (1.8) e Em casa com "sobrou" no gás (1.9) ----------------
+- tapOn:
+    id: vou-sair
+- extendedWaitUntil:
+    visible:
+      id: saida
+    timeout: 15000
+- tapOn:
+    id: confirmar-saida
+- extendedWaitUntil:
+    visible:
+      id: abrir-volta
+    timeout: 15000
+- tapOn:
+    id: abrir-volta
+- extendedWaitUntil:
+    visible:
+      id: volta
+    timeout: 15000
+- tapOn:
+    id: volta-concluir
+- extendedWaitUntil:
+    visible:
+      id: volta-concluir-assim-mesmo
+    timeout: 15000
+- tapOn:
+    id: volta-concluir-assim-mesmo
+- extendedWaitUntil:
+    visible:
+      id: volta-concluida
+    timeout: 15000
+- tapOn:
+    id: volta-voltar-a-viagem
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: abrir-em-casa
+    timeout: 15000
+- tapOn:
+    id: abrir-em-casa
+- extendedWaitUntil:
+    visible:
+      id: em-casa
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: em-casa-gas-sobrou
+    direction: DOWN
+    timeout: 180000
+- tapOn:
+    id: em-casa-gas-sobrou
+- assertVisible:
+    id: em-casa-gas-sobrou
+    checked: true
+- tapOn:
+    id: em-casa-proxima
+- extendedWaitUntil:
+    visible:
+      id: em-casa-fim
+    timeout: 15000
+- tapOn:
+    id: em-casa-ver-viagens
+- extendedWaitUntil:
+    visible:
+      id: inicio
+    timeout: 15000
+# ---- Repetir a última: um toque; uma sobra só não reduz ------------------------------------------------
+- scrollUntilVisible:
+    element:
+      id: repetir-a-ultima
+    direction: DOWN
+    timeout: 180000
+- assertVisible:
+    id: repetir-ultima-nome
+- takeScreenshot: 1.10-01-inicio-repetir
+- tapOn:
+    id: repetir-a-ultima
+- extendedWaitUntil:
+    visible:
+      id: repetir
+    timeout: 15000
+- assertVisible: "{{textos.novaViagem.oQueMudou}}"
+- assertVisible:
+    id: repetir-origem
+- assertVisible:
+    id: repetir-nada-mudou
+- takeScreenshot: 1.10-02-repetida-nada-mudou
+- scrollUntilVisible:
+    element:
+      id: repetir-ver-lista
+    direction: DOWN
+    timeout: 180000
+- tapOn:
+    id: repetir-ver-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- assertVisible: "{{textos.viagem.nomeSemData}}"
+- takeScreenshot: 1.10-03-lista-da-repetida
+# ---- Viagem repetida: saída (1.5), volta (1.8) e Em casa com "sobrou" no gás (1.9) ----------------
+- tapOn:
+    id: vou-sair
+- extendedWaitUntil:
+    visible:
+      id: saida
+    timeout: 15000
+- tapOn:
+    id: confirmar-saida
+- extendedWaitUntil:
+    visible:
+      id: abrir-volta
+    timeout: 15000
+- tapOn:
+    id: abrir-volta
+- extendedWaitUntil:
+    visible:
+      id: volta
+    timeout: 15000
+- tapOn:
+    id: volta-concluir
+- extendedWaitUntil:
+    visible:
+      id: volta-concluir-assim-mesmo
+    timeout: 15000
+- tapOn:
+    id: volta-concluir-assim-mesmo
+- extendedWaitUntil:
+    visible:
+      id: volta-concluida
+    timeout: 15000
+- tapOn:
+    id: volta-voltar-a-viagem
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: abrir-em-casa
+    timeout: 15000
+- tapOn:
+    id: abrir-em-casa
+- extendedWaitUntil:
+    visible:
+      id: em-casa
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: em-casa-gas-sobrou
+    direction: DOWN
+    timeout: 180000
+- tapOn:
+    id: em-casa-gas-sobrou
+- assertVisible:
+    id: em-casa-gas-sobrou
+    checked: true
+- tapOn:
+    id: em-casa-proxima
+- extendedWaitUntil:
+    visible:
+      id: em-casa-fim
+    timeout: 15000
+- tapOn:
+    id: em-casa-ver-viagens
+- extendedWaitUntil:
+    visible:
+      id: inicio
+    timeout: 15000
+# ---- Repetir de novo: duas sobras seguidas, o gás vem reduzido e o resumo mostra o número -------------
+- scrollUntilVisible:
+    element:
+      id: repetir-a-ultima
+    direction: DOWN
+    timeout: 180000
+- tapOn:
+    id: repetir-a-ultima
+- extendedWaitUntil:
+    visible:
+      id: repetir
+    timeout: 15000
+- assertVisible:
+    id: repetir-mudou-0
+- assertNotVisible:
+    id: repetir-nada-mudou
+- takeScreenshot: 1.10-04-repetida-o-que-mudou
+- scrollUntilVisible:
+    element:
+      id: repetir-ver-lista
+    direction: DOWN
+    timeout: 180000
+- tapOn:
+    id: repetir-ver-lista
+- extendedWaitUntil:
+    visible:
+      id: viagem
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: item-gas-aprendizado
+    direction: DOWN
+    timeout: 180000
+- takeScreenshot: 1.10-05-gas-reduzido-na-lista
+- setAirplaneMode: disabled

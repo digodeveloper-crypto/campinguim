@@ -178,12 +178,10 @@ Chaves cujo texto ainda não existe na SPEC, no protótipo nem no PRD. O valor n
 
 ### Pendentes do app
 
-Arquivo `apps/mobile/src/textos/pt-BR.json`. Total: 42 chaves. (`lista.vazia` foi escrita pela feature 1.2; `item.motivoGerado` e as chaves de `adicionarItem` foram escritas pela feature 1.3; `novaViagem.oQueMudou` foi escrita pela feature 1.9, com o mesmo texto para a 1.10.)
+Arquivo `apps/mobile/src/textos/pt-BR.json`. Total: 40 chaves. (`lista.vazia` foi escrita pela feature 1.2; `item.motivoGerado` e as chaves de `adicionarItem` foram escritas pela feature 1.3; `novaViagem.oQueMudou` foi escrita pela feature 1.9, com o mesmo texto para a 1.10; `novaViagem.repetirAUltima` e `novaViagem.modelosSalvos` foram escritas pela feature 1.10.)
 
 | Chave | O que falta |
 | --- | --- |
-| `novaViagem.repetirAUltima` | Ação de repetir a última viagem (E1-12) |
-| `novaViagem.modelosSalvos` | Título dos modelos salvos (E1-12) |
 | `estadosGerais.semInternet` | Uma linha para dizer que a função precisa de internet (SPEC, seção 7) |
 | `estadosGerais.aguardandoEnvio` | Indicador discreto de itens aguardando envio, com a contagem {n} |
 | `ajustesDoApp.conta` | Item de ajustes: conta |
