@@ -79,7 +79,8 @@ export default function TelaDaLista() {
   const itens = itensDasSecoes(secoes);
   const secoesVisiveis = secoesNoFiltro(secoes, filtro);
   // Depois da saída a viagem está no camping (P41): a rota e a marca do cabeçalho deixam de dizer "Carregar".
-  const parada = jaSaiu(viagem.status) ? 'camping' : 'carregar';
+  // Com a volta concluída (`emCasa`), a parada é a da Volta (P45).
+  const parada = emCasa ? 'volta' : jaSaiu(viagem.status) ? 'camping' : 'carregar';
   return (
     <Tela
       testID="viagem"
@@ -112,12 +113,14 @@ export default function TelaDaLista() {
       <Rota atual={parada} />
       <CabecalhoEtapa marca={marcaDaEtapa({ parada })} titulo={viagem.name ?? textos.viagem.nomeSemData} subtitulo={subtituloDaViagem(viagem)} aoVoltar={voltar} />
       <BarraDaLista dados={dados}>
-        <PainelDaMarcacao progresso={progressoDaLista(itens, tarefas)} contagens={contarPorFiltro(itens)} filtro={filtro} aoFiltrar={setFiltro} status={viagem.status} />
+        <PainelDaMarcacao progresso={progressoDaLista(itens, tarefas)} contagens={contarPorFiltro(itens)} filtro={filtro} aoFiltrar={setFiltro} status={viagem.status} voltaConcluida={emCasa} />
         <AcoesDaLista
           status={viagem.status}
           aoAdicionar={() => router.push(`/viagem/${viagem.id}/adicionar`)}
           aoEditarRespostas={() => router.push(`/viagem/${viagem.id}/editar`)}
           aoFaltouAlgo={() => router.push(`/viagem/${viagem.id}/estadia`)}
+          voltaConcluida={emCasa}
+          aoAbrirVolta={() => router.push(`/viagem/${viagem.id}/volta`)}
         />
       </BarraDaLista>
 

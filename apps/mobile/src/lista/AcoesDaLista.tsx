@@ -1,6 +1,6 @@
 // As ações secundárias da lista (1.2, 1.3 e 1.7), no máximo DUAS (decisão P37): "Adicionar item" e
 // "Editar respostas" enquanto a lista se monta; "Adicionar item" e "Faltou algo" depois da saída (quem
-// escolhe é `acoesDaBarra`). Ficam na barra do alto, abaixo do progresso e dos filtros (decisão P33): o
+// escolhe é `acoesDaBarra`); com a volta concluída, "Adicionar item" e "Checklist da volta" (P45). Ficam na barra do alto, abaixo do progresso e dos filtros (decisão P33): o
 // rodapé é da ação principal da etapa ("Vou sair" na 1.5, "Checklist da volta" na 1.8). Compactas: uma
 // linha, rótulo numa linha só a 100 % (padding menor; o rótulo mais largo com um pouco mais de espaço) e
 // na altura do alvo mínimo de 44 dp. Com a letra grande (115 % ou mais) os dois botões empilham, cada um
@@ -19,16 +19,20 @@ type Props = {
   aoEditarRespostas: () => void;
   /** "Faltou algo" (1.7): o ponto de entrada da tela "Durante a estadia". */
   aoFaltouAlgo: () => void;
+  /** A volta já foi concluída (1.8): "Checklist da volta" no lugar de "Faltou algo" (P45). */
+  voltaConcluida?: boolean;
+  /** "Checklist da volta" (P45): reabre o checklist para rever o que ficou para secar. */
+  aoAbrirVolta?: () => void;
 };
 
 /** A partir daqui a letra é grande: os botões empilham. */
 export const LETRA_QUE_EMPILHA = 1.15;
 
-export function AcoesDaLista({ status, aoAdicionar, aoEditarRespostas, aoFaltouAlgo }: Props) {
+export function AcoesDaLista({ status, aoAdicionar, aoEditarRespostas, aoFaltouAlgo, voltaConcluida = false, aoAbrirVolta }: Props) {
   const { fator } = useTema();
   const empilha = fator >= LETRA_QUE_EMPILHA;
   const comum: ViewStyle = { minHeight: tokens.alvo.minimo, paddingVertical: 0, paddingHorizontal: 8, gap: 0 };
-  const acoes = acoesDaBarra(status);
+  const acoes = acoesDaBarra(status, voltaConcluida);
   return (
     <View style={estilos.linha} testID="lista-acoes">
       {acoes.includes('adicionar') ? (
@@ -50,6 +54,15 @@ export function AcoesDaLista({ status, aoAdicionar, aoEditarRespostas, aoFaltouA
           icone="faltou"
           aoTocar={aoFaltouAlgo}
           testID="faltou-algo-lista"
+          style={empilha ? { ...comum, flexBasis: '100%' } : { ...comum, flexGrow: 1.25 }}
+        />
+      ) : null}
+      {acoes.includes('volta') && aoAbrirVolta ? (
+        <Botao
+          tipo="secundario"
+          texto={textos.volta.titulo}
+          aoTocar={aoAbrirVolta}
+          testID="checklist-volta-lista"
           style={empilha ? { ...comum, flexBasis: '100%' } : { ...comum, flexGrow: 1.25 }}
         />
       ) : null}

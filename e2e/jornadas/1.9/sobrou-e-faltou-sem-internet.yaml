@@ -100,7 +100,25 @@ appId: "{{pacote}}"
     timeout: 15000
 - assertNotVisible:
     id: abrir-volta
+# P45: com a volta concluída, a Lista está na parada da Volta, com a frase da volta e, na barra, "Adicionar item"
+# e "Checklist da volta" ("Faltou algo" sai, porque a estadia fechou)
+- scrollUntilVisible:
+    element:
+      text: "{{textos.lista.voltaConcluida}}"
+    direction: DOWN
+    timeout: 120000
 - takeScreenshot: 1.9-aviao-01-lista-com-em-casa
+- scrollUntilVisible:
+    element:
+      id: checklist-volta-lista
+    direction: DOWN
+    centerElement: true
+    timeout: 120000
+- assertVisible:
+    id: adicionar-item
+- assertNotVisible:
+    id: faltou-algo-lista
+- takeScreenshot: 1.9-aviao-01b-barra-volta-concluida
 - tapOn:
     id: abrir-em-casa
 - extendedWaitUntil:

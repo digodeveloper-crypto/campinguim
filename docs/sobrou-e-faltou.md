@@ -7,6 +7,7 @@ Referências: `docs/SPEC.md` §3 (`trip_item`), §5 ("Aprendizado (E1-11)" e con
 ## 1. Como se chega e o que muda na viagem (P6, P33, P40 D4)
 
 - Na Lista, em `returning` **com o checklist da volta concluído** (1.8, `voltaConcluida`), a ação principal do rodapé passa de "Checklist da volta" a **"Em casa"** (uma ação por etapa, P33). Em `closed`, o rodapé não tem ação.
+- Nesse mesmo momento (P45), a barra do alto troca "Faltou algo" por **"Checklist da volta"** (a estadia fechou; a pessoa pode rever o que marcou para secar), sempre com "Adicionar item" ao lado (duas ações, P37); a rota e o cabeçalho ficam na parada **Volta**; e a frase do progresso passa a "Volta concluída. Toque em “Em casa” para fechar a viagem." (`lista.voltaConcluida`). As jornadas da 1.8 reabrem o checklist pela barra.
 - **Concluir** Em casa ("Próxima" ou "Pular") fecha a viagem: `returning` → `closed`. Só aí a viagem entra no histórico do aprendizado.
 - **Sair no meio** ("Voltar", fechar o app) deixa a viagem em `returning`; Em casa pode ser retomada e as respostas já dadas continuam (cada toque grava na hora).
 - Antes da volta concluída, a tela mostra "Em casa abre depois de concluir o checklist da volta." e "Voltar à viagem". Depois de fechada, mostra "Registro da viagem fechado." e "Ver as viagens".

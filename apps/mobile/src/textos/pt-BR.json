@@ -216,6 +216,7 @@
     "faltam_um": "Falta {n} para o carro.",
     "completo": "Tudo no carro. Parada 2 concluída.",
     "naEstadia": "Viagem em andamento. Toque em “Faltou algo” se precisar.",
+    "voltaConcluida": "Volta concluída. Toque em “Em casa” para fechar a viagem.",
     "mostrar": "Mostrar",
     "filtro": "{filtro} · {n}",
     "filtroVazio": "Nenhum item neste filtro.",
