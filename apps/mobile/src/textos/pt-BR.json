@@ -389,7 +389,7 @@
     "sugestao": "Sugestão",
     "passo": "Passo {n} de {total}",
     "levado": "Levado: {q}",
-    "opcaoAria": "{nome}: {opcao}",
+    "opcaoAria": "{nome}: {opcao}.",
     "fim": "Registro da viagem fechado.",
     "intro": "O que sobrou e o que faltou ajusta a próxima lista.",
     "vazio": "Nenhum consumível na lista para perguntar.",
