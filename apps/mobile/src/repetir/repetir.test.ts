@@ -1,6 +1,7 @@
 import { reduzirQuantidade, REDUCAO_POR_SOBRA_PERCENTUAL, type ItemDaLista } from '@campinguim/core';
 import { describe, expect, it } from 'vitest';
 
+import { abrirResumo, itensQueMudaram } from '../aprendizado/mudancas';
 import type { ContextoDeAcesso } from '../dados/acesso/contexto';
 import { alterarItem, inserirItens, listarItens, removerItem, type Item } from '../dados/acesso/itens';
 import { lerLoteDeEventos } from '../dados/acesso/local';
@@ -8,7 +9,7 @@ import { apagarModelo, criarModelo, listarModelos, obterModelo, renomearModelo, 
 import { alterarViagem, apagarViagem, contarPorFaixa, listarFamilias, listarPessoas, listarViagens, obterViagem } from '../dados/acesso/viagens';
 import type { SituacaoDaViagem } from '../dados/valores';
 import { novoBancoDeTeste } from '../dados/__testes__/bancoDeTeste';
-import { garantirLista } from '../lista/gravar';
+import { garantirLista, lerItens } from '../lista/gravar';
 import { criarMedicaoDoApp } from '../medicao';
 import { RESPOSTAS_PADRAO, type RespostasDaViagem } from '../viagens/formulario';
 import { gravarNovaViagem } from '../viagens/gravar';
@@ -324,6 +325,27 @@ describe('modelos (P18, P44 D3): tabela só do aparelho', () => {
     expect(conteudo.itens.every((i) => i.origem !== 'camping_adjust' && i.aprendizado === null && !i.estado.missing && i.estado.packState === 'todo')).toBe(true);
     // A viagem não muda por virar modelo.
     expect((await obterViagem(ctx, tripId))?.status).toBe('closed');
+  });
+
+  it('a faixa da 1.9 não se repete na viagem repetida; na criada de modelo, aparece na primeira abertura', async () => {
+    const { ctx } = await novoBancoDeTeste();
+    const anterior = await viagemFeita(ctx, { faltou: ['martelo'] });
+    await removerItem(ctx, (await itemPorChave(ctx, anterior, 'martelo')).id);
+    const modeloId = await salvarComoModelo(ctx, anterior, 'Serra');
+    if (!modeloId) throw new Error('não salvou');
+
+    const repetida = await repetirAUltima(ctx);
+    if (!repetida.ok) throw new Error('não repetiu');
+    const mudaramNaRepetida = itensQueMudaram(await lerItens(ctx, repetida.viagem.tripId)).length;
+    expect(mudaramNaRepetida).toBeGreaterThan(0);
+    expect(await abrirResumo(ctx, repetida.viagem.tripId, mudaramNaRepetida)).toBe(false);
+
+    const doModelo = await criarDeModelo(ctx, modeloId);
+    if (!doModelo.ok) throw new Error('não criou');
+    const mudaramNoModelo = itensQueMudaram(await lerItens(ctx, doModelo.viagem.tripId)).length;
+    expect(mudaramNoModelo).toBeGreaterThan(0);
+    expect(await abrirResumo(ctx, doModelo.viagem.tripId, mudaramNoModelo)).toBe(true);
+    expect(await abrirResumo(ctx, doModelo.viagem.tripId, mudaramNoModelo)).toBe(false);
   });
 
   it('criar de um modelo gera a lista com as respostas do modelo, os ajustes e o aprendizado; não conta como repetida', async () => {

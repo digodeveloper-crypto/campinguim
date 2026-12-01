@@ -10,7 +10,7 @@ PRD **E1-12** ("Repetir a última viagem ou salvar uma lista como modelo. Uma no
   - o que sobrou em viagens seguidas e vem reduzido, "de 10 para 8" (ícone "informação");
   - o que sobrou mas já estava em 1 ("sobrou da última vez");
   - o que sai da lista (ícone "saiu"; na prática, os ajustes do camping, que a repetição não leva).
-  Sem mudança: "Nada mudou: a lista é a da última viagem." O rodapé tem uma ação: **"Ver a lista"**.
+  Sem mudança: "Nada mudou: a lista é a da última viagem." O rodapé tem uma ação: **"Ver a lista"**. Na lista, cada item que mudou tem a marca da 1.9 na linha (com o "Desfazer"); a faixa "O que mudou pela última viagem" da 1.9 não aparece de novo, porque a pessoa acabou de ver o resumo (complemento da P44).
 - **Lista.** No fim, depois de "Removidos", a ação discreta **"Salvar como modelo"** (P44 D1), em qualquer etapa da viagem. O rodapé de uma ação (P33) e a barra de duas ações (P37) não mudam.
 - **Modelos salvos.** Vinda da lista, a tela abre com "Salvar {viagem} como modelo", o campo "Nome do modelo" (começa com o nome da viagem) e "Salvar modelo". Cada modelo é uma linha de 56 com o nome e "2 noites · 4 pessoas": um toque cria a viagem nova e abre a lista dela. Abaixo de cada linha, "Renomear" (o campo aparece na própria linha) e "Apagar" (a confirmação aparece na própria linha, sem caixa do sistema). Sem modelos: "Nenhum modelo salvo. Para salvar, abra uma viagem e toque em Salvar como modelo." e "Ver as viagens".
 
@@ -24,11 +24,11 @@ Telas sem protótipo (P3): montadas com `Tela`, `CabecalhoEtapa`, `Rota`, `Botao
 | O que herda | As respostas (tipo, noites, pessoas por faixa, pets, clima, chuva, destino), os itens manuais não removidos, as quantidades editadas e os removidos. Família e pessoas novas (UUIDs novos), iguais às da anterior | P18, P44 D2; `repetirViagem` do core |
 | O que não herda | Datas (nasce sem data, RET-02), nome (novo automático), estados (todos zerados), ajustes do camping, marcas do aprendizado antigo | P18; regras.md §4 ponto 12 |
 | Nome | O automático da R2: com destino, o destino ("Cunha"); sem destino, "Viagem sem data". A pessoa troca depois em "Editar respostas" (1.2) | R2, P23 (ver §6) |
-| Aprendizado | `repetirViagem` aplica o histórico do aparelho: o que faltou na última entra (ou volta, se removido); consumível que sobrou em viagens seguidas vem reduzido, com a marca na linha | E1-11, P40 |
+| Aprendizado | `repetirViagem` aplica o histórico do aparelho da 1.9 (`historicoDoAparelho`, `src/aprendizado/historico.ts`): o que faltou na última entra (ou volta, se removido); consumível que sobrou em viagens seguidas vem reduzido, com a marca na linha | E1-11, P40 |
 | Estado | A viagem nasce com a lista gravada, já em `packing` (P6: a lista existe) | P6 |
 | Origem | `trip.source_trip_id` = a anterior. A viagem original não muda | SPEC §3 |
 | Modelo | Respostas sem data + itens manuais não removidos + gerados com quantidade editada ou removidos. Sem estados, sem marcas do aprendizado. As famílias viram `familia-<posição>` no modelo e a família da viagem nova ao usar | P18, P44 D3 |
-| Criar de modelo | Mesma criação da repetição, sem `source_trip_id`; aplica o aprendizado do histórico como toda viagem nova; abre direto a lista (a faixa da 1.9 mostra o que mudou) | P44 D6 |
+| Criar de modelo | Mesma criação da repetição, sem `source_trip_id`; aplica o aprendizado do histórico como toda viagem nova; abre direto a lista, com a faixa da 1.9 na primeira abertura, como toda viagem nova | P44 D6, P40 D5 |
 | Limite | Nenhum na 0.1.0 | P18 |
 | Renomear e apagar | Nome de 1 a 120 letras, sem espaço nas pontas. Apagar some de vez (é só do aparelho); as viagens criadas pelo modelo não mudam | P44 D3 |
 

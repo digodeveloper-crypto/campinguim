@@ -21,8 +21,11 @@
 // em `planning` e a lista abre pelo caminho comum (`garantirLista`, 1.2): nada se perde nem duplica.
 import { carregarCatalogo, repetirViagem, type AvisoDeAprendizado, type Catalogo, type ItemDaLista } from '@campinguim/core';
 
+import { historicoDoAparelho, viagensDoHistorico } from '../aprendizado/historico';
+import { chaveDoResumo } from '../aprendizado/mudancas';
 import type { ContextoDeAcesso } from '../dados/acesso/contexto';
 import { inserirItens, listarItens, removerItem } from '../dados/acesso/itens';
+import { gravarEstado } from '../dados/acesso/local';
 import { apagarModelo, criarModelo, listarModelos, obterModelo, renomearModelo, type Modelo } from '../dados/acesso/modelos';
 import { alterarViagem, criarViagem, type Familia, type Viagem } from '../dados/acesso/viagens';
 import { deLinha, paraNovoItem, semId } from '../lista/conversao';
@@ -30,7 +33,6 @@ import { lerViagemParaLista } from '../lista/entrada';
 import type { Medicao } from '../medicao';
 import { propriedadesDoEvento, respostasDaViagem, validar, type RespostasDaViagem } from '../viagens/formulario';
 import { mapaDeFamilias, trocarFamilias } from './familias';
-import { historicoDoAparelho, viagensDoHistorico } from './historicoProvisorio';
 import { conteudoDaViagem, deColunas, familiaDoModelo, paraColunas, respostasDaViagemDoModelo } from './modelo';
 
 export type OpcoesDaRepeticao = {
@@ -87,6 +89,10 @@ async function criarAPartirDe(ctx: ContextoDeAcesso, origem: Origem, opcoes: Opc
     const id = ids[i];
     if (item.removido && id) await removerItem(ctx, id);
   }
+  // A viagem repetida mostra o que mudou na própria tela (`app/viagem/repetir.tsx`): a faixa da 1.9 não se
+  // repete na primeira abertura da lista (complemento da P44). Criada de modelo, a lista abre direto e a
+  // faixa aparece como em toda viagem nova (P40 D5).
+  if (origem.sourceTripId !== null) await gravarEstado(ctx, chaveDoResumo(tripId), ctx.agora());
   await alterarViagem(ctx, tripId, { status: 'packing' });
   await opcoes.medicao?.registrar('list_generated', { items_added: contagem(lista.filter((i) => !i.removido).length), items_removed: 0 });
   return { tripId, avisos };
